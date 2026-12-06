@@ -14,11 +14,11 @@ HorizPadding=2
 TopPadding=2
 BottomPadding=2
 ItemPadding=3
-IndicatorSize=3
-# Plank Reloaded (ignorado pelo Plank original): sublinhado petróleo,
-# app ativo com fundo ardósia sólido e selo âmbar
-IndicatorStyle=3
-IndicatorColor=46;;196;;182;;255
+IndicatorSize=1
+# Plank Reloaded (ignorado pelo Plank original): ponto discreto sob os apps
+# abertos (como no macOS), app ativo com fundo ardósia e selo âmbar
+IndicatorStyle=2
+IndicatorColor=196;;204;;211;;220
 ActiveItemStyle=2
 ActiveItemColor=47;;58;;66;;170
 SeparatorPadding=-1

@@ -158,7 +158,7 @@ Para voltar exatamente ao painel anterior:
   porque o dock faz esse papel. Os applets que você já tinha mantêm as configurações (formato do
   relógio etc.). Outros painéis e monitores não são alterados.
 - **Dock:** [Plank Reloaded](https://github.com/zquestz/plank-reloaded) centralizado embaixo, com o tema `b1n-dark` (grafite, borda de 1px, cantos retos, sem
-  sombra, fundo translúcido, sublinhado petróleo nos apps abertos), ícones de 36 px, zoom leve e ocultação inteligente (some só quando uma janela encosta nele).
+  sombra, fundo translúcido, ponto discreto sob os apps abertos), ícones de 36 px, zoom leve e ocultação inteligente (some só quando uma janela encosta nele).
   Os lançadores são os apps instalados: Nemo, navegador, terminal, VS Code, Telegram, Discord, Teams,
   Whatsie, ChatGPT, Claude, Spotify, OBS, DBeaver e Configurações. Para fixar outro app, arraste-o do
   menu para o dock; para tirar, arraste para fora. O dock inicia junto com a sessão.
