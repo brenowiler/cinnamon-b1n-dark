@@ -428,7 +428,8 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   padding: 6px 4px;
   font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
 }
-.calendar-main-box { padding: 6px; border: 1px solid #2a323a; background-color: #121619; }
+/* uma moldura só: a do popup. Sem borda/fundo próprios no bloco interno */
+.calendar-main-box { padding: 4px 6px; border: none; background-color: transparent; }
 .calendar-month-label, .calendar-year-label {
   color: #d5dbe0;
   font-weight: 600;
