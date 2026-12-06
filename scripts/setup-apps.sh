@@ -13,6 +13,7 @@
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
 #        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
 #                              Telegram, OBS Studio
+#        APT (Debian)          plank (dock estilo macOS; layout em apply-layout.sh)
 #
 # Uso: sudo scripts/setup-apps.sh [opções]
 #   --target-user NOME   usuário que entra no grupo wireshark (padrão: $SUDO_USER)
@@ -24,7 +25,7 @@
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
-#         claude
+#         claude dock
 #         cli (git, curl, wget, gh, whois) · mint (tela de login do Linux Mint)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
@@ -34,7 +35,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude mint)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude dock mint)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -280,6 +281,10 @@ step_teams()   { flatpak_app com.github.IsmaelMartinez.teams_for_linux; }
 step_whatsie() { flatpak_app com.ktechpit.whatsie; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
+# Dock: só o pacote. O layout (barra superior + dock) é aplicado por usuário
+# com scripts/apply-layout.sh --mac.
+step_dock() { apt_install_available plank; pkg_installed plank; }
+
 # Telegram: o binário oficial (tarball em ~/.local/share/TelegramDesktop) ou o
 # pacote telegram-desktop contam como já instalado.
 step_telegram() {
@@ -389,6 +394,7 @@ remove_app() {
         obs)       flatpak uninstall --system -y --noninteractive com.obsproject.Studio ;;
         chatgpt)   apt-get remove -y chatgpt ;;
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
+        dock)      apt-get remove -y plank ;;
         mint)      mint_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac

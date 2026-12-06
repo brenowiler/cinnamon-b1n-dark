@@ -1,0 +1,35 @@
+# b1n dark — tema do Plank: cantos retos, borda de 1px, grafite translúcido.
+# Cores: R;;G;;B;;A (0–255). Medidas em décimos do tamanho do ícone.
+[PlankTheme]
+TopRoundness=0
+BottomRoundness=0
+LineWidth=1
+OuterStrokeColor=58;;69;;80;;255
+FillStartColor=24;;29;;34;;235
+FillEndColor=18;;22;;25;;235
+InnerStrokeColor=42;;50;;58;;0
+
+[PlankDockTheme]
+HorizPadding=2
+TopPadding=2
+BottomPadding=2
+ItemPadding=3
+IndicatorSize=3
+IconShadowSize=0
+UrgentBounceHeight=1.2
+LaunchBounceHeight=0.4
+FadeOpacity=1
+ClickTime=300
+UrgentBounceTime=600
+LaunchBounceTime=500
+ActiveTime=300
+SlideTime=300
+FadeTime=200
+HideTime=200
+GlowSize=20
+GlowTime=10000
+GlowPulseTime=2000
+UrgentHueShift=150
+ItemMoveTime=450
+CascadeHide=true
+BadgeColor=224;;162;;58;;255

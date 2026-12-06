@@ -166,6 +166,10 @@ class Plan:
                                              and "theme" not in rem and root_inst)
         if profiles_on:
             user_cmd("apply-app-profiles.sh", [], "step:profiles", "Aplicar perfis visuais dos apps")
+        if "layout" in rem and "theme" not in rem:
+            user_cmd("apply-layout.sh", ["--restore"], "rm:layout", "Restaurar o painel original")
+        if "layout" in inst:
+            user_cmd("apply-layout.sh", ["--mac"], "step:layout", "Aplicar o layout macOS")
         for _, units, _ in self.commands:
             self.units += units
 
@@ -693,6 +697,8 @@ class Installer(Gtk.Application):
         self.queue.clear()
         for iid, item in self.items.items():
             # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam
+            if iid in ("dock", "layout"):
+                continue  # mudança de layout é opcional, nunca entra no pacote completo
             if iid in ("system", "theme", "profiles") or not self.status.get(iid):
                 if iid == "mint" and not os.path.exists("/usr/share/xgreeters/slick-greeter.desktop"):
                     continue

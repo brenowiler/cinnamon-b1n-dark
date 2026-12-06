@@ -46,6 +46,11 @@ if [[ $KEEP_SETTINGS -eq 0 ]]; then
     bash "$ROOT/configs/cinnamon/apply-settings.sh" --restore
 fi
 
+# ------------------------------------------- 1a. layout (painel/dock) ---
+if [[ -d "$B1N_STATE_DIR/layout" ]]; then
+    bash "$ROOT/scripts/apply-layout.sh" --restore
+fi
+
 # ------------------------------------------------ 1b. perfis de apps ---
 bash "$ROOT/scripts/apply-app-profiles.sh" --restore
 

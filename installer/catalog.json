@@ -67,6 +67,38 @@
       "removable": true
     },
     {
+      "id": "dock",
+      "kind": "root",
+      "category": "aparencia",
+      "name": "Dock Plank",
+      "monogram": "Dk",
+      "summary": "Dock leve com ícones e zoom, estilo macOS",
+      "description": "Instala o Plank (APT). Sozinho não muda nada na área de trabalho: o layout estilo macOS é aplicado pelo item “Layout macOS”.",
+      "method": "APT",
+      "check": {
+        "deb": "plank"
+      },
+      "removable": true
+    },
+    {
+      "id": "layout",
+      "kind": "user",
+      "category": "aparencia",
+      "name": "Layout macOS",
+      "monogram": "Mc",
+      "summary": "Barra superior fina e dock embaixo com os seus apps",
+      "description": "Move o painel do Cinnamon para o topo (28 px: menu à esquerda, relógio no centro, bandeja à direita) e liga o Plank embaixo, com o tema b1n-dark, zoom e ocultação inteligente. A dock recebe os apps instalados. O painel e o Plank anteriores são guardados e voltam ao remover.",
+      "method": "layout",
+      "check": {
+        "state": "layout/layout.backup"
+      },
+      "requires": [
+        "theme",
+        "dock"
+      ],
+      "removable": true
+    },
+    {
       "id": "system",
       "kind": "root",
       "category": "sistema",
