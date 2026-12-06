@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Central b1n
+GenericName=Instalador do tema e aplicativos
+Comment=Instale o tema b1n dark e os aplicativos do Debian Cinnamon
+Exec=b1n-dark-installer
+Icon=b1n-dark-installer
+Terminal=false
+Categories=Settings;System;PackageManager;GTK;
+Keywords=tema;theme;b1n;instalar;apps;flatpak;
+StartupNotify=true

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# b1n dark — lançador da Central de Instalação.
+#
+#   b1n-dark-installer              abre a Central (loja gráfica)
+#   b1n-dark-installer --full       instalação completa pelo terminal
+#                                   (Debian atualizado + apps + tema + perfis)
+#   b1n-dark-installer --theme      só o tema e os perfis, pelo terminal
+#   b1n-dark-installer --uninstall  remove o tema (apps continuam instalados)
+#   b1n-dark-installer --dry-run    abre a Central sem executar nada
+#   b1n-dark-installer --version
+# ==========================================================================
+set -euo pipefail
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+export B1N_PROJECT_ROOT="$HERE"
+VERSION="$(cat "$HERE/VERSION" 2>/dev/null || echo dev)"
+
+usage() { sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'; }
+
+case "${1:-}" in
+    --full)      shift; exec bash "$HERE/scripts/install.sh" --with-apps "$@" ;;
+    --theme)     shift; exec bash "$HERE/scripts/install.sh" "$@" ;;
+    --uninstall) shift; exec bash "$HERE/scripts/uninstall.sh" "$@" ;;
+    --version)   echo "b1n-dark-installer $VERSION"; exit 0 ;;
+    -h|--help)   usage; exit 0 ;;
+esac
+
+if [[ $EUID -eq 0 ]]; then
+    echo "Execute como seu usuário (sem sudo): a senha de administrador é pedida quando preciso." >&2
+    exit 1
+fi
+
+if [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+    echo "Sem sessão gráfica. Use o modo terminal:" >&2
+    usage >&2
+    exit 1
+fi
+
+if ! /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk' 2>/dev/null; then
+    msg="A Central precisa de python3-gi e gir1.2-gtk-3.0."
+    if [[ -t 0 ]]; then
+        echo "$msg"
+        read -r -p "Instalar agora com sudo apt? [S/n] " ans
+        if [[ "${ans:-s}" =~ ^[SsYy]$ ]]; then
+            sudo apt-get install -y python3-gi gir1.2-gtk-3.0 pkexec || sudo apt-get install -y python3-gi gir1.2-gtk-3.0 policykit-1
+        else
+            exit 1
+        fi
+    else
+        command -v notify-send >/dev/null && notify-send "b1n dark" "$msg Rode: sudo apt install python3-gi gir1.2-gtk-3.0"
+        echo "$msg" >&2; exit 1
+    fi
+fi
+
+exec /usr/bin/python3 "$HERE/installer/b1n_installer.py" "$@"

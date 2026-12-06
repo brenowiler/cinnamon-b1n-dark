@@ -1,0 +1,123 @@
+{
+  "categories": [
+    {"id": "aparencia", "name": "Tema e aparência", "glyph": "◧"},
+    {"id": "sistema", "name": "Sistema", "glyph": "▤"},
+    {"id": "internet", "name": "Internet e comunicação", "glyph": "◎"},
+    {"id": "dev", "name": "Desenvolvimento e redes", "glyph": "▸"},
+    {"id": "midia", "name": "Mídia e utilitários", "glyph": "♫"}
+  ],
+  "items": [
+    {
+      "id": "theme", "kind": "user", "category": "aparencia",
+      "name": "b1n dark", "monogram": "b1",
+      "summary": "Tema Cinnamon, Muffin, GTK 3/4, libadwaita, Qt e Flatpak",
+      "description": "Painel, menus, decoração de janelas com borda de 1px, cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono em todos os toolkits.",
+      "method": "tema local", "check": {"theme": "b1n-dark"},
+      "requires": ["base"], "removable": true
+    },
+    {
+      "id": "profiles", "kind": "user", "category": "aparencia",
+      "name": "Perfis visuais dos apps", "monogram": "Pf",
+      "summary": "Fontes e cores b1n no VS Code, Chrome, Flameshot, Wireshark e DBeaver",
+      "description": "Mescla ajustes nas configurações de cada aplicativo sem apagar as suas. Tudo é salvo antes e pode ser revertido.",
+      "method": "perfil", "check": {"state": "backup/profile-*"},
+      "requires": ["theme"], "removable": true
+    },
+    {
+      "id": "system", "kind": "root", "category": "sistema",
+      "name": "Atualização do Debian", "monogram": "Up",
+      "summary": "apt update e apt full-upgrade",
+      "description": "Atualiza a lista de pacotes e aplica todas as atualizações disponíveis do Debian.",
+      "method": "APT", "check": {"never": true}, "removable": false, "action": "Executar"
+    },
+    {
+      "id": "base", "kind": "root", "category": "sistema",
+      "name": "Pacotes base e fontes", "monogram": "Fx",
+      "summary": "IBM Plex, JetBrains Mono, Inter, Papirus, qt5ct/qt6ct",
+      "description": "Fontes do tema, ícones Papirus, integração Qt (qt5ct/qt6ct) e utilitários (curl, gpg, dconf) usados pelas outras etapas.",
+      "method": "APT", "check": {"deb_all": ["fonts-ibm-plex", "fonts-jetbrains-mono", "qt5ct"]},
+      "removable": false
+    },
+    {
+      "id": "flatpak", "kind": "root", "category": "sistema",
+      "name": "Flatpak + Flathub", "monogram": "Fp",
+      "summary": "Flatpak, portais e o repositório Flathub com tema aplicado",
+      "description": "Instala o Flatpak e os portais do desktop, adiciona o Flathub e libera o tema, o CSS e as fontes b1n para os apps em sandbox.",
+      "method": "APT + Flathub", "check": {"flathub": true}, "removable": false
+    },
+    {
+      "id": "chrome", "kind": "root", "category": "internet",
+      "name": "Google Chrome", "monogram": "Gc",
+      "summary": "Navegador do Google",
+      "description": "Instalado pelo .deb oficial, que registra o repositório do Google para atualizar pelo apt.",
+      "method": ".deb oficial", "check": {"deb": "google-chrome-stable"}, "removable": true
+    },
+    {
+      "id": "discord", "kind": "root", "category": "internet",
+      "name": "Discord", "monogram": "Dc",
+      "summary": "Voz, vídeo e chat",
+      "description": "Versão do Flathub, que se atualiza sozinha (o .deb oficial não tem repositório).",
+      "method": "Flathub", "check": {"flatpak": "com.discordapp.Discord"},
+      "requires": ["flatpak"], "removable": true
+    },
+    {
+      "id": "whatsie", "kind": "root", "category": "internet",
+      "name": "Whatsie", "monogram": "Ws",
+      "summary": "Cliente desktop para o WhatsApp Web",
+      "description": "Distribuição oficial do projeto no Flathub.",
+      "method": "Flathub", "check": {"flatpak": "com.ktechpit.whatsie"},
+      "requires": ["flatpak"], "removable": true
+    },
+    {
+      "id": "qbittorrent", "kind": "root", "category": "internet",
+      "name": "qBittorrent", "monogram": "qB",
+      "summary": "Cliente BitTorrent",
+      "description": "Pacote oficial do Debian. Recebe a paleta b1n via qt5ct.",
+      "method": "APT", "check": {"deb": "qbittorrent"}, "removable": true
+    },
+    {
+      "id": "hoptodesk", "kind": "root", "category": "internet",
+      "name": "HopToDesk", "monogram": "Hd",
+      "summary": "Acesso remoto",
+      "description": "Tenta o .deb oficial, que é validado antes da instalação. Se não houver, usa o Flathub.",
+      "method": ".deb / Flathub", "check": {"any": [{"deb": "hoptodesk"}, {"flatpak": "com.hoptodesk.HopToDesk"}]},
+      "requires": ["flatpak"], "removable": true
+    },
+    {
+      "id": "vscode", "kind": "root", "category": "dev",
+      "name": "Visual Studio Code", "monogram": "Vs",
+      "summary": "Editor de código",
+      "description": "Repositório oficial da Microsoft, atualizado pelo apt. O perfil b1n ajusta fonte, cores e barra de título nativa.",
+      "method": "repo Microsoft", "check": {"deb": "code"}, "requires": ["base"], "removable": true
+    },
+    {
+      "id": "dbeaver", "kind": "root", "category": "dev",
+      "name": "DBeaver CE", "monogram": "Db",
+      "summary": "Cliente universal de banco de dados",
+      "description": "Repositório oficial dbeaver.io, com o JRE embutido.",
+      "method": "repo dbeaver.io", "check": {"deb": "dbeaver-ce"}, "requires": ["base"], "removable": true
+    },
+    {
+      "id": "wireshark", "kind": "root", "category": "dev",
+      "name": "Wireshark", "monogram": "Wk",
+      "summary": "Análise de tráfego de rede",
+      "description": "Pacote do Debian com captura sem root: o dumpcap recebe as capabilities e o seu usuário entra no grupo wireshark.",
+      "method": "APT", "check": {"deb": "wireshark"}, "removable": true
+    },
+    {
+      "id": "spotify", "kind": "root", "category": "midia",
+      "name": "Spotify", "monogram": "Sp",
+      "summary": "Streaming de música",
+      "description": "Versão do Flathub, que evita a rotação de chaves do repositório APT do Spotify.",
+      "method": "Flathub", "check": {"flatpak": "com.spotify.Client"},
+      "requires": ["flatpak"], "removable": true
+    },
+    {
+      "id": "flameshot", "kind": "root", "category": "midia",
+      "name": "Flameshot", "monogram": "Fs",
+      "summary": "Captura e anotação de tela",
+      "description": "Pacote oficial do Debian. O perfil b1n usa âmbar na interface e vermelho para anotações.",
+      "method": "APT", "check": {"deb": "flameshot"}, "removable": true
+    }
+  ]
+}

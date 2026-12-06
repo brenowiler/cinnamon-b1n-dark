@@ -1,0 +1,117 @@
+/* b1n dark — Central de Instalação.
+   Carregado depois do gtk-3.0/gtk.css do próprio tema (prioridade APPLICATION),
+   então a Central já tem a aparência b1n antes de o tema ser instalado.
+   Escala tipográfica idêntica à do tema: sans 10/9pt · mono 9.5/8.5pt · display 20pt;
+   pesos 400/500/600. */
+
+window, .background { font-family: "IBM Plex Sans", "Inter", sans-serif; font-size: 10pt; }
+
+.b1n-mono, .b1n-mono-dim, .b1n-kicker, .b1n-badge, .b1n-stat, .b1n-nav-count,
+.b1n-tile, .b1n-tile-big, .b1n-brand-title, .b1n-plan-mark, .b1n-log, .b1n-nav-glyph {
+    font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+}
+.b1n-mono { font-size: 9.5pt; color: #d5dbe0; }
+.b1n-mono-dim { font-size: 8.5pt; color: #8b97a2; }
+
+/* ---------- barra lateral */
+.b1n-sidebar { background-color: #181d22; }
+.b1n-brand { padding: 18px 18px 14px 18px; border-bottom: 1px solid #2a323a; }
+.b1n-brand-title { font-size: 13pt; font-weight: 600; color: #d5dbe0; }
+.b1n-kicker { font-size: 8pt; font-weight: 500; letter-spacing: 1px; color: #8b97a2; }
+.b1n-kicker.accent { color: #e0a23a; }
+
+list.b1n-nav { background-color: transparent; padding: 8px 0; }
+list.b1n-nav row { padding: 7px 14px 7px 12px; border-left: 2px solid transparent; color: #8b97a2; }
+list.b1n-nav row:hover { background-color: #1e252b; color: #d5dbe0; }
+list.b1n-nav row:selected,
+list.b1n-nav row:selected:focus { background-color: #252d34; color: #d5dbe0; border-left-color: #e0a23a; }
+list.b1n-nav row:selected label { color: #d5dbe0; }
+.b1n-nav-glyph { min-width: 16px; color: #2ec4b6; }
+.b1n-nav-count { font-size: 8.5pt; color: #5c6873; }
+.b1n-nav-sep { margin: 6px 14px; background-color: #2a323a; min-height: 1px; }
+.b1n-sidefoot { padding: 14px 18px; border-top: 1px solid #2a323a; }
+
+/* ---------- conteúdo */
+.b1n-content { padding: 22px 26px 26px 26px; background-color: #121619; }
+.b1n-page-title { font-size: 15pt; font-weight: 600; color: #d5dbe0; }
+
+.b1n-hero { background-color: #181d22; border: 1px solid #2a323a; border-left: 2px solid #e0a23a;
+            padding: 22px 24px; }
+.b1n-hero-title { font-size: 20pt; font-weight: 600; color: #d5dbe0; }
+.b1n-hero-text { color: #8b97a2; }
+.b1n-hero-side { border-left: 1px solid #2a323a; padding-left: 22px; }
+.b1n-swatch { border: 1px solid #3a4550; border-left-width: 0; }
+.b1n-swatch.sw0 { border-left-width: 1px; }
+.b1n-swatch.sw0 { background-color: #121619; } /* paleta */
+.b1n-swatch.sw1 { background-color: #181d22; }
+.b1n-swatch.sw2 { background-color: #252d34; }
+.b1n-swatch.sw3 { background-color: #2a323a; }
+.b1n-swatch.sw4 { background-color: #d5dbe0; }
+.b1n-swatch.sw5 { background-color: #2ec4b6; }
+.b1n-swatch.sw6 { background-color: #e0a23a; }
+.b1n-swatch.sw7 { background-color: #d0505a; }
+.b1n-stat { font-size: 9.5pt; font-weight: 600; color: #2ec4b6; }
+button.b1n-big { padding: 7px 18px; min-height: 22px; }
+
+/* ---------- cartões */
+flowboxchild.b1n-card-child { padding: 0; background-color: transparent; }
+flowboxchild.b1n-card-child:focus .b1n-card { border-color: #e0a23a; }
+.b1n-card { background-color: #181d22; border: 1px solid #2a323a; padding: 14px; }
+flowboxchild.b1n-card-child:hover .b1n-card { background-color: #1e252b; border-color: #3a4550; }
+.b1n-card-title { font-weight: 600; color: #d5dbe0; }
+.b1n-card-summary { font-size: 9pt; color: #8b97a2; }
+
+.b1n-tile, .b1n-tile-big { color: #121619; font-weight: 600; border: 1px solid #3a4550; }
+.b1n-tile { min-width: 46px; min-height: 46px; font-size: 13pt; }
+.b1n-tile-big { min-width: 88px; min-height: 88px; font-size: 26pt; }
+/* azulejos por categoria: superfície escura + traço colorido (mesma linguagem das bordas de 1px) */
+.cat-aparencia { background-color: #e0a23a; }
+.cat-sistema   { background-color: #252d34; color: #d5dbe0; }
+.cat-internet  { background-color: #2ec4b6; }
+.cat-dev       { background-color: #1e252b; color: #2ec4b6; border-color: #2ec4b6; }
+.cat-midia     { background-color: #1e252b; color: #e0a23a; border-color: #e0a23a; }
+
+.b1n-badge { font-size: 7.5pt; font-weight: 500; padding: 1px 6px; color: #8b97a2;
+             border: 1px solid #2a323a; background-color: #121619; }
+.b1n-badge.ok { color: #2ec4b6; border-color: #2ec4b6; }
+.b1n-badge.queued { color: #e0a23a; border-color: #e0a23a; }
+.b1n-badge.danger { color: #d0505a; border-color: #d0505a; }
+
+button.b1n-card-action { padding: 2px 12px; min-height: 20px; font-size: 9pt; }
+button.b1n-card-action.install { border-color: #2a6f69; }
+button.b1n-card-action.install label { color: #2ec4b6; }
+button.b1n-card-action.install:hover label { color: #121619; }
+button.b1n-card-action.remove:hover label { color: #d0505a; }
+button.b1n-card-action.queued-install label { color: #e0a23a; }
+button.b1n-card-action.queued-remove label { color: #d0505a; }
+button.b1n-card-action.install:hover { background-color: #2ec4b6; color: #121619; border-color: #2ec4b6; }
+button.b1n-card-action.remove:hover { color: #d0505a; border-color: #d0505a; }
+button.b1n-card-action.queued-install { color: #e0a23a; border-color: #e0a23a; background-color: #121619; }
+button.b1n-card-action.queued-remove { color: #d0505a; border-color: #d0505a; background-color: #121619; }
+
+.b1n-detail-text { color: #d5dbe0; }
+.b1n-facts { padding: 14px 16px; border: 1px solid #2a323a; background-color: #181d22; }
+
+/* ---------- fila */
+.b1n-queuebar { background-color: #181d22; border-top: 1px solid #e0a23a; padding: 10px 18px; }
+.b1n-queue-text { color: #d5dbe0; }
+
+/* ---------- progresso */
+progressbar.b1n-progress trough { min-height: 4px; background-color: #252d34; border: none; }
+progressbar.b1n-progress progress { min-height: 4px; background-color: #2ec4b6; border: none; }
+progressbar.b1n-progress.bad progress { background-color: #d0505a; }
+.b1n-frame { border: 1px solid #2a323a; }
+list.b1n-plan { background-color: #181d22; }
+list.b1n-plan row { padding: 8px 12px; border-bottom: 1px solid #2a323a; color: #8b97a2; }
+list.b1n-plan row.run { color: #d5dbe0; background-color: #1e252b; border-left: 2px solid #e0a23a; }
+list.b1n-plan row.ok { color: #d5dbe0; }
+list.b1n-plan row.ok .b1n-plan-mark { color: #2ec4b6; }
+list.b1n-plan row.run .b1n-plan-mark { color: #e0a23a; }
+list.b1n-plan row.fail, list.b1n-plan row.fail .b1n-plan-mark { color: #d0505a; }
+list.b1n-plan row.skip { color: #5c6873; }
+.b1n-plan-mark { min-width: 14px; }
+textview.b1n-log, textview.b1n-log text { background-color: #121619; color: #c4ccd3; font-size: 8.5pt; }
+textview.b1n-log { padding: 10px 12px; }
+.b1n-result { font-weight: 500; }
+.b1n-result.ok { color: #2ec4b6; }
+.b1n-result.bad { color: #d0505a; }
