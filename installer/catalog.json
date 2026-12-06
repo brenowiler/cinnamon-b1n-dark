@@ -21,6 +21,11 @@
       "glyph": "▸"
     },
     {
+      "id": "ia",
+      "name": "Inteligência artificial",
+      "glyph": "✦"
+    },
+    {
       "id": "midia",
       "name": "Mídia e utilitários",
       "glyph": "♫"
@@ -33,8 +38,8 @@
       "category": "aparencia",
       "name": "b1n dark",
       "monogram": "b1",
-      "summary": "Tema Cinnamon, Muffin, GTK 3/4, libadwaita, Qt e Flatpak",
-      "description": "Painel, menus, decoração de janelas com borda de 1px, cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono em todos os toolkits. Ícones Papirus-Dark com pastas grafite.",
+      "summary": "Tema Cinnamon, Muffin, GTK 3/4, libadwaita, Qt, Flatpak e ícones Kora",
+      "description": "Painel, menus, decoração de janelas com borda de 1px, cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono em todos os toolkits. Ícones Kora (pastas cinza), Nemo em lista, esquema b1n-dark no editor xed e escala HiDPI igual para GTK, Qt e Electron.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"
@@ -95,6 +100,26 @@
       "removable": false
     },
     {
+      "id": "cli",
+      "kind": "root",
+      "category": "sistema",
+      "name": "Ferramentas de terminal",
+      "monogram": "$_",
+      "summary": "git, curl, wget, gh (GitHub CLI) e whois",
+      "description": "Utilitários de linha de comando dos repositórios da distribuição: controle de versão (git), GitHub CLI (gh), downloads (curl, wget) e consulta de domínios (whois).",
+      "method": "APT",
+      "check": {
+        "deb_all": [
+          "git",
+          "curl",
+          "wget",
+          "gh",
+          "whois"
+        ]
+      },
+      "removable": false
+    },
+    {
       "id": "flatpak",
       "kind": "root",
       "category": "sistema",
@@ -107,6 +132,23 @@
         "flathub": true
       },
       "removable": false
+    },
+    {
+      "id": "mint",
+      "kind": "root",
+      "category": "sistema",
+      "name": "Integração Linux Mint",
+      "monogram": "Lm",
+      "summary": "Tela de login (slick-greeter) com o tema b1n",
+      "description": "Aplica o tema, os ícones, a fonte IBM Plex Sans e o fundo grafite na tela de login do Linux Mint (LightDM/slick-greeter). A configuração original é guardada e volta ao remover. Em sistemas sem slick-greeter, nada é alterado.",
+      "method": "LightDM",
+      "check": {
+        "grep": [
+          "/etc/lightdm/slick-greeter.conf",
+          "theme-name=b1n-dark"
+        ]
+      },
+      "removable": true
     },
     {
       "id": "chrome",
@@ -322,6 +364,40 @@
       "check": {
         "deb": "flameshot"
       },
+      "removable": true
+    },
+    {
+      "id": "chatgpt",
+      "kind": "root",
+      "category": "ia",
+      "name": "ChatGPT",
+      "monogram": "Gp",
+      "summary": "App oficial da OpenAI (prévia para Linux)",
+      "description": "Pacote .deb oficial da OpenAI, que registra o próprio repositório e passa a atualizar pelo apt. Suporte oficial: Ubuntu 24.04+ (Linux Mint 22+) e Debian 13+, amd64 e arm64. O .deb é validado antes de instalar.",
+      "method": ".deb oficial",
+      "check": {
+        "deb": "chatgpt"
+      },
+      "requires": [
+        "base"
+      ],
+      "removable": true
+    },
+    {
+      "id": "claude",
+      "kind": "root",
+      "category": "ia",
+      "name": "Claude",
+      "monogram": "Cl",
+      "summary": "App oficial da Anthropic (beta para Linux)",
+      "description": "Repositório apt oficial da Anthropic (downloads.claude.ai), com a chave conferida pela impressão digital publicada na documentação. Atualiza pelo apt. Suporte: Ubuntu 22.04+ e Debian 12+, amd64 e arm64.",
+      "method": "repo Anthropic",
+      "check": {
+        "deb": "claude-desktop"
+      },
+      "requires": [
+        "base"
+      ],
       "removable": true
     }
   ]

@@ -85,6 +85,12 @@ def check(spec):
         return any(os.path.isfile(os.path.join(d, name, "index.theme"))
                    for d in (os.path.expanduser("~/.themes"),
                              os.path.expanduser("~/.local/share/themes"), "/usr/share/themes"))
+    if "grep" in spec:
+        path, text = spec["grep"]
+        try:
+            return text in open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            return False
     if "file" in spec:
         return os.path.exists(os.path.expanduser(spec["file"]))
     if "state" in spec:
@@ -311,7 +317,7 @@ class Installer(Gtk.Application):
 
         hb = Gtk.HeaderBar(show_close_button=True)
         hb.set_title(APP_TITLE)
-        hb.set_subtitle("tema e aplicativos · Debian Cinnamon")
+        hb.set_subtitle("tema e aplicativos · Cinnamon")
         self.search = Gtk.SearchEntry(placeholder_text="Buscar no catálogo")
         self.search.set_size_request(280, -1)
         self.search.connect("search-changed", self.on_search)
@@ -688,6 +694,8 @@ class Installer(Gtk.Application):
         for iid, item in self.items.items():
             # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam
             if iid in ("system", "theme", "profiles") or not self.status.get(iid):
+                if iid == "mint" and not os.path.exists("/usr/share/xgreeters/slick-greeter.desktop"):
+                    continue
                 self.queue[iid] = "install"
         self.after_queue()
         self.confirm_apply(full=True)

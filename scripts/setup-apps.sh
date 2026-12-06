@@ -8,7 +8,9 @@
 #        APT (Debian)          qbittorrent, wireshark, flameshot
 #        .deb oficial          google-chrome (repo configurado pelo próprio .deb),
 #                              hoptodesk (fallback: Flathub)
-#        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io)
+#        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io),
+#                              claude-desktop (Anthropic)
+#        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
 #        Flathub               Discord, Whatsie, Spotify, Telegram, OBS Studio
 #
 # Uso: sudo scripts/setup-apps.sh [opções]
@@ -20,16 +22,17 @@
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
-#         dbeaver hoptodesk discord whatsie spotify telegram obs
+#         dbeaver hoptodesk discord whatsie spotify telegram obs chatgpt claude
+#         cli (git, curl, wget, gh, whois) · mint (tela de login do Linux Mint)
 #
-# Variáveis: HOPTODESK_DEB_URL (URL do .deb oficial do HopToDesk)
+# Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
 # ==========================================================================
 set -euo pipefail
 
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs chatgpt claude mint)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -56,7 +59,7 @@ done
 
 if [[ $EUID -ne 0 ]]; then
     log "Elevando privilégios com sudo…"
-    exec sudo --preserve-env=HOPTODESK_DEB_URL bash "$0" "${ORIG_ARGS[@]}" --target-user "${TARGET_USER:-$USER}"
+    exec sudo --preserve-env=HOPTODESK_DEB_URL,CHATGPT_DEB_URL bash "$0" "${ORIG_ARGS[@]}" --target-user "${TARGET_USER:-$USER}"
 fi
 
 check_debian
@@ -157,7 +160,7 @@ step_base() {
         curl wget gpg ca-certificates apt-transport-https software-properties-common \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
-        papirus-icon-theme qt5ct qt6ct
+        papirus-icon-theme breeze-icon-theme qt5ct qt6ct
     local missing=() p
     for p in fonts-ibm-plex fonts-jetbrains-mono qt5ct; do pkg_installed "$p" || missing+=("$p"); done
     if [[ ${#missing[@]} -gt 0 ]]; then
@@ -166,6 +169,15 @@ step_base() {
     fi
     fc-cache -f >/dev/null 2>&1 || true
     ok "pacotes base, fontes e integração Qt (qt5ct/qt6ct)"
+}
+
+step_cli() {
+    [[ $APT_UPDATED -eq 1 ]] || apt_update
+    apt_install_available git curl wget gh whois
+    local missing=() p
+    for p in git curl wget gh whois; do pkg_installed "$p" || missing+=("$p"); done
+    if [[ ${#missing[@]} -gt 0 ]]; then warn "não instalados: ${missing[*]}"; return 1; fi
+    ok "git, curl, wget, gh e whois"
 }
 
 step_flatpak() {
@@ -282,6 +294,76 @@ step_obs() {
     flatpak_app com.obsproject.Studio
 }
 
+# ChatGPT (OpenAI): .deb oficial, que registra o próprio repositório de atualização.
+# Suporte oficial: Ubuntu 24.04+ (Linux Mint 22+) e Debian 13+, amd64/arm64.
+step_chatgpt() {
+    if pkg_installed chatgpt; then ok "ChatGPT já instalado (atualiza pelo apt)"; return 0; fi
+    case "$ARCH" in amd64|arm64) ;; *) warn "ChatGPT só tem build amd64/arm64 (arch: $ARCH)"; RESULT[chatgpt]="n/a"; return 0 ;; esac
+    local url="${CHATGPT_DEB_URL:-https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${ARCH}.deb}"
+    local deb="$WORKDIR/chatgpt_${ARCH}.deb" pkg
+    curl -fL --retry 3 -o "$deb" "$url"
+    pkg="$(dpkg-deb -f "$deb" Package 2>/dev/null)" || { warn "o arquivo baixado não é um .deb válido"; return 1; }
+    [[ "$pkg" == chatgpt* ]] || { warn "pacote inesperado no download: $pkg"; return 1; }
+    apt-get install -y "$deb"
+    rm -f "$deb"
+    ok "ChatGPT instalado (.deb oficial; atualizações pelo apt)"
+}
+
+# Claude (Anthropic): repositório apt oficial, com a chave conferida pela
+# impressão digital publicada em code.claude.com/docs/pt/desktop-linux.
+CLAUDE_KEY_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+step_claude() {
+    if pkg_installed claude-desktop; then ok "Claude já instalado (atualiza pelo apt)"; return 0; fi
+    case "$ARCH" in amd64|arm64) ;; *) warn "Claude só tem build amd64/arm64 (arch: $ARCH)"; RESULT[claude]="n/a"; return 0 ;; esac
+    local key=/usr/share/keyrings/claude-desktop-archive-keyring.asc got
+    if ! repo_configured "downloads.claude.ai/claude-desktop/apt"; then
+        curl -fsSL -o "$WORKDIR/claude.asc" https://downloads.claude.ai/claude-desktop/key.asc
+        got="$(GNUPGHOME="$WORKDIR" gpg --batch --show-keys --with-colons "$WORKDIR/claude.asc" 2>/dev/null \
+               | awk -F: '/^fpr/ {print $10; exit}')"
+        if [[ "$got" != "$CLAUDE_KEY_FPR" ]]; then
+            warn "chave do Claude com impressão digital inesperada (${got:-vazia}); nada instalado"; return 1
+        fi
+        install -m 0644 "$WORKDIR/claude.asc" "$key"
+        echo "deb [arch=amd64,arm64 signed-by=$key] https://downloads.claude.ai/claude-desktop/apt/stable stable main" \
+            > /etc/apt/sources.list.d/claude-desktop.list
+        ok "repositório Anthropic configurado (chave $CLAUDE_KEY_FPR)"
+    fi
+    apt_update
+    apt-get install -y claude-desktop
+}
+
+# Linux Mint / LightDM: tela de login (slick-greeter) com o tema b1n.
+SLICK_CONF=/etc/lightdm/slick-greeter.conf
+step_mint() {
+    if [[ ! -e /usr/sbin/slick-greeter && ! -e /usr/share/xgreeters/slick-greeter.desktop ]]; then
+        log "slick-greeter não encontrado (não é Linux Mint/LightDM); tela de login mantida"
+        RESULT[mint]="n/a"; return 0
+    fi
+    # o greeter roda como usuário lightdm e só enxerga temas do sistema
+    rm -rf /usr/share/themes/b1n-dark.new
+    cp -a "$B1N_PROJECT_ROOT/themes/b1n-dark" /usr/share/themes/b1n-dark.new
+    touch /usr/share/themes/b1n-dark.new/.b1n-greeter
+    rm -rf /usr/share/themes/b1n-dark
+    mv /usr/share/themes/b1n-dark.new /usr/share/themes/b1n-dark
+    [[ -f "$SLICK_CONF.b1n-orig" || ! -f "$SLICK_CONF" ]] || cp -a "$SLICK_CONF" "$SLICK_CONF.b1n-orig"
+    [[ -f "$SLICK_CONF" ]] || : > "$SLICK_CONF.b1n-absent"
+    local icons=Papirus-Dark kv
+    [[ -d /usr/share/icons/Papirus-Dark ]] || icons=Adwaita
+    for kv in "theme-name=b1n-dark" "icon-theme-name=$icons" "font-name=IBM Plex Sans 10" \
+              "background-color=#121619" "background=" "draw-grid=false" "draw-user-backgrounds=false"; do
+        python3 "$B1N_PROJECT_ROOT/scripts/lib/profile_tools.py" ini-set "$SLICK_CONF" Greeter "${kv%%=*}" "${kv#*=}"
+    done
+    ok "tela de login do Linux Mint com o tema b1n (vale no próximo login)"
+}
+
+mint_restore() {
+    if [[ -f "$SLICK_CONF.b1n-orig" ]]; then mv -f "$SLICK_CONF.b1n-orig" "$SLICK_CONF"
+    elif [[ -f "$SLICK_CONF.b1n-absent" ]]; then rm -f "$SLICK_CONF" "$SLICK_CONF.b1n-absent"
+    fi
+    [[ -f /usr/share/themes/b1n-dark/.b1n-greeter ]] && rm -rf /usr/share/themes/b1n-dark
+    return 0
+}
+
 # ------------------------------------------------------------- remoção ---
 # Remove só o aplicativo; repositórios e chaves ficam (reinstalar é rápido).
 remove_app() {
@@ -301,6 +383,9 @@ remove_app() {
         spotify)   flatpak uninstall --system -y --noninteractive com.spotify.Client ;;
         telegram)  flatpak uninstall --system -y --noninteractive org.telegram.desktop ;;
         obs)       flatpak uninstall --system -y --noninteractive com.obsproject.Studio ;;
+        chatgpt)   apt-get remove -y chatgpt ;;
+        claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
+        mint)      mint_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac
 }

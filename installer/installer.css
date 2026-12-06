@@ -69,6 +69,7 @@ flowboxchild.b1n-card-child:hover .b1n-card { background-color: #1e252b; border-
 .cat-sistema   { background-color: #252d34; color: #d5dbe0; }
 .cat-internet  { background-color: #2ec4b6; }
 .cat-dev       { background-color: #1e252b; color: #2ec4b6; border-color: #2ec4b6; }
+.cat-ia        { background-color: #121619; color: #e0a23a; border-color: #2ec4b6; }
 .cat-midia     { background-color: #1e252b; color: #e0a23a; border-color: #e0a23a; }
 
 .b1n-badge { font-size: 7.5pt; font-weight: 500; padding: 1px 6px; color: #8b97a2;
