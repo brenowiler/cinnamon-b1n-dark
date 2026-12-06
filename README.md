@@ -1,7 +1,7 @@
 # cinnamon-b1n-dark
 
-Tema **b1n dark** (`b1n-dark`) para o desktop **Cinnamon no Debian**, com provisionamento
-pós-instalação automatizado. Não gera ISO: roda sobre um Debian já instalado.
+Tema **b1n dark** (`b1n-dark`) para o desktop **Cinnamon** no **Debian, Linux Mint e derivados**, com
+provisionamento pós-instalação automatizado. Não gera ISO: roda sobre um sistema já instalado.
 
 Interface técnica, escura e de alta legibilidade, inspirada em centros de comando,
 análise forense, monitoramento de feeds/CCTV, biometria, logs e geolocalização.
