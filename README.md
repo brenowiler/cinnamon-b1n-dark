@@ -24,7 +24,7 @@ análise forense, monitoramento de feeds/CCTV, biometria, logs e geolocalizaçã
 ## Central b1n: o instalador
 
 A **Central b1n** é uma loja no estilo Discover que instala ou remove o tema, os perfis visuais e
-cada aplicativo individualmente. O botão **Instalar tudo** faz a instalação completa. A parte de
+cada aplicativo individualmente. O botão **Instalar tudo** faz a instalação completa (o layout macOS fica de fora e é opcional). A parte de
 sistema roda em uma única autorização `pkexec`, com plano de execução e log ao vivo. A Central já
 abre com a aparência b1n, mesmo antes de o tema ser instalado.
 
@@ -113,7 +113,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove discord,spotify
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude mint`.
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude dock mint`.
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -129,6 +129,43 @@ os apps indicados (os repositórios configurados são mantidos).
 
 Mescla os ajustes b1n nas configurações de VS Code, Chrome, Flameshot, Wireshark e DBeaver sem apagar
 as suas. O original de cada arquivo é salvo uma vez e restaurado com `--restore`.
+
+### `scripts/apply-layout.sh` (barra superior + dock, estilo macOS)
+
+![Layout macOS](docs/img/preview-layout-mac.png)
+
+Opcional, nunca é aplicado sem você pedir. Instale o Plank e aplique o layout:
+
+```bash
+sudo ./scripts/setup-apps.sh --only dock --no-upgrade
+```
+
+```bash
+./scripts/apply-layout.sh --mac
+```
+
+Para voltar exatamente ao painel anterior:
+
+```bash
+./scripts/apply-layout.sh --restore
+```
+
+- **Barra superior:** o painel do Cinnamon vai para o topo com 28 px. O menu fica à esquerda, o relógio
+  no centro, e bandeja, notificações, rede, som e energia à direita. A lista de janelas sai do painel,
+  porque o dock faz esse papel. Os applets que você já tinha mantêm as configurações (formato do
+  relógio etc.). Outros painéis e monitores não são alterados.
+- **Dock:** Plank centralizado embaixo, com o tema `b1n-dark` (grafite, borda de 1px, cantos retos, sem
+  sombra), ícones de 44 px, zoom leve e ocultação inteligente (some só quando uma janela encosta nele).
+  Os lançadores são os apps instalados: Nemo, navegador, terminal, VS Code, Telegram, Discord, Teams,
+  Whatsie, ChatGPT, Claude, Spotify, OBS, DBeaver e Configurações. Para fixar outro app, arraste-o do
+  menu para o dock; para tirar, arraste para fora. O dock inicia junto com a sessão.
+- **Reversão:** painéis, applets, a configuração do Plank e os lançadores anteriores são salvos em
+  `~/.local/state/b1n-dark/layout/` antes de qualquer mudança. O `--restore`, o `uninstall.sh` e o
+  item "Layout macOS" da Central restauram tudo.
+
+Se a barra não se reposicionar na hora, reinicie o Cinnamon com **Ctrl+Alt+Esc**. Na prévia, o dock é
+uma renderização real do Plank com o tema; a barra superior é ilustrativa, porque o painel do Cinnamon
+não roda fora de uma sessão.
 
 ### `scripts/uninstall.sh`
 
@@ -351,6 +388,7 @@ Botões de janela e fonte iguais em qualquer formato de pacote:
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos. Um `obs-studio` do apt já instalado é mantido |
 | ChatGPT | `.deb` oficial da OpenAI ([guia](https://learn.chatgpt.com/pt-BR/docs/linux/linux-app)) | o pacote registra o repositório da OpenAI e passa a atualizar pelo `apt`. O `.deb` é validado com `dpkg-deb` antes de instalar (URL configurável em `CHATGPT_DEB_URL`). amd64/arm64 |
 | Claude | repositório APT oficial da Anthropic ([guia](https://code.claude.com/docs/pt/desktop-linux)) | chave verificada pela impressão digital `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE` antes de ser gravada. Comando `claude-desktop`. amd64/arm64 |
+| Plank | APT (etapa `dock`) | dock leve, pacote oficial da distribuição. Só instala; o layout é aplicado por `apply-layout.sh` |
 | git, curl, wget, gh, whois | APT (etapa `cli`) | ferramentas de linha de comando; o `gh` vem do repositório da distribuição |
 
 ## Requisitos
