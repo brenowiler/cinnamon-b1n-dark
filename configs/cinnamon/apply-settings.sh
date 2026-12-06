@@ -7,6 +7,7 @@
 #
 # Opções:
 #   --no-wallpaper   não troca o fundo da área de trabalho
+#   --solid-wallpaper  fundo sólido grafite em vez do mapa tático (SVG)
 #   --no-terminal    não altera o perfil padrão do GNOME Terminal
 #
 # Variáveis: ICON_THEME (padrão: Papirus-Dark se instalado), FONT_SANS,
@@ -42,13 +43,17 @@ BACKUP_FILE="$B1N_STATE_DIR/gsettings.backup"
 
 ACTION=apply
 DO_WALLPAPER=1
+WALLPAPER_MODE=map
+WALLPAPER_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../wallpaper/b1n-dark-map.svg"
+WALLPAPER_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/b1n-dark"
 DO_TERMINAL=1
 for arg in "$@"; do
     case "$arg" in
         --restore)      ACTION=restore ;;
         --no-wallpaper) DO_WALLPAPER=0 ;;
+        --solid-wallpaper) WALLPAPER_MODE=solid ;;
         --no-terminal)  DO_TERMINAL=0 ;;
-        -h|--help)      sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $arg" ;;
     esac
 done
@@ -96,6 +101,7 @@ restore() {
         fi
     done < "$BACKUP_FILE"
     rm -f "$BACKUP_FILE"
+    if [[ -d "$WALLPAPER_DIR" ]]; then rm -rf "$WALLPAPER_DIR"; ok "papel de parede b1n removido"; fi
 }
 
 apply() {
@@ -153,12 +159,22 @@ apply() {
     ok "Nemo em lista · xed com esquema b1n-dark"
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then
-        step "Fundo sólido grafite"
-        gset org.cinnamon.desktop.background picture-options    "'none'"
         gset org.cinnamon.desktop.background color-shading-type "'solid'"
         gset org.cinnamon.desktop.background primary-color      "'#121619'"
         gset org.cinnamon.desktop.background secondary-color    "'#181d22'"
-        ok "fundo #121619"
+        if [[ $WALLPAPER_MODE == map && -f "$WALLPAPER_SRC" ]]; then
+            step "Papel de parede (mapa tático vetorial)"
+            mkdir -p "$WALLPAPER_DIR"
+            install -m 0644 "$WALLPAPER_SRC" "$WALLPAPER_DIR/b1n-dark-map.svg"
+            gset org.cinnamon.desktop.background picture-uri     "'file://$WALLPAPER_DIR/b1n-dark-map.svg'"
+            gset org.cinnamon.desktop.background picture-options "'zoom'"
+            ok "fundo: mapa tático (SVG, nítido em qualquer resolução)"
+        else
+            step "Fundo sólido grafite"
+            gset org.cinnamon.desktop.background picture-options "'none'"
+            rm -rf "$WALLPAPER_DIR"
+            ok "fundo #121619"
+        fi
     fi
 
     if [[ $DO_TERMINAL -eq 1 ]] && gsettings list-schemas 2>/dev/null | grep -qx org.gnome.Terminal.ProfilesList; then
@@ -180,7 +196,7 @@ apply() {
             gset "$p" highlight-foreground-color "'#121619'"
             gset "$p" cursor-shape         "'block'"
             gset "$p" audible-bell         false
-            gset "$p" palette "['#181d22', '#d0505a', '#2ec4b6', '#e0a23a', '#4f8fc0', '#a77fc2', '#3fa7b0', '#c4ccd3', '#3a4550', '#e8707a', '#5fe0d2', '#f0bd62', '#79b0dc', '#c4a0dc', '#6cc8cf', '#f2f5f7']"
+            gset "$p" palette "['#181d22', '#d0505a', '#8fcf4f', '#e3c84a', '#4f8fc0', '#a77fc2', '#2ec4b6', '#c4ccd3', '#3a4550', '#e8707a', '#a9e06c', '#f0da74', '#79b0dc', '#c4a0dc', '#5fe0d2', '#f2f5f7']"
             ok "paleta b1n aplicada"
         fi
     fi
