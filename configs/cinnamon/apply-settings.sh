@@ -151,12 +151,18 @@ apply() {
     step "Nemo e apps do Linux Mint"
     # Nemo: pastas em lista (detalhes) por padrão, tamanho compacto
     gset org.nemo.preferences default-folder-viewer "'list-view'"
-    gset org.nemo.list-view   default-zoom-level    "'small'"
+    # 'smaller' é o tamanho 1:1 da lista do Nemo ('small' aumenta o texto em 20%)
+    gset org.nemo.list-view   default-zoom-level    "'smaller'"
+    # mesmo padrão em todas as pastas, inclusive as que guardaram outro zoom
+    gset org.nemo.preferences ignore-view-metadata  true
+    # datas na fonte da interface (algarismos tabulares já alinham as colunas)
+    gset org.nemo.preferences date-font-choice      "'no-mono'"
+    gset org.nemo.window-state sidebar-width        200
     # xed (editor do Mint): esquema b1n-dark e a fonte monoespaçada do sistema
     gset org.x.editor.preferences.editor scheme           "'b1n-dark'"
     gset org.x.editor.preferences.editor use-default-font true
     gset org.x.editor.preferences.ui     minimap-visible  false
-    ok "Nemo em lista · xed com esquema b1n-dark"
+    ok "Nemo em lista (tamanho 1:1, igual em todas as pastas) · xed com esquema b1n-dark"
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then
         gset org.cinnamon.desktop.background color-shading-type "'solid'"

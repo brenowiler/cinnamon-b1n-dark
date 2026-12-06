@@ -283,7 +283,8 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 
 ### Integração com o Cinnamon e o Linux Mint
 
-- **Nemo** abre as pastas em **lista** (zoom pequeno), com ícones Kora.
+- **Nemo** abre as pastas em **lista**, no tamanho 1:1 e igual em todas as pastas (ignora o zoom guardado
+  por pasta), com datas na mesma fonte da interface e ícones Kora.
 - **xed** (editor do Mint) usa o esquema `b1n-dark` e a fonte monoespaçada do sistema, sem minimapa.
   O esquema também é instalado para GtkSourceView 3, 4 e 5 (gedit, Mousepad e outros).
 - **Tela de login** (etapa `mint`): o slick-greeter do Mint passa a usar o tema b1n dark, os ícones,
