@@ -6,7 +6,7 @@
 #   apply-app-profiles.sh --restore    restaura os arquivos originais
 #   apply-app-profiles.sh --only vscode,flameshot
 #
-# Perfis: vscode chrome flameshot wireshark dbeaver
+# Perfis: vscode chrome flameshot (inclui Print Screen) wireshark dbeaver
 # Cada arquivo é salvo uma única vez antes da 1ª alteração (uninstall restaura).
 # Rode como seu usuário. Reexecute depois de instalar novos apps.
 # ==========================================================================
@@ -90,7 +90,93 @@ p_flameshot() {
         [[ -z "$kv" || "$kv" == \#* ]] && continue
         "${PT[@]}" ini-set "$f" General "${kv%%=*}" "${kv#*=}"
     done < "$ROOT/configs/apps/flameshot.ini"
-    ok "Flameshot: interface âmbar/grafite"
+    # capturas em ~/Imagens/Capturas (pasta de imagens do idioma do sistema)
+    local pics
+    pics="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+    [[ -n "$pics" && "$pics" != "$HOME" ]] || pics="$HOME/Pictures"
+    mkdir -p "$pics/Capturas"
+    "${PT[@]}" ini-set "$f" General savePath "$pics/Capturas"
+    ok "Flameshot: interface âmbar/grafite, capturas em ${pics/#$HOME/\~}/Capturas"
+    flameshot_keys
+}
+
+# ---------------------------------------------- Print Screen → Flameshot ---
+# O Cinnamon liga Print ao capturador próprio (media-keys). O perfil libera
+# essas teclas e cria atalhos personalizados para o Flameshot. Os valores
+# originais ficam em $B1N_STATE_DIR/flameshot-keys.backup (restore desfaz).
+FS_MEDIA=org.cinnamon.desktop.keybindings.media-keys
+FS_KB=org.cinnamon.desktop.keybindings
+FS_CUSTOM=org.cinnamon.desktop.keybindings.custom-keybinding
+FS_PATH=/org/cinnamon/desktop/keybindings/custom-keybindings
+FS_BACKUP="$B1N_STATE_DIR/flameshot-keys.backup"
+# nome|comando|tecla
+FS_BINDINGS=(
+    "b1n-flameshot-gui|flameshot gui|Print"
+    "b1n-flameshot-full|flameshot full --clipboard|<Shift>Print"
+)
+
+fs_schema_ok() { gsettings list-keys "$FS_MEDIA" >/dev/null 2>&1 && gsettings list-keys "$FS_KB" >/dev/null 2>&1; }
+
+# custom-list com nomes acrescentados/removidos (python: lida com "@as []")
+fs_list_edit() { # fs_list_edit add|del NOME...
+    local cur
+    cur="$(gsettings get "$FS_KB" custom-list)"
+    python3 - "$cur" "$@" <<'PY'
+import ast, sys
+cur, op, names = sys.argv[1], sys.argv[2], sys.argv[3:]
+lst = ast.literal_eval(cur.replace("@as ", "", 1))
+for n in names:
+    if op == "add" and n not in lst:
+        lst.append(n)
+    elif op == "del":
+        lst = [x for x in lst if x != n]
+print("[" + ", ".join("'%s'" % x for x in lst) + "]")
+PY
+}
+
+flameshot_keys() {
+    have gsettings || return 0
+    if ! fs_schema_ok; then log "  atalhos do Cinnamon indisponíveis; Print Screen não alterado"; return 0; fi
+    mkdir -p "$B1N_STATE_DIR"
+    if [[ ! -f "$FS_BACKUP" ]]; then
+        local k
+        for k in screenshot area-screenshot; do
+            gsettings list-keys "$FS_MEDIA" | grep -qx "$k" && \
+                printf '%s\t%s\n' "$k" "$(gsettings get "$FS_MEDIA" "$k")" >> "$FS_BACKUP"
+        done
+        [[ -f "$FS_BACKUP" ]] || : > "$FS_BACKUP"
+    fi
+    # libera Print e Shift+Print do capturador do Cinnamon
+    gsettings set "$FS_MEDIA" screenshot "[]"
+    gsettings list-keys "$FS_MEDIA" | grep -qx area-screenshot && gsettings set "$FS_MEDIA" area-screenshot "[]"
+    local b name cmd key names=()
+    for b in "${FS_BINDINGS[@]}"; do
+        IFS='|' read -r name cmd key <<< "$b"
+        gsettings set "$FS_CUSTOM:$FS_PATH/$name/" name "Flameshot (${cmd#flameshot })"
+        gsettings set "$FS_CUSTOM:$FS_PATH/$name/" command "$cmd"
+        gsettings set "$FS_CUSTOM:$FS_PATH/$name/" binding "['$key']"
+        names+=("$name")
+    done
+    gsettings set "$FS_KB" custom-list "$(fs_list_edit add "${names[@]}")"
+    ok "Print Screen → Flameshot (selecionar área) · Shift+Print → tela inteira"
+}
+
+flameshot_keys_restore() {
+    have gsettings && fs_schema_ok || return 0
+    local b name names=()
+    for b in "${FS_BINDINGS[@]}"; do
+        name="${b%%|*}"; names+=("$name")
+        gsettings reset-recursively "$FS_CUSTOM:$FS_PATH/$name/" 2>/dev/null || true
+    done
+    gsettings set "$FS_KB" custom-list "$(fs_list_edit del "${names[@]}")"
+    if [[ -f "$FS_BACKUP" ]]; then
+        local k v
+        while IFS=$'\t' read -r k v; do
+            [[ -n "$k" ]] && gsettings set "$FS_MEDIA" "$k" "$v"
+        done < "$FS_BACKUP"
+        rm -f "$FS_BACKUP"
+        ok "Print Screen devolvido ao capturador do Cinnamon"
+    fi
 }
 
 p_wireshark() {
@@ -118,6 +204,7 @@ restore_all() {
             if restore_backup "${spec#*|}" "${spec%%|*}"; then ok "$p restaurado"; fi
         done < <(files_for "$p")
     done
+    want flameshot && flameshot_keys_restore
 }
 
 if [[ $ACTION == restore ]]; then
