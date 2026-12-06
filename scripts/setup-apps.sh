@@ -1,0 +1,270 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# b1n dark — provisionamento pós-instalação do Debian (idempotente).
+#
+#   1. apt update && apt full-upgrade + pacotes base e fontes
+#   2. Flatpak + Flathub + overrides de tema (system)
+#   3. Aplicativos:
+#        APT (Debian)          qbittorrent, wireshark, flameshot
+#        .deb oficial          google-chrome (repo configurado pelo próprio .deb),
+#                              hoptodesk (fallback: Flathub)
+#        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io)
+#        Flathub               Discord, Whatsie, Spotify
+#
+# Uso: sudo scripts/setup-apps.sh [opções]
+#   --target-user NOME   usuário que entra no grupo wireshark (padrão: $SUDO_USER)
+#   --no-upgrade         pula o apt full-upgrade
+#   --only LISTA         executa só estas etapas (vírgula)
+#   --skip LISTA         pula estas etapas (vírgula)
+#   --list               lista as etapas disponíveis
+#
+# Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
+#         dbeaver hoptodesk discord whatsie spotify
+#
+# Variáveis: HOPTODESK_DEB_URL (URL do .deb oficial do HopToDesk)
+# ==========================================================================
+set -euo pipefail
+
+# shellcheck source=lib/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
+
+ALL_STEPS=(system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify)
+TARGET_USER="${SUDO_USER:-}"
+DO_UPGRADE=1
+ONLY=""
+SKIP=""
+HOPTODESK_DEB_URL="${HOPTODESK_DEB_URL:-https://www.hoptodesk.com/hoptodesk.deb}"
+
+usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; }
+
+ORIG_ARGS=("$@")
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --target-user) TARGET_USER="${2:?}"; shift ;;
+        --no-upgrade)  DO_UPGRADE=0 ;;
+        --only)        ONLY=",${2:?},"; shift ;;
+        --skip)        SKIP=",${2:?},"; shift ;;
+        --list)        printf '%s\n' "${ALL_STEPS[@]}"; exit 0 ;;
+        -h|--help)     usage; exit 0 ;;
+        *) usage; die "Opção desconhecida: $1" ;;
+    esac
+    shift
+done
+
+if [[ $EUID -ne 0 ]]; then
+    log "Elevando privilégios com sudo…"
+    exec sudo --preserve-env=HOPTODESK_DEB_URL bash "$0" "${ORIG_ARGS[@]}" --target-user "${TARGET_USER:-$USER}"
+fi
+
+check_debian
+have apt-get || die "apt-get não encontrado: este script é para Debian."
+export DEBIAN_FRONTEND=noninteractive
+ARCH="$(dpkg --print-architecture)"
+WORKDIR="$(mktemp -d /tmp/b1n-setup.XXXXXX)"
+trap 'rm -rf "$WORKDIR"' EXIT
+
+declare -A RESULT=()
+APT_UPDATED=0
+
+# ------------------------------------------------------------- helpers ---
+want() {
+    local s="$1"
+    [[ -n "$ONLY" && "$ONLY" != *",$s,"* ]] && return 1
+    [[ -n "$SKIP" && "$SKIP" == *",$s,"* ]] && return 1
+    return 0
+}
+
+apt_update() { apt-get update -qq; APT_UPDATED=1; }
+
+pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }
+
+pkg_available() {
+    local cand
+    cand="$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2}')"
+    [[ -n "$cand" && "$cand" != "(none)" ]]
+}
+
+# Instala apenas os pacotes que existem nos repositórios configurados.
+apt_install_available() {
+    local -a ok_pkgs=()
+    local p
+    for p in "$@"; do
+        if pkg_available "$p"; then ok_pkgs+=("$p"); else warn "pacote indisponível nesta versão do Debian: $p"; fi
+    done
+    [[ ${#ok_pkgs[@]} -gt 0 ]] && apt-get install -y --no-install-recommends "${ok_pkgs[@]}"
+    return 0
+}
+
+# Baixa uma chave OpenPGP e grava em formato binário (dearmor se preciso).
+install_keyring() {
+    local url="$1" dest="$2" raw="$WORKDIR/key.raw"
+    curl -fsSL "$url" -o "$raw"
+    install -d -m 0755 "$(dirname "$dest")"
+    if grep -q "BEGIN PGP PUBLIC KEY BLOCK" "$raw"; then
+        gpg --batch --yes --dearmor -o "$dest" "$raw"
+    else
+        install -m 0644 "$raw" "$dest"
+    fi
+    chmod 0644 "$dest"
+}
+
+# Repositório APT já configurado (em qualquer arquivo) para esta URL?
+repo_configured() {
+    grep -rqsF "$1" /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null
+}
+
+flatpak_app() {
+    local id="$1"
+    have flatpak || { warn "flatpak ausente; rode a etapa 'flatpak' primeiro"; return 1; }
+    if flatpak info --system "$id" >/dev/null 2>&1; then
+        ok "$id já instalado (Flathub)"
+    else
+        flatpak install --system -y --noninteractive flathub "$id"
+        ok "$id instalado (Flathub)"
+    fi
+}
+
+run_step() {
+    local name="$1"
+    want "$name" || { RESULT[$name]="pulado"; return 0; }
+    step "Etapa: $name"
+    if "step_$name"; then
+        RESULT[$name]="${RESULT[$name]:-ok}"
+    else
+        RESULT[$name]="FALHOU"
+        warn "etapa '$name' falhou; continuando com as demais."
+    fi
+}
+
+# --------------------------------------------------------------- etapas ---
+step_system() {
+    apt_update
+    if [[ $DO_UPGRADE -eq 1 ]]; then
+        apt-get full-upgrade -y
+        ok "sistema atualizado"
+    else
+        log "full-upgrade pulado (--no-upgrade)"
+    fi
+}
+
+step_base() {
+    [[ $APT_UPDATED -eq 1 ]] || apt_update
+    apt_install_available \
+        curl wget gpg ca-certificates apt-transport-https software-properties-common \
+        fontconfig libglib2.0-bin dconf-cli \
+        fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
+        papirus-icon-theme
+    ok "pacotes base e fontes"
+}
+
+step_flatpak() {
+    [[ $APT_UPDATED -eq 1 ]] || apt_update
+    apt_install_available flatpak xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-xapp
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    ok "Flathub configurado"
+    local -a fp_args
+    mapfile -t fp_args < <(b1n_flatpak_override_args)
+    flatpak override --system "${fp_args[@]}"
+    ok "override --system de tema/cantos aplicado"
+}
+
+step_qbittorrent() { apt_install_available qbittorrent; pkg_installed qbittorrent; }
+step_flameshot()   { apt_install_available flameshot;   pkg_installed flameshot; }
+
+step_wireshark() {
+    # Permite captura sem root: dumpcap com capabilities para o grupo wireshark.
+    echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
+    apt-get install -y wireshark
+    dpkg-reconfigure -f noninteractive wireshark-common
+    if [[ -n "$TARGET_USER" && "$TARGET_USER" != root ]]; then
+        if id -nG "$TARGET_USER" | tr ' ' '\n' | grep -qx wireshark; then
+            ok "$TARGET_USER já pertence ao grupo wireshark"
+        else
+            usermod -aG wireshark "$TARGET_USER"
+            ok "$TARGET_USER adicionado ao grupo wireshark (vale após novo login)"
+        fi
+    else
+        warn "usuário-alvo não definido; adicione-se ao grupo: sudo usermod -aG wireshark \$USER"
+    fi
+}
+
+step_chrome() {
+    if [[ "$ARCH" != amd64 ]]; then warn "Google Chrome só tem build amd64 (arch: $ARCH)"; RESULT[chrome]="n/a"; return 0; fi
+    if pkg_installed google-chrome-stable; then
+        ok "google-chrome-stable já instalado (atualiza pelo repositório do Google)"
+        return 0
+    fi
+    local deb="$WORKDIR/google-chrome-stable_current_amd64.deb"
+    curl -fL --retry 3 -o "$deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    dpkg-deb --info "$deb" >/dev/null
+    apt-get install -y "$deb"
+    rm -f "$deb"
+    ok "Google Chrome instalado (o pacote adiciona o repositório oficial)"
+}
+
+step_vscode() {
+    if ! repo_configured "packages.microsoft.com/repos/code"; then
+        install_keyring https://packages.microsoft.com/keys/microsoft.asc /usr/share/keyrings/microsoft.gpg
+        cat > /etc/apt/sources.list.d/vscode.sources <<SRC
+Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: amd64,arm64,armhf
+Signed-By: /usr/share/keyrings/microsoft.gpg
+SRC
+        ok "repositório Microsoft configurado"
+    fi
+    # evita que o postinst do pacote crie um segundo arquivo de repositório
+    echo "code code/add-microsoft-repo boolean false" | debconf-set-selections
+    apt_update
+    apt-get install -y code
+}
+
+step_dbeaver() {
+    if ! repo_configured "dbeaver.io/debs/dbeaver-ce"; then
+        install_keyring https://dbeaver.io/debs/dbeaver.gpg.key /usr/share/keyrings/dbeaver.gpg
+        echo "deb [signed-by=/usr/share/keyrings/dbeaver.gpg] https://dbeaver.io/debs/dbeaver-ce /" \
+            > /etc/apt/sources.list.d/dbeaver.list
+        ok "repositório DBeaver configurado"
+    fi
+    apt_update
+    apt-get install -y dbeaver-ce
+}
+
+step_hoptodesk() {
+    if pkg_installed hoptodesk; then ok "hoptodesk já instalado (.deb)"; return 0; fi
+    if have flatpak && flatpak info --system com.hoptodesk.HopToDesk >/dev/null 2>&1; then
+        ok "HopToDesk já instalado (Flathub)"; return 0
+    fi
+    local deb="$WORKDIR/hoptodesk.deb"
+    if [[ "$ARCH" == amd64 ]] \
+        && curl -fL --retry 3 -o "$deb" "$HOPTODESK_DEB_URL" \
+        && dpkg-deb --info "$deb" >/dev/null 2>&1; then
+        apt-get install -y "$deb"
+        rm -f "$deb"
+        ok "HopToDesk instalado (.deb oficial)"
+    else
+        warn "não foi possível obter um .deb válido em $HOPTODESK_DEB_URL; usando Flathub"
+        flatpak_app com.hoptodesk.HopToDesk && RESULT[hoptodesk]="ok (Flathub)"
+    fi
+}
+
+step_discord() { flatpak_app com.discordapp.Discord; }
+step_whatsie() { flatpak_app com.ktechpit.whatsie; }
+step_spotify() { flatpak_app com.spotify.Client; }
+
+# ------------------------------------------------------------ execução ---
+for s in "${ALL_STEPS[@]}"; do run_step "$s"; done
+
+if want system || want base; then
+    apt-get autoremove -y >/dev/null 2>&1 || true
+fi
+
+step "Resumo"
+for s in "${ALL_STEPS[@]}"; do printf '  %-12s %s\n' "$s" "${RESULT[$s]:-?}"; done
+echo
+echo "  Faça logout/login para aplicar o grupo wireshark e as permissões do Flatpak."
+
+for s in "${ALL_STEPS[@]}"; do [[ "${RESULT[$s]:-}" == FALHOU ]] && exit 1; done
+exit 0
