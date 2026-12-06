@@ -203,9 +203,9 @@ apply_mac() {
     plank_set theme          "'b1n-dark'"
     plank_set position       "'bottom'"
     plank_set alignment      "'center'"
-    plank_set icon-size      44
+    plank_set icon-size      36
     plank_set zoom-enabled   true
-    plank_set zoom-percent   135
+    plank_set zoom-percent   130
     plank_set hide-mode      "'intelligent'"
     plank_set show-dock-item false
     plank_set tooltips-enabled true
@@ -223,7 +223,12 @@ X-GNOME-Autostart-enabled=true
 NoDisplay=true
 EOF
     ok "Plank inicia com a sessão"
-    if [[ -n "${DISPLAY:-}" ]] && ! pgrep -u "$EUID" -x plank >/dev/null 2>&1; then
+    if [[ -n "${DISPLAY:-}" ]]; then
+        # reinicia se já estava aberto, para recarregar o tema
+        if pgrep -u "$EUID" -x plank >/dev/null 2>&1; then
+            pkill -u "$EUID" -x plank 2>/dev/null || true
+            sleep 1
+        fi
         setsid plank >/dev/null 2>&1 < /dev/null &
         ok "Plank iniciado"
     fi

@@ -4,9 +4,9 @@
 TopRoundness=0
 BottomRoundness=0
 LineWidth=1
-OuterStrokeColor=58;;69;;80;;255
-FillStartColor=24;;29;;34;;235
-FillEndColor=18;;22;;25;;235
+OuterStrokeColor=58;;69;;80;;150
+FillStartColor=24;;29;;34;;155
+FillEndColor=18;;22;;25;;155
 InnerStrokeColor=42;;50;;58;;0
 
 [PlankDockTheme]
