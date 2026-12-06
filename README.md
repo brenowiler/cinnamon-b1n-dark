@@ -258,6 +258,8 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 ## Requisitos
 
 - Debian 12 (bookworm) ou 13 (trixie) com Cinnamon (`task-cinnamon-desktop`)
+- **Linux Mint 22.x** (base Ubuntu 24.04): testado no Mint 22.3. O LMDE (base Debian) também é compatível
+- Funciona em qualquer derivado do Debian (`ID_LIKE` com `debian`) e em qualquer idioma do sistema
 - `sudo` configurado para o seu usuário (modo terminal) ou `pkexec` (Central)
 - Central: `python3-gi` e `gir1.2-gtk-3.0` (dependências do `.deb`; o lançador oferece instalar)
 - Pacotes ausentes em uma versão (ex.: `software-properties-common` no trixie) são detectados e pulados com aviso.
