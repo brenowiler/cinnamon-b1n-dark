@@ -76,7 +76,7 @@ p_chrome() {
         warn "Chrome está aberto; feche-o e rode: scripts/apply-app-profiles.sh --only chrome"; return 0
     fi
     guard chrome
-    # "Usar barra de título e bordas do sistema" → moldura do Muffin (reta)
+    # "Usar barra de título e bordas do sistema" → moldura do KWin (reta)
     "${PT[@]}" json-set "$f" browser.custom_chrome_frame false
     ok "Chrome: barra de título e bordas do sistema"
 }
@@ -101,7 +101,8 @@ p_flameshot() {
 }
 
 # ---------------------------------------------- Print Screen → Flameshot ---
-# O Cinnamon liga Print ao capturador próprio (media-keys). O perfil libera
+# (No KDE Plasma esse esquema não existe: a etapa é pulada sem alterar nada.)
+# No Cinnamon, Print fica com o capturador próprio (media-keys). O perfil libera
 # essas teclas e cria atalhos personalizados para o Flameshot. Os valores
 # originais ficam em $B1N_STATE_DIR/flameshot-keys.backup (restore desfaz).
 FS_MEDIA=org.cinnamon.desktop.keybindings.media-keys
@@ -136,7 +137,7 @@ PY
 
 flameshot_keys() {
     have gsettings || return 0
-    if ! fs_schema_ok; then log "  atalhos do Cinnamon indisponíveis; Print Screen não alterado"; return 0; fi
+    if ! fs_schema_ok; then log "  Print Screen: no KDE, associe o Flameshot em Configurações do Sistema → Atalhos"; return 0; fi
     mkdir -p "$B1N_STATE_DIR"
     if [[ ! -f "$FS_BACKUP" ]]; then
         local k

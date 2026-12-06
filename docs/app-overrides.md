@@ -1,8 +1,8 @@
 # Ajustes por aplicativo (app overrides)
 
-O tema `b1n-dark` cobre automaticamente Cinnamon, Muffin, GTK 3, GTK 4/libadwaita e, via
-**qt5ct/qt6ct** (paleta e QSS b1n), os apps Qt. Apps baseados em **Chromium/Electron/CEF** desenham a
-própria interface.
+O tema `b1n-dark` cobre automaticamente o KDE Plasma (esquema de cores, estilo do Plasma, decoração
+KWin), os apps Qt/KDE (que seguem o esquema de cores nativamente), GTK 3 e GTK 4/libadwaita. Apps
+baseados em **Chromium/Electron/CEF** desenham a própria interface.
 
 > **Automatizado:** o item **Perfis visuais dos apps** da Central (ou `scripts/apply-app-profiles.sh`)
 > já aplica, com backup e reversão (`--restore`): VS Code (barra nativa, JetBrains Mono, paleta b1n),
@@ -11,7 +11,7 @@ própria interface.
 > do Chrome) ou servem para conferir/ajustar à mão.
 
 **Regra geral:** sempre que o app oferecer uma opção de *barra de título do sistema/nativa*, ative-a.
-A janela passa a ser decorada pelo Muffin com o tema b1n (cantos retos, borda de 1px, botões
+A janela passa a ser decorada pelo KWin com o tema b1n (cantos retos, borda de 1px, botões
 `— □ ×` à direita). Cantos arredondados **dentro** do conteúdo de apps Electron (abas, cartões, campos)
 não podem ser removidos por tema do sistema.
 
@@ -24,7 +24,7 @@ não podem ser removidos por tema do sistema.
 
 1. Em `chrome://settings/appearance`:
    - **Tema/Modo:** escolha **GTK** (usa as cores do tema b1n) ou **Clássico** com modo **Escuro**.
-   - Ative **Usar barra de título e bordas do sistema**. Com isso, a moldura passa a ser do Muffin e fica reta.
+   - Ative **Usar barra de título e bordas do sistema**. Com isso, a moldura passa a ser do KWin e fica reta.
 2. Opcional: interface e páginas internas sempre escuras. Crie um lançador local com flags (sobrevive às
    atualizações do pacote):
 
@@ -45,7 +45,7 @@ Abra **Preferences: Open User Settings (JSON)** e acrescente:
 
 ```jsonc
 {
-  // moldura do sistema (Muffin) → cantos retos e botões b1n
+  // moldura do sistema (KWin) → cantos retos e botões b1n
   "window.titleBarStyle": "native",
   "window.customTitleBarVisibility": "never",
   "window.menuBarVisibility": "classic",
@@ -116,7 +116,7 @@ Reinicie o VS Code depois de mudar `window.titleBarStyle`.
 
 - O Discord é um app Electron que, no Linux, normalmente desenha a própria barra de título. Se a sua versão
   oferecer a opção de **barra de título nativa/do sistema** (procure por "title bar" ou "barra de título" nas
-  configurações), ative-a e reinicie o app para usar a moldura reta do Muffin.
+  configurações), ative-a e reinicie o app para usar a moldura reta do KWin.
 - Tema: **Configurações de Usuário → Aparência → Escuro** (ou o tom mais escuro disponível, como
   *Midnight*), que fica mais próximo de `#121619`.
 - Fontes e escala: **Aparência → Escala da fonte** ou **Acessibilidade**.
@@ -195,7 +195,7 @@ drawColor=#d0505a
 ## Apps GTK com CSD (headerbar)
 
 Apps GTK com headerbar (CSD) recebem `border-radius: 0` pelo tema e por `~/.config/gtk-3.0/gtk.css`.
-Para um app GTK 3 que você prefere com a barra do Muffin, o pacote `gtk3-nocsd` (se disponível na sua
+Para um app GTK 3 que você prefere com a barra do KWin, o pacote `gtk3-nocsd` (se disponível na sua
 versão do Debian) remove a CSD:
 
 ```bash

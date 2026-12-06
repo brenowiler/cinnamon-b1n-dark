@@ -2,7 +2,7 @@
 Type=Application
 Name=Central b1n
 GenericName=Instalador do tema e aplicativos
-Comment=Instale o tema b1n dark e os aplicativos do Debian Cinnamon
+Comment=Instale o tema b1n dark e os aplicativos do Debian KDE Plasma
 Exec=b1n-dark-installer
 Icon=b1n-dark-installer
 Terminal=false

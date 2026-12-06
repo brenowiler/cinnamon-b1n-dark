@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — provisionamento pós-instalação do Debian (idempotente).
+# b1n dark — provisionamento pós-instalação do Debian 13 KDE (idempotente).
 #
 #   1. apt update && apt full-upgrade + pacotes base e fontes
 #   2. Flatpak + Flathub + overrides de tema (system)
@@ -13,7 +13,7 @@
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
 #        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
 #                              Telegram, OBS Studio
-#        Repositório oficial   plank-reloaded (dock; fallback: plank do APT)
+#   4. Tela de login (SDDM) com o papel de parede b1n
 #
 # Uso: sudo scripts/setup-apps.sh [opções]
 #   --target-user NOME   usuário que entra no grupo wireshark (padrão: $SUDO_USER)
@@ -25,8 +25,8 @@
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
-#         claude dock
-#         cli (git, curl, wget, gh, whois) · mint (tela de login do Linux Mint)
+#         claude sddm
+#         cli (git, curl, wget, gh, whois) · sddm (tela de login com o mapa tático)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
 # ==========================================================================
@@ -35,7 +35,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude dock mint)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude sddm)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -163,15 +163,15 @@ step_base() {
         curl wget gpg ca-certificates apt-transport-https software-properties-common \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
-        papirus-icon-theme breeze-icon-theme qt5ct qt6ct
+        papirus-icon-theme breeze-icon-theme kde-config-gtk-style
     local missing=() p
-    for p in fonts-ibm-plex fonts-jetbrains-mono qt5ct; do pkg_installed "$p" || missing+=("$p"); done
+    for p in fonts-ibm-plex fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
     if [[ ${#missing[@]} -gt 0 ]]; then
         warn "não instalados: ${missing[*]}"
         return 1
     fi
     fc-cache -f >/dev/null 2>&1 || true
-    ok "pacotes base, fontes e integração Qt (qt5ct/qt6ct)"
+    ok "pacotes base, fontes e integração GTK do KDE"
 }
 
 step_cli() {
@@ -185,7 +185,7 @@ step_cli() {
 
 step_flatpak() {
     [[ $APT_UPDATED -eq 1 ]] || apt_update
-    apt_install_available flatpak xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-xapp
+    apt_install_available flatpak xdg-desktop-portal xdg-desktop-portal-kde xdg-desktop-portal-gtk
     flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     ok "Flathub configurado"
     local -a fp_args
@@ -281,54 +281,6 @@ step_teams()   { flatpak_app com.github.IsmaelMartinez.teams_for_linux; }
 step_whatsie() { flatpak_app com.ktechpit.whatsie; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
-# Dock: Plank Reloaded (continuação mantida do Plank, foco no Cinnamon), pelo
-# repositório APT do mantenedor (zquestz). Chave conferida pela impressão
-# digital antes de ser gravada. Só amd64; em outras arquiteturas ou se o
-# repositório falhar, cai para o plank original da distribuição. O layout
-# (barra superior + dock) é aplicado por usuário com apply-layout.sh --mac.
-PLANK_RELOADED_FPR=B6DE3514E07E30BB5F408D74E49B7E0000228DDD
-PLANK_RELOADED_URL="${PLANK_RELOADED_URL:-https://zquestz.github.io/ppa}"
-step_dock() {
-    if pkg_installed plank-reloaded; then ok "Plank Reloaded já instalado (atualiza pelo apt)"; return 0; fi
-    if [[ "$ARCH" == amd64 ]] && dock_reloaded_repo; then
-        apt_update
-        # conflita com o plank original: o apt troca um pelo outro
-        if apt-get install -y plank-reloaded; then
-            ok "Plank Reloaded instalado"; return 0
-        fi
-        warn "falha ao instalar plank-reloaded; usando o plank da distribuição"
-    elif [[ "$ARCH" != amd64 ]]; then
-        log "Plank Reloaded só tem build amd64 (arch: $ARCH); usando o plank da distribuição"
-    fi
-    apt_install_available plank
-    pkg_installed plank && RESULT[dock]="ok (plank original)"
-    pkg_installed plank
-}
-
-dock_reloaded_repo() {
-    local flavor=debian key=/usr/share/keyrings/zquestz-archive-keyring.gpg got
-    # Linux Mint e Ubuntu usam os pacotes ubuntu; Debian puro, os debian
-    if [[ -r /etc/os-release ]] && grep -qE '^(ID=ubuntu|ID_LIKE=.*ubuntu|UBUNTU_CODENAME=.+)' /etc/os-release; then
-        flavor=ubuntu
-    fi
-    repo_configured "$PLANK_RELOADED_URL/$flavor" && return 0
-    if ! curl -fsSL -o "$WORKDIR/zquestz.asc" "$PLANK_RELOADED_URL/$flavor/KEY.gpg"; then
-        warn "não foi possível baixar a chave do Plank Reloaded"; return 1
-    fi
-    got="$(GNUPGHOME="$WORKDIR" gpg --batch --show-keys --with-colons "$WORKDIR/zquestz.asc" 2>/dev/null \
-           | awk -F: '/^fpr/ {print $10; exit}')"
-    if [[ "$got" != "$PLANK_RELOADED_FPR" ]]; then
-        warn "chave do Plank Reloaded com impressão digital inesperada (${got:-vazia}); repositório não configurado"
-        return 1
-    fi
-    install -d -m 0755 /usr/share/keyrings
-    gpg --batch --yes --dearmor -o "$key" "$WORKDIR/zquestz.asc"
-    chmod 0644 "$key"
-    echo "deb [arch=amd64 signed-by=$key] $PLANK_RELOADED_URL/$flavor ./" > /etc/apt/sources.list.d/zquestz.list
-    APT_UPDATED=0
-    ok "repositório do Plank Reloaded configurado ($flavor, chave $PLANK_RELOADED_FPR)"
-}
-
 # Telegram: o binário oficial (tarball em ~/.local/share/TelegramDesktop) ou o
 # pacote telegram-desktop contam como já instalado.
 step_telegram() {
@@ -347,7 +299,7 @@ step_obs() {
 }
 
 # ChatGPT (OpenAI): .deb oficial, que registra o próprio repositório de atualização.
-# Suporte oficial: Ubuntu 24.04+ (Linux Mint 22+) e Debian 13+, amd64/arm64.
+# Suporte oficial: Debian 13+ (e Ubuntu 24.04+), amd64/arm64.
 step_chatgpt() {
     if pkg_installed chatgpt; then ok "ChatGPT já instalado (atualiza pelo apt)"; return 0; fi
     case "$ARCH" in amd64|arm64) ;; *) warn "ChatGPT só tem build amd64/arm64 (arch: $ARCH)"; RESULT[chatgpt]="n/a"; return 0 ;; esac
@@ -384,36 +336,51 @@ step_claude() {
     apt-get install -y claude-desktop
 }
 
-# Linux Mint / LightDM: tela de login (slick-greeter) com o tema b1n.
-SLICK_CONF=/etc/lightdm/slick-greeter.conf
-step_mint() {
-    if [[ ! -e /usr/sbin/slick-greeter && ! -e /usr/share/xgreeters/slick-greeter.desktop ]]; then
-        log "slick-greeter não encontrado (não é Linux Mint/LightDM); tela de login mantida"
-        RESULT[mint]="n/a"; return 0
-    fi
-    # o greeter roda como usuário lightdm e só enxerga temas do sistema
-    rm -rf /usr/share/themes/b1n-dark.new
-    cp -a "$B1N_PROJECT_ROOT/themes/b1n-dark" /usr/share/themes/b1n-dark.new
-    touch /usr/share/themes/b1n-dark.new/.b1n-greeter
-    rm -rf /usr/share/themes/b1n-dark
-    mv /usr/share/themes/b1n-dark.new /usr/share/themes/b1n-dark
-    [[ -f "$SLICK_CONF.b1n-orig" || ! -f "$SLICK_CONF" ]] || cp -a "$SLICK_CONF" "$SLICK_CONF.b1n-orig"
-    [[ -f "$SLICK_CONF" ]] || : > "$SLICK_CONF.b1n-absent"
-    local icons=Papirus-Dark kv
-    [[ -d /usr/share/icons/Papirus-Dark ]] || icons=Adwaita
-    for kv in "theme-name=b1n-dark" "icon-theme-name=$icons" "font-name=IBM Plex Sans 10" \
-              "background-color=#121619" "background=" "draw-grid=false" "draw-user-backgrounds=false"; do
-        python3 "$B1N_PROJECT_ROOT/scripts/lib/profile_tools.py" ini-set "$SLICK_CONF" Greeter "${kv%%=*}" "${kv#*=}"
+# Tela de login (SDDM): papel de parede b1n no tema Breeze do Debian. O
+# tema e a configuração originais ficam intactos; só um theme.conf.user é
+# acrescentado (o SDDM o lê por cima do theme.conf) e removido no --remove.
+SDDM_WALL_DIR=/usr/share/wallpapers/b1n-dark
+sddm_theme_dir() {
+    local cur="" f
+    for f in /etc/sddm.conf /etc/sddm.conf.d/*.conf /usr/lib/sddm/sddm.conf.d/*.conf; do
+        [[ -f "$f" ]] || continue
+        local v; v="$(awk -F= '/^\[Theme\]/{t=1;next} /^\[/{t=0} t && $1=="Current"{print $2}' "$f" | tail -1)"
+        [[ -n "$v" ]] && cur="$v"
     done
-    ok "tela de login do Linux Mint com o tema b1n (vale no próximo login)"
+    for f in "$cur" debian-breeze breeze; do
+        [[ -n "$f" && -d "/usr/share/sddm/themes/$f" ]] && { printf '%s' "/usr/share/sddm/themes/$f"; return 0; }
+    done
+    return 1
 }
-
-mint_restore() {
-    if [[ -f "$SLICK_CONF.b1n-orig" ]]; then mv -f "$SLICK_CONF.b1n-orig" "$SLICK_CONF"
-    elif [[ -f "$SLICK_CONF.b1n-absent" ]]; then rm -f "$SLICK_CONF" "$SLICK_CONF.b1n-absent"
+step_sddm() {
+    local dir
+    if ! dir="$(sddm_theme_dir)"; then
+        log "SDDM com tema Breeze não encontrado; tela de login mantida"; RESULT[sddm]="n/a"; return 0
     fi
-    [[ -f /usr/share/themes/b1n-dark/.b1n-greeter ]] && rm -rf /usr/share/themes/b1n-dark
-    return 0
+    rm -rf "$SDDM_WALL_DIR"
+    cp -r "$B1N_PROJECT_ROOT/kde/wallpaper/b1n-dark" "$SDDM_WALL_DIR"
+    chmod -R a+rX "$SDDM_WALL_DIR"
+    if [[ -f "$dir/theme.conf.user" && ! -f "$dir/theme.conf.user.b1n-orig" ]] \
+       && ! grep -q "b1n-dark" "$dir/theme.conf.user"; then
+        cp -a "$dir/theme.conf.user" "$dir/theme.conf.user.b1n-orig"
+    fi
+    cat > "$dir/theme.conf.user" <<CONF
+# b1n-dark (gerado por setup-apps.sh; remova com --remove sddm)
+[General]
+type=image
+background=$SDDM_WALL_DIR/contents/images/3840x2160.jpg
+CONF
+    ok "tela de login com o mapa tático ($(basename "$dir"); vale no próximo login)"
+}
+sddm_restore() {
+    local dir
+    dir="$(sddm_theme_dir)" || return 0
+    if [[ -f "$dir/theme.conf.user.b1n-orig" ]]; then
+        mv -f "$dir/theme.conf.user.b1n-orig" "$dir/theme.conf.user"
+    elif [[ -f "$dir/theme.conf.user" ]] && grep -q "b1n-dark" "$dir/theme.conf.user"; then
+        rm -f "$dir/theme.conf.user"
+    fi
+    rm -rf "$SDDM_WALL_DIR"
 }
 
 # ------------------------------------------------------------- remoção ---
@@ -438,10 +405,7 @@ remove_app() {
         obs)       flatpak uninstall --system -y --noninteractive com.obsproject.Studio ;;
         chatgpt)   apt-get remove -y chatgpt ;;
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
-        dock)
-            if pkg_installed plank-reloaded; then apt-get remove -y plank-reloaded; fi
-            if pkg_installed plank; then apt-get remove -y plank; fi ;;
-        mint)      mint_restore ;;
+        sddm)      sddm_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac
 }

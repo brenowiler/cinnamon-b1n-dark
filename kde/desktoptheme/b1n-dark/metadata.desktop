@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=b1n dark
+Comment=Grafite, borda de 1px, cantos retos
+X-KDE-PluginInfo-Name=b1n-dark
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+X-Plasma-API=5.0
+
+[Settings]
+FallbackTheme=default

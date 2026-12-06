@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="224" viewBox="0 0 30 224">
+  <g id="active-center" transform="translate(0,0)"><rect width="30" height="24" fill="none"/><path d="M10 12.5h10" stroke="#d5dbe0" stroke-width="1" fill="none"/></g>
+  <g id="hover-center" transform="translate(0,28)"><rect width="30" height="24" fill="#252d34"/><path d="M10 12.5h10" stroke="#d5dbe0" stroke-width="1" fill="none"/></g>
+  <g id="pressed-center" transform="translate(0,56)"><rect width="30" height="24" fill="#3a4550"/><path d="M10 12.5h10" stroke="#d5dbe0" stroke-width="1" fill="none"/></g>
+  <g id="deactivated-center" transform="translate(0,84)"><rect width="30" height="24" fill="none"/><path d="M10 12.5h10" stroke="#5c6873" stroke-width="1" fill="none"/></g>
+  <g id="inactive-center" transform="translate(0,112)"><rect width="30" height="24" fill="none"/><path d="M10 12.5h10" stroke="#8b97a2" stroke-width="1" fill="none"/></g>
+  <g id="hover-inactive-center" transform="translate(0,140)"><rect width="30" height="24" fill="#252d34"/><path d="M10 12.5h10" stroke="#d5dbe0" stroke-width="1" fill="none"/></g>
+  <g id="pressed-inactive-center" transform="translate(0,168)"><rect width="30" height="24" fill="#3a4550"/><path d="M10 12.5h10" stroke="#d5dbe0" stroke-width="1" fill="none"/></g>
+  <g id="deactivated-inactive-center" transform="translate(0,196)"><rect width="30" height="24" fill="none"/><path d="M10 12.5h10" stroke="#5c6873" stroke-width="1" fill="none"/></g>
+</svg>

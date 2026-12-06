@@ -160,16 +160,12 @@ class Plan:
         elif "profiles" in rem:
             user_cmd("apply-app-profiles.sh", ["--restore"], "rm:profiles", "Reverter perfis dos apps")
         if "theme" in inst:
-            user_cmd("install.sh", ["--no-root", "--no-profiles", "--no-layout"], "step:theme",
+            user_cmd("install.sh", ["--no-root", "--no-profiles"], "step:theme",
                      "Instalar o tema b1n dark")
         profiles_on = "profiles" in inst or (status.get("profiles") and "profiles" not in rem
                                              and "theme" not in rem and root_inst)
         if profiles_on:
             user_cmd("apply-app-profiles.sh", [], "step:profiles", "Aplicar perfis visuais dos apps")
-        if "layout" in rem and "theme" not in rem:
-            user_cmd("apply-layout.sh", ["--restore"], "rm:layout", "Restaurar o painel original")
-        if "layout" in inst:
-            user_cmd("apply-layout.sh", ["--mac"], "step:layout", "Aplicar o layout macOS")
         for _, units, _ in self.commands:
             self.units += units
 
@@ -321,7 +317,7 @@ class Installer(Gtk.Application):
 
         hb = Gtk.HeaderBar(show_close_button=True)
         hb.set_title(APP_TITLE)
-        hb.set_subtitle("tema e aplicativos · Cinnamon")
+        hb.set_subtitle("tema e aplicativos · KDE Plasma")
         self.search = Gtk.SearchEntry(placeholder_text="Buscar no catálogo")
         self.search.set_size_request(280, -1)
         self.search.connect("search-changed", self.on_search)
@@ -698,7 +694,7 @@ class Installer(Gtk.Application):
         for iid, item in self.items.items():
             # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam
             if iid in ("system", "theme", "profiles") or not self.status.get(iid):
-                if iid == "mint" and not os.path.exists("/usr/share/xgreeters/slick-greeter.desktop"):
+                if iid == "sddm" and not shutil.which("sddm"):
                     continue
                 self.queue[iid] = "install"
         self.after_queue()
@@ -918,8 +914,8 @@ class Installer(Gtk.Application):
             msg = "Concluído com falhas: " + (", ".join(failed) or "veja o log")
             cls = "bad"
         else:
-            msg, cls = "Tudo pronto. Recarregue o Cinnamon (Ctrl+Alt+Esc) e faça logout/login " \
-                       "para os apps Qt, o grupo wireshark e o Flatpak.", "ok"
+            msg, cls = "Tudo pronto. Faça logout/login para os apps já abertos, " \
+                       "o grupo wireshark e o Flatpak.", "ok"
         self.prog_kicker.set_text("CONCLUÍDO" if cls == "ok" else "ATENÇÃO")
         self.prog_title.set_text("Alterações aplicadas" if cls == "ok" else "Revise o log")
         self.prog_sub.set_text(f"log salvo em {os.path.join(STATE_DIR, 'installer.log')}")

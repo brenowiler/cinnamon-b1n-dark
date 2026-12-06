@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "b1n dark"
+            }
+        ],
+        "Category": "",
+        "Description": "Grafite, borda de 1px, cantos retos; segue o esquema de cores b1n dark",
+        "Id": "b1n-dark",
+        "License": "GPL-3.0-or-later",
+        "Name": "b1n dark",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="102" viewBox="0 0 20 102">
+  <rect id="normal-topleft" x="0" y="0" width="2" height="2" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-top" x="2" y="0" width="12" height="2" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-topright" x="14" y="0" width="2" height="2" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-left" x="0" y="2" width="2" height="12" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-center" x="2" y="2" width="12" height="12" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-right" x="14" y="2" width="2" height="12" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-bottomleft" x="0" y="14" width="2" height="2" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-bottom" x="2" y="14" width="12" height="2" fill="#000000" fill-opacity="0"/>
+  <rect id="normal-bottomright" x="14" y="14" width="2" height="2" fill="#000000" fill-opacity="0"/>
+  <rect id="hover-topleft" x="0" y="20" width="2" height="2" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-top" x="2" y="20" width="12" height="2" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-topright" x="14" y="20" width="2" height="2" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-left" x="0" y="22" width="2" height="12" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-center" x="2" y="22" width="12" height="12" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-right" x="14" y="22" width="2" height="12" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-bottomleft" x="0" y="34" width="2" height="2" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-bottom" x="2" y="34" width="12" height="2" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="hover-bottomright" x="14" y="34" width="2" height="2" fill="#ffffff" fill-opacity="0.06"/>
+  <rect id="selected-topleft" x="0" y="40" width="2" height="2" fill="#e0a23a"/>
+  <rect id="selected-top" x="2" y="40" width="12" height="2" fill="#2f3a42"/>
+  <rect id="selected-topright" x="14" y="40" width="2" height="2" fill="#2f3a42"/>
+  <rect id="selected-left" x="0" y="42" width="2" height="12" fill="#e0a23a"/>
+  <rect id="selected-center" x="2" y="42" width="12" height="12" fill="#2f3a42"/>
+  <rect id="selected-right" x="14" y="42" width="2" height="12" fill="#2f3a42"/>
+  <rect id="selected-bottomleft" x="0" y="54" width="2" height="2" fill="#e0a23a"/>
+  <rect id="selected-bottom" x="2" y="54" width="12" height="2" fill="#2f3a42"/>
+  <rect id="selected-bottomright" x="14" y="54" width="2" height="2" fill="#2f3a42"/>
+  <rect id="selected+hover-topleft" x="0" y="60" width="2" height="2" fill="#e0a23a"/>
+  <rect id="selected+hover-top" x="2" y="60" width="12" height="2" fill="#2f3a42"/>
+  <rect id="selected+hover-topright" x="14" y="60" width="2" height="2" fill="#2f3a42"/>
+  <rect id="selected+hover-left" x="0" y="62" width="2" height="12" fill="#e0a23a"/>
+  <rect id="selected+hover-center" x="2" y="62" width="12" height="12" fill="#2f3a42"/>
+  <rect id="selected+hover-right" x="14" y="62" width="2" height="12" fill="#2f3a42"/>
+  <rect id="selected+hover-bottomleft" x="0" y="74" width="2" height="2" fill="#e0a23a"/>
+  <rect id="selected+hover-bottom" x="2" y="74" width="12" height="2" fill="#2f3a42"/>
+  <rect id="selected+hover-bottomright" x="14" y="74" width="2" height="2" fill="#2f3a42"/>
+  <rect id="pressed-topleft" x="0" y="80" width="2" height="2" fill="#e0a23a"/>
+  <rect id="pressed-top" x="2" y="80" width="12" height="2" fill="#252d34"/>
+  <rect id="pressed-topright" x="14" y="80" width="2" height="2" fill="#252d34"/>
+  <rect id="pressed-left" x="0" y="82" width="2" height="12" fill="#e0a23a"/>
+  <rect id="pressed-center" x="2" y="82" width="12" height="12" fill="#252d34"/>
+  <rect id="pressed-right" x="14" y="82" width="2" height="12" fill="#252d34"/>
+  <rect id="pressed-bottomleft" x="0" y="94" width="2" height="2" fill="#e0a23a"/>
+  <rect id="pressed-bottom" x="2" y="94" width="12" height="2" fill="#252d34"/>
+  <rect id="pressed-bottomright" x="14" y="94" width="2" height="2" fill="#252d34"/>
+</svg>

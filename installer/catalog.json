@@ -38,8 +38,8 @@
       "category": "aparencia",
       "name": "b1n dark",
       "monogram": "b1",
-      "summary": "Tema Cinnamon, Muffin, GTK 3/4, libadwaita, Qt, Flatpak e ícones Nordzy",
-      "description": "Painel, menus, decoração de janelas com borda de 1px, cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono em todos os toolkits. Ícones Nordzy (traço limpo, cores Nord suaves, pastas petróleo), papel de parede de mapa tático vetorial, Nemo em lista, esquema b1n-dark no editor xed e escala HiDPI igual para GTK, Qt e Electron.",
+      "summary": "KDE Plasma, KWin, GTK 3/4, libadwaita, Flatpak, ícones Nordzy e layout macOS",
+      "description": "Esquema de cores, estilo do Plasma, decoração de janelas KWin com borda de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no Qt e no GTK. Barra superior fina (menu, relógio no centro, bandeja) e dock flutuante embaixo com os seus apps, ícones Nordzy, papel de parede de mapa tático, Konsole e Dolphin no estilo b1n. Tudo é salvo antes e volta ao remover.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"
@@ -67,45 +67,6 @@
       "removable": true
     },
     {
-      "id": "dock",
-      "kind": "root",
-      "category": "aparencia",
-      "name": "Dock (Plank Reloaded)",
-      "monogram": "Dk",
-      "summary": "Dock leve com ícones e zoom, estilo macOS",
-      "description": "Instala o Plank Reloaded, continuação mantida do Plank com foco no Cinnamon, pelo repositório APT oficial do mantenedor (chave conferida pela impressão digital). Fora de amd64 ou se o repositório falhar, usa o plank da distribuição. Sozinho não muda nada na área de trabalho: o layout estilo macOS é aplicado pelo item “Layout macOS”. Faz parte da instalação completa.",
-      "method": "repositório oficial",
-      "check": {
-        "any": [
-          {
-            "deb": "plank-reloaded"
-          },
-          {
-            "deb": "plank"
-          }
-        ]
-      },
-      "removable": true
-    },
-    {
-      "id": "layout",
-      "kind": "user",
-      "category": "aparencia",
-      "name": "Layout macOS",
-      "monogram": "Mc",
-      "summary": "Barra superior fina e dock embaixo com os seus apps",
-      "description": "Move o painel do Cinnamon para o topo (28 px: menu à esquerda, relógio no centro, bandeja à direita) e liga o Plank embaixo, com o tema b1n-dark, zoom e ocultação inteligente. A dock recebe os apps instalados. Faz parte da instalação completa. O painel e o Plank anteriores são guardados e voltam ao remover.",
-      "method": "layout",
-      "check": {
-        "state": "layout/layout.backup"
-      },
-      "requires": [
-        "theme",
-        "dock"
-      ],
-      "removable": true
-    },
-    {
       "id": "system",
       "kind": "root",
       "category": "sistema",
@@ -126,14 +87,13 @@
       "category": "sistema",
       "name": "Pacotes base e fontes",
       "monogram": "Fx",
-      "summary": "IBM Plex, JetBrains Mono, Inter, Papirus, qt5ct/qt6ct",
-      "description": "Fontes do tema, ícones Papirus, integração Qt (qt5ct/qt6ct) e utilitários (curl, gpg, dconf) usados pelas outras etapas.",
+      "summary": "IBM Plex, JetBrains Mono, Inter, Papirus e integração GTK do KDE",
+      "description": "Fontes do tema, ícones Papirus/Breeze, integração GTK do Plasma (kde-config-gtk-style) e utilitários (curl, gpg, dconf) usados pelas outras etapas.",
       "method": "APT",
       "check": {
         "deb_all": [
           "fonts-ibm-plex",
-          "fonts-jetbrains-mono",
-          "qt5ct"
+          "fonts-jetbrains-mono"
         ]
       },
       "removable": false
@@ -173,19 +133,16 @@
       "removable": false
     },
     {
-      "id": "mint",
+      "id": "sddm",
       "kind": "root",
       "category": "sistema",
-      "name": "Integração Linux Mint",
-      "monogram": "Lm",
-      "summary": "Tela de login (slick-greeter) com o tema b1n",
-      "description": "Aplica o tema, os ícones, a fonte IBM Plex Sans e o fundo grafite na tela de login do Linux Mint (LightDM/slick-greeter). A configuração original é guardada e volta ao remover. Em sistemas sem slick-greeter, nada é alterado.",
-      "method": "LightDM",
+      "name": "Tela de login (SDDM)",
+      "monogram": "Lg",
+      "summary": "Papel de parede b1n na tela de login do KDE",
+      "description": "Copia o mapa tático para /usr/share/wallpapers e aplica no tema atual do SDDM por um theme.conf.user (o tema e a configuração originais ficam intactos). Vale no próximo login e volta ao original ao remover.",
+      "method": "SDDM",
       "check": {
-        "grep": [
-          "/etc/lightdm/slick-greeter.conf",
-          "theme-name=b1n-dark"
-        ]
+        "file": "/usr/share/wallpapers/b1n-dark/metadata.json"
       },
       "removable": true
     },
@@ -288,7 +245,7 @@
       "name": "qBittorrent",
       "monogram": "qB",
       "summary": "Cliente BitTorrent",
-      "description": "Pacote oficial do Debian. Recebe a paleta b1n via qt5ct.",
+      "description": "Pacote oficial do Debian. Segue o esquema de cores b1n do Plasma.",
       "method": "APT",
       "check": {
         "deb": "qbittorrent"
@@ -429,7 +386,7 @@
       "name": "ChatGPT",
       "monogram": "Gp",
       "summary": "App oficial da OpenAI (prévia para Linux)",
-      "description": "Pacote .deb oficial da OpenAI, que registra o próprio repositório e passa a atualizar pelo apt. Suporte oficial: Ubuntu 24.04+ (Linux Mint 22+) e Debian 13+, amd64 e arm64. O .deb é validado antes de instalar.",
+      "description": "Pacote .deb oficial da OpenAI, que registra o próprio repositório e passa a atualizar pelo apt. Suporte oficial: Debian 13+ e Ubuntu 24.04+, amd64 e arm64. O .deb é validado antes de instalar.",
       "method": ".deb oficial",
       "check": {
         "deb": "chatgpt"

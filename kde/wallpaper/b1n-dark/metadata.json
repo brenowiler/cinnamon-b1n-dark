@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "b1n dark"
+            }
+        ],
+        "Id": "b1n-dark",
+        "License": "GPL-3.0-or-later",
+        "Name": "b1n dark — mapa tático"
+    }
+}
