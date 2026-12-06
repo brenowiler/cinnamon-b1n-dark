@@ -13,7 +13,7 @@
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
 #        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
 #                              Telegram, OBS Studio
-#        APT (Debian)          plank (dock estilo macOS; layout em apply-layout.sh)
+#        Repositório oficial   plank-reloaded (dock; fallback: plank do APT)
 #
 # Uso: sudo scripts/setup-apps.sh [opções]
 #   --target-user NOME   usuário que entra no grupo wireshark (padrão: $SUDO_USER)
@@ -281,9 +281,53 @@ step_teams()   { flatpak_app com.github.IsmaelMartinez.teams_for_linux; }
 step_whatsie() { flatpak_app com.ktechpit.whatsie; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
-# Dock: só o pacote. O layout (barra superior + dock) é aplicado por usuário
-# com scripts/apply-layout.sh --mac.
-step_dock() { apt_install_available plank; pkg_installed plank; }
+# Dock: Plank Reloaded (continuação mantida do Plank, foco no Cinnamon), pelo
+# repositório APT do mantenedor (zquestz). Chave conferida pela impressão
+# digital antes de ser gravada. Só amd64; em outras arquiteturas ou se o
+# repositório falhar, cai para o plank original da distribuição. O layout
+# (barra superior + dock) é aplicado por usuário com apply-layout.sh --mac.
+PLANK_RELOADED_FPR=B6DE3514E07E30BB5F408D74E49B7E0000228DDD
+PLANK_RELOADED_URL="${PLANK_RELOADED_URL:-https://zquestz.github.io/ppa}"
+step_dock() {
+    if pkg_installed plank-reloaded; then ok "Plank Reloaded já instalado (atualiza pelo apt)"; return 0; fi
+    if [[ "$ARCH" == amd64 ]] && dock_reloaded_repo; then
+        apt_update
+        # conflita com o plank original: o apt troca um pelo outro
+        if apt-get install -y plank-reloaded; then
+            ok "Plank Reloaded instalado"; return 0
+        fi
+        warn "falha ao instalar plank-reloaded; usando o plank da distribuição"
+    elif [[ "$ARCH" != amd64 ]]; then
+        log "Plank Reloaded só tem build amd64 (arch: $ARCH); usando o plank da distribuição"
+    fi
+    apt_install_available plank
+    pkg_installed plank && RESULT[dock]="ok (plank original)"
+    pkg_installed plank
+}
+
+dock_reloaded_repo() {
+    local flavor=debian key=/usr/share/keyrings/zquestz-archive-keyring.gpg got
+    # Linux Mint e Ubuntu usam os pacotes ubuntu; Debian puro, os debian
+    if [[ -r /etc/os-release ]] && grep -qE '^(ID=ubuntu|ID_LIKE=.*ubuntu|UBUNTU_CODENAME=.+)' /etc/os-release; then
+        flavor=ubuntu
+    fi
+    repo_configured "$PLANK_RELOADED_URL/$flavor" && return 0
+    if ! curl -fsSL -o "$WORKDIR/zquestz.asc" "$PLANK_RELOADED_URL/$flavor/KEY.gpg"; then
+        warn "não foi possível baixar a chave do Plank Reloaded"; return 1
+    fi
+    got="$(GNUPGHOME="$WORKDIR" gpg --batch --show-keys --with-colons "$WORKDIR/zquestz.asc" 2>/dev/null \
+           | awk -F: '/^fpr/ {print $10; exit}')"
+    if [[ "$got" != "$PLANK_RELOADED_FPR" ]]; then
+        warn "chave do Plank Reloaded com impressão digital inesperada (${got:-vazia}); repositório não configurado"
+        return 1
+    fi
+    install -d -m 0755 /usr/share/keyrings
+    gpg --batch --yes --dearmor -o "$key" "$WORKDIR/zquestz.asc"
+    chmod 0644 "$key"
+    echo "deb [arch=amd64 signed-by=$key] $PLANK_RELOADED_URL/$flavor ./" > /etc/apt/sources.list.d/zquestz.list
+    APT_UPDATED=0
+    ok "repositório do Plank Reloaded configurado ($flavor, chave $PLANK_RELOADED_FPR)"
+}
 
 # Telegram: o binário oficial (tarball em ~/.local/share/TelegramDesktop) ou o
 # pacote telegram-desktop contam como já instalado.
@@ -394,7 +438,9 @@ remove_app() {
         obs)       flatpak uninstall --system -y --noninteractive com.obsproject.Studio ;;
         chatgpt)   apt-get remove -y chatgpt ;;
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
-        dock)      apt-get remove -y plank ;;
+        dock)
+            if pkg_installed plank-reloaded; then apt-get remove -y plank-reloaded; fi
+            if pkg_installed plank; then apt-get remove -y plank; fi ;;
         mint)      mint_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac

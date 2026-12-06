@@ -70,13 +70,20 @@
       "id": "dock",
       "kind": "root",
       "category": "aparencia",
-      "name": "Dock Plank",
+      "name": "Dock (Plank Reloaded)",
       "monogram": "Dk",
       "summary": "Dock leve com ícones e zoom, estilo macOS",
-      "description": "Instala o Plank (APT). Sozinho não muda nada na área de trabalho: o layout estilo macOS é aplicado pelo item “Layout macOS”. Faz parte da instalação completa.",
-      "method": "APT",
+      "description": "Instala o Plank Reloaded, continuação mantida do Plank com foco no Cinnamon, pelo repositório APT oficial do mantenedor (chave conferida pela impressão digital). Fora de amd64 ou se o repositório falhar, usa o plank da distribuição. Sozinho não muda nada na área de trabalho: o layout estilo macOS é aplicado pelo item “Layout macOS”. Faz parte da instalação completa.",
+      "method": "repositório oficial",
       "check": {
-        "deb": "plank"
+        "any": [
+          {
+            "deb": "plank-reloaded"
+          },
+          {
+            "deb": "plank"
+          }
+        ]
       },
       "removable": true
     },

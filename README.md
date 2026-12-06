@@ -91,7 +91,7 @@ Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as v
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--solid-wallpaper` | fundo sólido grafite em vez do mapa tático |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
-| `--layout MODO` | `mac` *(padrão: painel no topo + dock Plank, instala o `plank` se faltar)* ou `classic` (não mexe no painel) |
+| `--layout MODO` | `mac` *(padrão: painel no topo + dock Plank Reloaded, instalado se faltar)* ou `classic` (não mexe no painel) |
 | `--no-layout` | o mesmo que `--layout classic` |
 | `--no-root` | nunca pede privilégios (a Central faz a parte de sistema via `pkexec`) |
 | `--icons TEMA` | `nordzy-teal` *(padrão: Nordzy escuro, pastas petróleo)*, `nordzy` (pastas azul Nord), `kora-teal`, `kora-pgrey`, `kora` ou `papirus` |
@@ -157,8 +157,8 @@ Para voltar exatamente ao painel anterior:
   no centro, e bandeja, notificações, rede, som e energia à direita. A lista de janelas sai do painel,
   porque o dock faz esse papel. Os applets que você já tinha mantêm as configurações (formato do
   relógio etc.). Outros painéis e monitores não são alterados.
-- **Dock:** Plank centralizado embaixo, com o tema `b1n-dark` (grafite, borda de 1px, cantos retos, sem
-  sombra, fundo translúcido), ícones de 36 px, zoom leve e ocultação inteligente (some só quando uma janela encosta nele).
+- **Dock:** [Plank Reloaded](https://github.com/zquestz/plank-reloaded) centralizado embaixo, com o tema `b1n-dark` (grafite, borda de 1px, cantos retos, sem
+  sombra, fundo translúcido, sublinhado petróleo nos apps abertos), ícones de 36 px, zoom leve e ocultação inteligente (some só quando uma janela encosta nele).
   Os lançadores são os apps instalados: Nemo, navegador, terminal, VS Code, Telegram, Discord, Teams,
   Whatsie, ChatGPT, Claude, Spotify, OBS, DBeaver e Configurações. Para fixar outro app, arraste-o do
   menu para o dock; para tirar, arraste para fora. O dock inicia junto com a sessão.
@@ -391,7 +391,7 @@ Botões de janela e fonte iguais em qualquer formato de pacote:
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos. Um `obs-studio` do apt já instalado é mantido |
 | ChatGPT | `.deb` oficial da OpenAI ([guia](https://learn.chatgpt.com/pt-BR/docs/linux/linux-app)) | o pacote registra o repositório da OpenAI e passa a atualizar pelo `apt`. O `.deb` é validado com `dpkg-deb` antes de instalar (URL configurável em `CHATGPT_DEB_URL`). amd64/arm64 |
 | Claude | repositório APT oficial da Anthropic ([guia](https://code.claude.com/docs/pt/desktop-linux)) | chave verificada pela impressão digital `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE` antes de ser gravada. Comando `claude-desktop`. amd64/arm64 |
-| Plank | APT (etapa `dock`) | dock leve, pacote oficial da distribuição. Só instala; o layout é aplicado por `apply-layout.sh` |
+| Plank Reloaded | repositório APT oficial do mantenedor (etapa `dock`) | continuação mantida do Plank (o original está parado desde ~2019), com foco no Cinnamon. Chave verificada pela impressão digital `B6DE 3514 E07E 30BB 5F40 8D74 E49B 7E00 0022 8DDD` antes de ser gravada; pacotes `ubuntu` no Mint/Ubuntu e `debian` no Debian. Só amd64: em outras arquiteturas, ou se o repositório falhar, instala o `plank` da distribuição. Só instala; o layout é aplicado por `apply-layout.sh` |
 | git, curl, wget, gh, whois | APT (etapa `cli`) | ferramentas de linha de comando; o `gh` vem do repositório da distribuição |
 
 ## Requisitos

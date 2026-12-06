@@ -15,6 +15,13 @@ TopPadding=2
 BottomPadding=2
 ItemPadding=3
 IndicatorSize=3
+# Plank Reloaded (ignorado pelo Plank original): sublinhado petróleo,
+# app ativo com fundo ardósia sólido e selo âmbar
+IndicatorStyle=3
+IndicatorColor=46;;196;;182;;255
+ActiveItemStyle=2
+ActiveItemColor=47;;58;;66;;170
+SeparatorPadding=-1
 IconShadowSize=0
 UrgentBounceHeight=1.2
 LaunchBounceHeight=0.4
@@ -33,3 +40,5 @@ UrgentHueShift=150
 ItemMoveTime=450
 CascadeHide=true
 BadgeColor=224;;162;;58;;255
+BadgeStyle=1
+BadgeTextColor=18;;22;;25;;255

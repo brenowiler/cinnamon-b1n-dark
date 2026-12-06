@@ -16,7 +16,7 @@
 #   --no-wallpaper  repassado ao apply-settings.sh
 #   --solid-wallpaper  fundo sólido grafite em vez do mapa tático
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
-#   --layout MODO   mac (padrão: barra superior + dock Plank, estilo macOS)
+#   --layout MODO   mac (padrão: barra superior + dock Plank Reloaded)
 #                   ou classic (mantém o painel do Cinnamon como está)
 #   --no-layout     o mesmo que --layout classic
 #   --icons TEMA    nordzy-teal (padrão: Nordzy escuro, pastas petróleo),
@@ -473,12 +473,13 @@ fi
 # ------------------------------------------- 9b. layout (barra + dock) ---
 if [[ $LAYOUT == mac && $DO_SETTINGS -eq 1 ]]; then
     if ! have plank && [[ $NO_ROOT -eq 0 ]] && have apt-get; then
-        step "Instalando o dock (plank)"
+        step "Instalando o dock (Plank Reloaded)"
+        dock_cmd=(bash "$ROOT/scripts/setup-apps.sh" --target-user "$USER" --only dock --no-upgrade)
         if [[ -t 0 ]]; then
-            as_root apt-get install -y plank || warn "Falha ao instalar o plank."
+            as_root "${dock_cmd[@]}" || warn "Falha ao instalar o dock."
         else
-            sudo -n apt-get install -y plank 2>/dev/null \
-                || warn "Sem terminal para o sudo; instale: sudo apt install plank"
+            sudo -n "${dock_cmd[@]}" 2>/dev/null \
+                || warn "Sem terminal para o sudo; instale: sudo ./scripts/setup-apps.sh --only dock --no-upgrade"
         fi
     fi
     if gsettings list-schemas 2>/dev/null | grep -qx org.cinnamon; then

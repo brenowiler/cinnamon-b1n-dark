@@ -10,9 +10,9 @@
 # sai do painel (o dock faz esse papel). Os IDs dos applets existentes são
 # reaproveitados, então as configurações deles (formato do relógio etc.) ficam.
 #
-# Dock: Plank centralizado embaixo, com tema b1n-dark, zoom leve, ocultação
-# inteligente e os apps instalados como lançadores. Requer o pacote plank
-# (etapa "dock" do setup-apps.sh).
+# Dock: Plank (Plank Reloaded, ou o original) centralizado embaixo, com tema b1n-dark, zoom leve, ocultação
+# inteligente e os apps instalados como lançadores. Requer o Plank
+# (etapa "dock" do setup-apps.sh, que instala o Plank Reloaded).
 #
 # Tudo o que é alterado é salvo antes em ~/.local/state/b1n-dark/layout/.
 # Rode como seu usuário, dentro da sessão Cinnamon.
