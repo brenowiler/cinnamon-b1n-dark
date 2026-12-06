@@ -5,6 +5,12 @@
  * diálogos não cobertos aqui continuem funcionais, e sobrescreve paleta,
  * tipografia e geometria (border-radius: 0 em tudo).
  *
+ * Escala tipográfica (igual em Cinnamon, GTK 3/4, Qt e terminal):
+ *   sans  IBM Plex Sans   10pt base · 9pt secundário
+ *   mono  JetBrains Mono  9.5pt base · 8.5pt secundário (meio ponto abaixo
+ *         da sans: a JetBrains tem altura-x maior e fica opticamente igual)
+ *   display 20pt (mono) · pesos: 400 texto, 500 títulos de janela, 600 cabeçalhos
+ *
  * Paleta:
  *   bg0 #121619  bg1 #181d22  bg2 #1e252b  bg3 #252d34
  *   borda #2a323a / #3a4550   texto #d5dbe0 / #8b97a2 / #5c6873
@@ -58,7 +64,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   border: 1px solid #3a4550;
   background-color: #0c0f11;
   color: #d5dbe0;
-  font-size: 9.5pt;
+  font-size: 10pt;
   box-shadow: none;
 }
 
@@ -155,7 +161,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .window-list-item-box StLabel, .grouped-window-list-item-box StLabel,
 .window-list-item-label, .grouped-window-list-item-label {
   font-family: "IBM Plex Sans", "Inter", sans-serif;
-  font-size: 9.5pt;
+  font-size: 10pt;
   padding-left: 4px;
 }
 .window-list-item-box:hover, .grouped-window-list-item-box:hover {
@@ -185,7 +191,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   box-shadow: inset 0 -2px 0 0 #d0505a;
 }
 .grouped-window-list-badge { border-radius: 0; background-color: #e0a23a; }
-.grouped-window-list-number-label { color: #121619; font-family: "JetBrains Mono", monospace; font-size: 8pt; }
+.grouped-window-list-number-label { color: #121619; font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .grouped-window-list-thumbnail-alert { background: rgba(208, 80, 90, 0.35); }
 .grouped-window-list-thumbnail-menu {
   border-radius: 0;
@@ -284,7 +290,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 }
 .popup-inactive-menu-item { color: #8b97a2; }
 .popup-menu-icon { icon-size: 16px; }
-.popup-subtitle-menu-item { font-weight: bold; color: #8b97a2; }
+.popup-subtitle-menu-item { font-weight: 600; color: #8b97a2; }
 .popup-device-menu-item { spacing: 6px; }
 .popup-alternating-menu-item:alternate { font-weight: normal; }
 .popup-image-menu-item { spacing: 8px; }
@@ -383,11 +389,11 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 }
 .menu-application-button-label:ltr { padding-left: 4px; }
 .menu-application-button-label:rtl { padding-right: 4px; }
-.menu-application-button-label-description { color: #8b97a2; font-size: 8.5pt; }
+.menu-application-button-label-description { color: #8b97a2; font-size: 9pt; }
 
 .menu-selected-app-box { padding: 4px 8px; }
 .menu-selected-app-title {
-  font-weight: bold;
+  font-weight: 600;
   color: #d5dbe0;
 }
 .menu-selected-app-description {
@@ -425,7 +431,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .calendar-main-box { padding: 6px; border: 1px solid #2a323a; background-color: #121619; }
 .calendar-month-label, .calendar-year-label {
   color: #d5dbe0;
-  font-weight: bold;
+  font-weight: 600;
   font-family: "IBM Plex Sans", sans-serif;
   padding: 6px 8px;
 }
@@ -438,8 +444,8 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .calendar-change-month-back:hover, .calendar-change-month-forward:hover,
 .calendar-change-year-back:hover, .calendar-change-year-forward:hover { background-color: #252d34; }
 .calendar-day-heading { color: #8b97a2; font-size: 8.5pt; padding-top: 4px; }
-.calendar-week-number { color: #5c6873; font-size: 8pt; }
-.calendar-day-base { border-radius: 0; width: 28px; height: 24px; font-size: 9pt; }
+.calendar-week-number { color: #5c6873; font-size: 8.5pt; }
+.calendar-day-base { border-radius: 0; width: 28px; height: 24px; font-size: 9.5pt; }
 .calendar-day-base:hover { background-color: #252d34; }
 .calendar-day-base:active, .calendar-day-base:selected {
   background-color: #2a323a;
@@ -452,14 +458,14 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .calendar-today {
   background-color: #e0a23a;
   color: #121619;
-  font-weight: bold;
+  font-weight: 600;
 }
 .calendar-today:selected { box-shadow: none; }
-.calendar-day-with-events { color: #2ec4b6; font-weight: bold; }
+.calendar-day-with-events { color: #2ec4b6; font-weight: 600; }
 .calendar-today-home-button, .calendar-today-home-button-enabled { border-radius: 0; padding: 4px; }
 .calendar-today-day-label { font-size: 20pt; font-family: "JetBrains Mono", monospace; color: #d5dbe0; }
 .calendar-today-date-label { color: #8b97a2; }
-.calendar-events-date-label { color: #e0a23a; font-weight: bold; padding: 4px; }
+.calendar-events-date-label { color: #e0a23a; font-weight: 600; padding: 4px; }
 .calendar-event-button { border-radius: 0; padding: 4px; }
 .calendar-event-button:hover { background-color: #252d34; }
 .calendar-event-color-strip { width: 2px; }
@@ -558,7 +564,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 }
 .modal-dialog-button-box { spacing: 10px; padding-top: 16px; }
 .modal-dialog-button { min-width: 80px; }
-.modal-dialog .confirm-dialog-title, .headline { font-weight: bold; color: #ffffff; }
+.modal-dialog .confirm-dialog-title, .headline { font-weight: 600; color: #ffffff; }
 .run-dialog { padding: 12px; border-radius: 0; }
 .run-dialog-label { font-size: 10pt; color: #8b97a2; padding-bottom: 6px; }
 .run-dialog-entry { width: 24em; font-family: "JetBrains Mono", monospace; border-radius: 0; }
@@ -625,7 +631,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   border: 1px solid #2a323a;
   padding: 4px 10px;
   font-family: "JetBrains Mono", monospace;
-  font-size: 9pt;
+  font-size: 8.5pt;
   color: #8b97a2;
 }
 .desklet-drag-placeholder { border: 2px dashed #e0a23a; background-color: rgba(224, 162, 58, 0.12); }

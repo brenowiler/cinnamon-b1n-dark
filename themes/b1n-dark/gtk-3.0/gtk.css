@@ -95,7 +95,8 @@ window, .background {
 }
 
 decoration {
-  box-shadow: 0 0 0 1px @b1n_border, 0 3px 12px rgba(0, 0, 0, 0.55);
+  /* 1px #3a4550 = moldura focada do Muffin (outline_f no metacity-theme-3.xml) */
+  box-shadow: 0 0 0 1px @b1n_border_hi, 0 3px 12px rgba(0, 0, 0, 0.55);
   margin: 4px;
 }
 decoration:backdrop {
@@ -121,13 +122,12 @@ headerbar:backdrop, .titlebar:backdrop {
   color: @b1n_fg_dim;
 }
 headerbar .title {
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 500;  /* = "IBM Plex Sans Medium" da barra do Muffin */
 }
 headerbar .subtitle {
   color: @b1n_fg_dim;
   font-family: "JetBrains Mono", monospace;
-  font-size: 0.85em;
+  font-size: 8.5pt;
 }
 headerbar entry, headerbar button, headerbar spinbutton {
   margin-top: 4px;
@@ -136,7 +136,7 @@ headerbar entry, headerbar button, headerbar spinbutton {
 
 /* Botões de janela: traço fino, sem preenchimento, fechar destaca em vermelho */
 button.titlebutton {
-  background: transparent;
+  background-color: transparent;
   border: 1px solid transparent;
   box-shadow: none;
   color: @b1n_fg_dim;
@@ -145,9 +145,9 @@ button.titlebutton {
   padding: 0;
   -gtk-icon-shadow: none;
 }
-button.titlebutton:hover { background: @b1n_bg3; color: @b1n_fg; border-color: @b1n_border_hi; }
-button.titlebutton:active { background: @b1n_border; }
-button.titlebutton.close:hover { background: @b1n_red; border-color: @b1n_red; color: #ffffff; }
+button.titlebutton:hover { background-color: @b1n_bg3; color: @b1n_fg; border-color: @b1n_border_hi; }
+button.titlebutton:active { background-color: @b1n_border; }
+button.titlebutton.close:hover { background-color: @b1n_red; border-color: @b1n_red; color: #ffffff; }
 button.titlebutton:backdrop { color: @b1n_fg_muted; }
 
 /* --------------------------------------------------------------------------
@@ -327,7 +327,7 @@ menu menuitem:disabled { color: @b1n_fg_muted; }
 menu menuitem accelerator {
   color: @b1n_fg_dim;
   font-family: "JetBrains Mono", monospace;
-  font-size: 0.9em;
+  font-size: 8.5pt;
 }
 menu separator, popover separator, .menu separator {
   background: @b1n_border;
@@ -438,7 +438,7 @@ statusbar {
   border-top: 1px solid @b1n_border;
   color: @b1n_fg_dim;
   font-family: "JetBrains Mono", monospace;
-  font-size: 0.9em;
+  font-size: 8.5pt;
 }
 infobar.info > revealer > box     { background: @b1n_bg2; border-left: 3px solid @b1n_cyan; }
 infobar.question > revealer > box { background: @b1n_bg2; border-left: 3px solid @b1n_cyan; }
@@ -547,3 +547,183 @@ levelbar block:not(.empty), levelbar block.high:not(.empty), levelbar block.fill
 levelbar block.low:not(.empty) { background-color: @b1n_amber; border-color: @b1n_amber; }
 levelbar block.full:not(.empty) { background-color: @b1n_cyan; border-color: @b1n_cyan; }
 levelbar block.empty { background-color: @b1n_bg3; border-color: @b1n_border; }
+
+/* --------------------------------------------------------------------------
+ * Glifos dos botões de janela (CSD) = mesma geometria 1px do Muffin.
+ * Gerados por tools/gen-titlebutton-assets.py
+ * -------------------------------------------------------------------------- */
+button.titlebutton {
+  color: transparent;
+  -gtk-icon-shadow: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+button.titlebutton.minimize { background-image: url("assets/titlebutton-minimize-normal.svg"); }
+button.titlebutton.minimize:backdrop { background-image: url("assets/titlebutton-minimize-backdrop.svg"); }
+button.titlebutton.minimize:hover { background-image: url("assets/titlebutton-minimize-hover.svg"); }
+button.titlebutton.minimize:active { background-image: url("assets/titlebutton-minimize-hover.svg"); }
+button.titlebutton.maximize { background-image: url("assets/titlebutton-maximize-normal.svg"); }
+button.titlebutton.maximize:backdrop { background-image: url("assets/titlebutton-maximize-backdrop.svg"); }
+button.titlebutton.maximize:hover { background-image: url("assets/titlebutton-maximize-hover.svg"); }
+button.titlebutton.maximize:active { background-image: url("assets/titlebutton-maximize-hover.svg"); }
+button.titlebutton.close { background-image: url("assets/titlebutton-close-normal.svg"); }
+button.titlebutton.close:backdrop { background-image: url("assets/titlebutton-close-backdrop.svg"); }
+button.titlebutton.close:hover { background-image: url("assets/titlebutton-close-hover.svg"); }
+button.titlebutton.close:active { background-image: url("assets/titlebutton-close-hover.svg"); }
+window.maximized button.titlebutton.maximize { background-image: url("assets/titlebutton-restore-normal.svg"); }
+window.maximized button.titlebutton.maximize:backdrop { background-image: url("assets/titlebutton-restore-backdrop.svg"); }
+window.maximized button.titlebutton.maximize:hover { background-image: url("assets/titlebutton-restore-hover.svg"); }
+window.maximized button.titlebutton.maximize:active { background-image: url("assets/titlebutton-restore-hover.svg"); }
+window.tiled button.titlebutton.maximize { background-image: url("assets/titlebutton-restore-normal.svg"); }
+window.tiled button.titlebutton.maximize:backdrop { background-image: url("assets/titlebutton-restore-backdrop.svg"); }
+window.tiled button.titlebutton.maximize:hover { background-image: url("assets/titlebutton-restore-hover.svg"); }
+window.tiled button.titlebutton.maximize:active { background-image: url("assets/titlebutton-restore-hover.svg"); }
+
+/* --------------------------------------------------------------------------
+ * Janela desfocada (:backdrop)
+ * A base Adwaita tem regras :backdrop mais específicas que repintam tudo de
+ * cinza #353535. Regra b1n: superfícies e cores de estado IGUAIS às da janela
+ * focada; apenas o texto desce um degrau (fg → fg_dim). Estado nunca some.
+ * -------------------------------------------------------------------------- */
+window:backdrop, .background:backdrop, window.background:backdrop,
+dialog:backdrop, messagedialog:backdrop {
+  background-color: @b1n_bg0;
+  color: @b1n_fg_dim;
+}
+.view:backdrop, view:backdrop, iconview:backdrop, treeview.view:backdrop,
+list:backdrop, list row:backdrop, textview text:backdrop, .content-view:backdrop,
+notebook > stack:not(:only-child):backdrop, calendar:backdrop {
+  background-color: @b1n_bg1;
+  color: @b1n_fg_dim;
+}
+treeview.view header button:backdrop {
+  background-color: @b1n_bg0;
+  background-image: none;
+  border-color: @b1n_border;
+  color: @b1n_fg_muted;
+}
+treeview.view:selected:backdrop, list row:selected:backdrop, iconview:selected:backdrop,
+.view:selected:backdrop, flowbox flowboxchild:selected:backdrop,
+*:selected:backdrop, selection:backdrop,
+entry selection:backdrop, textview text selection:backdrop, label selection:backdrop {
+  background-color: #8a6528;
+  color: @b1n_fg;
+}
+
+button:backdrop {
+  background-color: @b1n_bg2;
+  background-image: none;
+  border-color: @b1n_border_hi;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+  color: @b1n_fg_dim;
+}
+button:checked:backdrop, button:active:backdrop {
+  background-color: @b1n_border;
+  border-color: @b1n_cyan;
+  box-shadow: inset 0 -2px @b1n_cyan;
+  color: @b1n_fg;
+}
+button:disabled:backdrop { background-color: @b1n_bg1; border-color: @b1n_border; color: @b1n_fg_muted; }
+button.flat:backdrop, .toolbar button:backdrop, toolbar button:backdrop,
+headerbar button.image-button:backdrop, button.sidebar-button:backdrop,
+button.titlebutton:backdrop {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+button.suggested-action:backdrop { background-color: rgba(46, 196, 182, 0.10); border-color: @b1n_cyan; color: @b1n_cyan; }
+button.destructive-action:backdrop { background-color: rgba(208, 80, 90, 0.10); border-color: @b1n_red; color: #f08890; }
+
+entry:backdrop, spinbutton:not(.vertical):backdrop {
+  background-color: @b1n_bg1;
+  background-image: none;
+  border-color: @b1n_border_hi;
+  box-shadow: none;
+  color: @b1n_fg_dim;
+}
+
+headerbar:backdrop, .titlebar:backdrop, headerbar.titlebar:backdrop {
+  background-color: @b1n_bg0;
+  background-image: none;
+  border-color: @b1n_border;
+  box-shadow: none;
+  color: @b1n_fg_dim;
+}
+menubar:backdrop, toolbar:backdrop, .primary-toolbar:backdrop, .inline-toolbar:backdrop,
+actionbar > revealer > box:backdrop, searchbar > revealer > box:backdrop {
+  background-color: @b1n_bg1;
+  background-image: none;
+  border-color: @b1n_border;
+  box-shadow: none;
+}
+statusbar:backdrop { background-color: @b1n_bg0; color: @b1n_fg_muted; }
+
+notebook > header:backdrop { background-color: @b1n_bg0; border-color: @b1n_border; box-shadow: none; }
+notebook > header > tabs > tab:backdrop { background-color: transparent; color: @b1n_fg_muted; }
+notebook > header > tabs > tab:checked:backdrop { background-color: @b1n_bg1; color: @b1n_fg_dim; border-color: @b1n_border; }
+notebook > header.top > tabs > tab:checked:backdrop    { box-shadow: inset 0 2px @b1n_amber; }
+notebook > header.bottom > tabs > tab:checked:backdrop { box-shadow: inset 0 -2px @b1n_amber; }
+notebook > header.left > tabs > tab:checked:backdrop   { box-shadow: inset 2px 0 @b1n_amber; }
+notebook > header.right > tabs > tab:checked:backdrop  { box-shadow: inset -2px 0 @b1n_amber; }
+
+.sidebar:backdrop, placessidebar:backdrop, stacksidebar:backdrop, .sidebar .view:backdrop,
+placessidebar list:backdrop, .nemo-places-sidebar:backdrop {
+  background-color: @b1n_bg0;
+  color: @b1n_fg_dim;
+}
+placessidebar row:selected:backdrop, .sidebar row:selected:backdrop {
+  background-color: @b1n_bg2;
+  color: @b1n_fg;
+  box-shadow: inset 2px 0 @b1n_amber;
+}
+
+check:backdrop, radio:backdrop {
+  background-color: @b1n_bg1;
+  background-image: none;
+  border-color: @b1n_border_hi;
+  box-shadow: none;
+  -gtk-icon-shadow: none;
+}
+check:checked:backdrop, check:indeterminate:backdrop, radio:checked:backdrop {
+  background-color: @b1n_cyan;
+  background-image: none;
+  border-color: @b1n_cyan;
+  color: @b1n_bg0;
+}
+switch:backdrop { background-color: @b1n_bg3; background-image: none; border-color: @b1n_border_hi; box-shadow: none; color: transparent; }
+switch:checked:backdrop { background-color: rgba(46, 196, 182, 0.25); border-color: @b1n_cyan; }
+switch slider:backdrop { background-color: @b1n_fg_dim; background-image: none; border: none; box-shadow: none; }
+switch:checked slider:backdrop { background-color: @b1n_cyan; }
+
+scale trough:backdrop, progressbar trough:backdrop, levelbar trough:backdrop {
+  background-color: @b1n_bg3;
+  background-image: none;
+  border-color: @b1n_border;
+  box-shadow: none;
+}
+scale highlight:backdrop, scale fill:backdrop, progressbar progress:backdrop {
+  background-color: @b1n_cyan;
+  background-image: none;
+  border-color: @b1n_cyan;
+  box-shadow: none;
+}
+scale slider:backdrop {
+  background-color: @b1n_fg;
+  background-image: none;
+  border-color: @b1n_bg0;
+  box-shadow: none;
+}
+scrollbar:backdrop { background-color: @b1n_bg0; border-color: @b1n_border; }
+scrollbar slider:backdrop { background-color: #3a4550; border-color: transparent; }
+
+infobar > revealer > box:backdrop { background-color: @b1n_bg2; }
+tooltip:backdrop, tooltip.background:backdrop { background-color: #0c0f11; }
+menu:backdrop, .menu:backdrop, .context-menu:backdrop, popover:backdrop, popover.background:backdrop {
+  background-color: @b1n_bg1;
+  border-color: @b1n_border_hi;
+}
+frame > border:backdrop, .frame:backdrop { border-color: @b1n_border; }
+separator:backdrop, paned > separator:backdrop { background-color: @b1n_border; }

@@ -48,6 +48,16 @@
 @define-color shade_color               rgba(0, 0, 0, 0.45);
 @define-color scrollbar_outline_color   rgba(0, 0, 0, 0.5);
 
+/* Tipografia: mesmo peso de título da barra do Muffin (IBM Plex Sans Medium)
+ * e mono secundária a 8.5pt — escala em README › Consistência */
+headerbar .title, .titlebar .title, windowtitle .title {
+  font-weight: 500;
+}
+headerbar .subtitle, windowtitle .subtitle {
+  font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+  font-size: 8.5pt;
+}
+
 /* Geometria reta forçada */
 window, window.csd, window.solid-csd, window.background, window.maximized,
 decoration, .csd, .csd decoration, window.csd decoration,
@@ -65,4 +75,185 @@ switch, switch slider, check, scrollbar slider {
 windowcontrols button, popover > contents, popover > arrow, toast,
 .card, .boxed-list, .navigation-sidebar, banner, dropdown {
   border-radius: 0;
+}
+
+/* Botões de janela CSD: superfície e glifos idênticos aos do Muffin */
+button.titlebutton, windowcontrols button {
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  min-width: 26px;
+  min-height: 22px;
+  padding: 0;
+}
+button.titlebutton:hover, windowcontrols button:hover {
+  background-color: #252d34;
+  border-color: #3a4550;
+}
+button.titlebutton:active, windowcontrols button:active { background-color: #2a323a; }
+button.titlebutton.close:hover, windowcontrols button.close:hover,
+button.titlebutton.close:active, windowcontrols button.close:active {
+  background-color: #d0505a;
+  border-color: #d0505a;
+}
+
+/* --------------------------------------------------------------------------
+ * Glifos dos botões de janela (CSD) = mesma geometria 1px do Muffin.
+ * Gerados por tools/gen-titlebutton-assets.py
+ * -------------------------------------------------------------------------- */
+button.titlebutton {
+  color: transparent;
+  -gtk-icon-shadow: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+button.titlebutton.minimize { background-image: url("b1n-assets/titlebutton-minimize-normal.svg"); }
+button.titlebutton.minimize:backdrop { background-image: url("b1n-assets/titlebutton-minimize-backdrop.svg"); }
+button.titlebutton.minimize:hover { background-image: url("b1n-assets/titlebutton-minimize-hover.svg"); }
+button.titlebutton.minimize:active { background-image: url("b1n-assets/titlebutton-minimize-hover.svg"); }
+button.titlebutton.maximize { background-image: url("b1n-assets/titlebutton-maximize-normal.svg"); }
+button.titlebutton.maximize:backdrop { background-image: url("b1n-assets/titlebutton-maximize-backdrop.svg"); }
+button.titlebutton.maximize:hover { background-image: url("b1n-assets/titlebutton-maximize-hover.svg"); }
+button.titlebutton.maximize:active { background-image: url("b1n-assets/titlebutton-maximize-hover.svg"); }
+button.titlebutton.close { background-image: url("b1n-assets/titlebutton-close-normal.svg"); }
+button.titlebutton.close:backdrop { background-image: url("b1n-assets/titlebutton-close-backdrop.svg"); }
+button.titlebutton.close:hover { background-image: url("b1n-assets/titlebutton-close-hover.svg"); }
+button.titlebutton.close:active { background-image: url("b1n-assets/titlebutton-close-hover.svg"); }
+window.maximized button.titlebutton.maximize { background-image: url("b1n-assets/titlebutton-restore-normal.svg"); }
+window.maximized button.titlebutton.maximize:backdrop { background-image: url("b1n-assets/titlebutton-restore-backdrop.svg"); }
+window.maximized button.titlebutton.maximize:hover { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+window.maximized button.titlebutton.maximize:active { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+window.tiled button.titlebutton.maximize { background-image: url("b1n-assets/titlebutton-restore-normal.svg"); }
+window.tiled button.titlebutton.maximize:backdrop { background-image: url("b1n-assets/titlebutton-restore-backdrop.svg"); }
+window.tiled button.titlebutton.maximize:hover { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+window.tiled button.titlebutton.maximize:active { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+windowcontrols button {
+  color: transparent;
+  -gtk-icon-shadow: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+windowcontrols button > image { color: transparent; background: none; box-shadow: none; -gtk-icon-shadow: none; }
+windowcontrols button.minimize { background-image: url("b1n-assets/titlebutton-minimize-normal.svg"); }
+windowcontrols button.minimize:backdrop { background-image: url("b1n-assets/titlebutton-minimize-backdrop.svg"); }
+windowcontrols button.minimize:hover { background-image: url("b1n-assets/titlebutton-minimize-hover.svg"); }
+windowcontrols button.minimize:active { background-image: url("b1n-assets/titlebutton-minimize-hover.svg"); }
+windowcontrols button.maximize { background-image: url("b1n-assets/titlebutton-maximize-normal.svg"); }
+windowcontrols button.maximize:backdrop { background-image: url("b1n-assets/titlebutton-maximize-backdrop.svg"); }
+windowcontrols button.maximize:hover { background-image: url("b1n-assets/titlebutton-maximize-hover.svg"); }
+windowcontrols button.maximize:active { background-image: url("b1n-assets/titlebutton-maximize-hover.svg"); }
+windowcontrols button.close { background-image: url("b1n-assets/titlebutton-close-normal.svg"); }
+windowcontrols button.close:backdrop { background-image: url("b1n-assets/titlebutton-close-backdrop.svg"); }
+windowcontrols button.close:hover { background-image: url("b1n-assets/titlebutton-close-hover.svg"); }
+windowcontrols button.close:active { background-image: url("b1n-assets/titlebutton-close-hover.svg"); }
+window.maximized windowcontrols button.maximize { background-image: url("b1n-assets/titlebutton-restore-normal.svg"); }
+window.maximized windowcontrols button.maximize:backdrop { background-image: url("b1n-assets/titlebutton-restore-backdrop.svg"); }
+window.maximized windowcontrols button.maximize:hover { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+window.maximized windowcontrols button.maximize:active { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+window.tiled windowcontrols button.maximize { background-image: url("b1n-assets/titlebutton-restore-normal.svg"); }
+window.tiled windowcontrols button.maximize:backdrop { background-image: url("b1n-assets/titlebutton-restore-backdrop.svg"); }
+window.tiled windowcontrols button.maximize:hover { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+window.tiled windowcontrols button.maximize:active { background-image: url("b1n-assets/titlebutton-restore-hover.svg"); }
+
+/* ---------------------------------------------------------------------------
+ * Semântica de cor única (GTK 3, GTK 4, libadwaita):
+ *   âmbar = seleção/foco · ciano = ação/ativo · vermelho = destrutivo/alerta
+ * A libadwaita usa a cor de destaque (âmbar) em ações e switches; aqui elas
+ * voltam ao padrão b1n, idêntico ao dos apps GTK 3.
+ * ------------------------------------------------------------------------- */
+button.suggested-action, button.suggested-action:backdrop {
+  background-image: none;
+  background-color: rgba(46, 196, 182, 0.14);
+  border: 1px solid #2ec4b6;
+  box-shadow: none;
+  color: #2ec4b6;
+}
+button.suggested-action:hover { background-color: rgba(46, 196, 182, 0.24); }
+button.suggested-action:active, button.suggested-action:checked {
+  background-color: rgba(46, 196, 182, 0.34);
+  color: #ffffff;
+}
+button.destructive-action, button.destructive-action:backdrop {
+  background-image: none;
+  background-color: rgba(208, 80, 90, 0.14);
+  border: 1px solid #d0505a;
+  box-shadow: none;
+  color: #f08890;
+}
+button.destructive-action:hover { background-color: rgba(208, 80, 90, 0.26); }
+button.destructive-action:active, button.destructive-action:checked {
+  background-color: rgba(208, 80, 90, 0.38);
+  color: #ffffff;
+}
+
+switch, switch:backdrop {
+  background-image: none;
+  background-color: #252d34;
+  border: 1px solid #3a4550;
+  box-shadow: none;
+}
+switch:checked, switch:checked:backdrop {
+  background-color: rgba(46, 196, 182, 0.25);
+  border-color: #2ec4b6;
+}
+switch slider, switch:backdrop slider {
+  background-image: none;
+  background-color: #8b97a2;
+  border: none;
+  box-shadow: none;
+}
+switch:checked slider, switch:checked:backdrop slider { background-color: #2ec4b6; }
+
+check:checked, radio:checked, check:indeterminate,
+check:checked:backdrop, radio:checked:backdrop {
+  background-image: none;
+  background-color: #2ec4b6;
+  border-color: #2ec4b6;
+  color: #121619;
+}
+
+/* Pesos: 400 texto/botões · 500 títulos de janela · 600 cabeçalhos */
+button, button label, .text-button, button.text-button label { font-weight: 400; }
+.heading, .title-4, preferencesgroup .heading, list > row .heading { font-weight: 600; }
+.title-1, .title-2, .title-3 { font-weight: 500; }
+
+/* Borda de janela CSD = moldura do Muffin (1px #3a4550 focada, #2a323a sem foco) */
+window.csd {
+  box-shadow: 0 0 0 1px #3a4550, 0 3px 12px rgba(0, 0, 0, 0.55);
+  outline: none;
+}
+window.csd:backdrop {
+  box-shadow: 0 0 0 1px #2a323a, 0 2px 6px rgba(0, 0, 0, 0.40);
+}
+window.csd.maximized, window.csd.fullscreen, window.csd.tiled,
+window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right, window.csd.tiled-bottom {
+  box-shadow: none;
+}
+
+/* Botões de texto comuns (libadwaita usa cinza translúcido). Só botões de
+ * texto não planos: regras de usuário vencem o tema por prioridade, então um
+ * seletor genérico "button" afetaria também botões planos e de barra. */
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link) {
+  background-image: none;
+  background-color: #1e252b;
+  border: 1px solid #3a4550;
+  box-shadow: none;
+  color: #d5dbe0;
+}
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):hover {
+  background-color: #252d34;
+  border-color: #4a5763;
+}
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):checked,
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):active {
+  background-color: #2a323a;
+  border-color: #2ec4b6;
+  box-shadow: inset 0 -2px #2ec4b6;
+}
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):disabled {
+  background-color: #181d22;
+  border-color: #2a323a;
+  color: #5c6873;
 }

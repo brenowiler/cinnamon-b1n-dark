@@ -106,8 +106,10 @@ switch, switch > slider, check, radio, calendar {
  * -------------------------------------------------------------------------- */
 window.background { background-color: @b1n_bg0; color: @b1n_fg; }
 window.csd {
-  box-shadow: 0 0 0 1px @b1n_border, 0 3px 12px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px @b1n_border_hi, 0 3px 12px rgba(0, 0, 0, 0.55);
+  outline: none;
 }
+window.csd:backdrop { box-shadow: 0 0 0 1px @b1n_border, 0 2px 6px rgba(0, 0, 0, 0.40); }
 window.maximized, window.fullscreen, window.tiled { box-shadow: none; }
 
 headerbar {
@@ -120,7 +122,7 @@ headerbar {
 headerbar:backdrop { background: @b1n_bg0; color: @b1n_fg_dim; }
 
 windowcontrols button {
-  background: transparent;
+  background-color: transparent;
   border: 1px solid transparent;
   box-shadow: none;
   min-width: 26px;
@@ -129,8 +131,8 @@ windowcontrols button {
   color: @b1n_fg_dim;
 }
 windowcontrols button > image { background: none; box-shadow: none; padding: 0; }
-windowcontrols button:hover { background: @b1n_bg3; border-color: @b1n_border_hi; color: @b1n_fg; }
-windowcontrols button.close:hover { background: @b1n_red; border-color: @b1n_red; color: #ffffff; }
+windowcontrols button:hover { background-color: @b1n_bg3; border-color: @b1n_border_hi; color: @b1n_fg; }
+windowcontrols button.close:hover { background-color: @b1n_red; border-color: @b1n_red; color: #ffffff; }
 
 /* --------------------------------------------------------------------------
  * Botões e entradas
@@ -271,3 +273,166 @@ separator { background-color: @b1n_border; }
 .warning { color: @b1n_amber; }
 .success { color: @b1n_cyan; }
 link, button.link { color: @b1n_cyan; }
+
+/* --------------------------------------------------------------------------
+ * Glifos dos botões de janela (CSD) = mesma geometria 1px do Muffin.
+ * Gerados por tools/gen-titlebutton-assets.py
+ * -------------------------------------------------------------------------- */
+windowcontrols button {
+  color: transparent;
+  -gtk-icon-shadow: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+windowcontrols button > image { color: transparent; background: none; box-shadow: none; -gtk-icon-shadow: none; }
+windowcontrols button.minimize { background-image: url("assets/titlebutton-minimize-normal.svg"); }
+windowcontrols button.minimize:backdrop { background-image: url("assets/titlebutton-minimize-backdrop.svg"); }
+windowcontrols button.minimize:hover { background-image: url("assets/titlebutton-minimize-hover.svg"); }
+windowcontrols button.minimize:active { background-image: url("assets/titlebutton-minimize-hover.svg"); }
+windowcontrols button.maximize { background-image: url("assets/titlebutton-maximize-normal.svg"); }
+windowcontrols button.maximize:backdrop { background-image: url("assets/titlebutton-maximize-backdrop.svg"); }
+windowcontrols button.maximize:hover { background-image: url("assets/titlebutton-maximize-hover.svg"); }
+windowcontrols button.maximize:active { background-image: url("assets/titlebutton-maximize-hover.svg"); }
+windowcontrols button.close { background-image: url("assets/titlebutton-close-normal.svg"); }
+windowcontrols button.close:backdrop { background-image: url("assets/titlebutton-close-backdrop.svg"); }
+windowcontrols button.close:hover { background-image: url("assets/titlebutton-close-hover.svg"); }
+windowcontrols button.close:active { background-image: url("assets/titlebutton-close-hover.svg"); }
+window.maximized windowcontrols button.maximize { background-image: url("assets/titlebutton-restore-normal.svg"); }
+window.maximized windowcontrols button.maximize:backdrop { background-image: url("assets/titlebutton-restore-backdrop.svg"); }
+window.maximized windowcontrols button.maximize:hover { background-image: url("assets/titlebutton-restore-hover.svg"); }
+window.maximized windowcontrols button.maximize:active { background-image: url("assets/titlebutton-restore-hover.svg"); }
+window.tiled windowcontrols button.maximize { background-image: url("assets/titlebutton-restore-normal.svg"); }
+window.tiled windowcontrols button.maximize:backdrop { background-image: url("assets/titlebutton-restore-backdrop.svg"); }
+window.tiled windowcontrols button.maximize:hover { background-image: url("assets/titlebutton-restore-hover.svg"); }
+window.tiled windowcontrols button.maximize:active { background-image: url("assets/titlebutton-restore-hover.svg"); }
+
+/* --------------------------------------------------------------------------
+ * Neutralização da base "Default" do GTK 4
+ * A base pinta com background-image (gradientes) e azuis fixos em seletores
+ * com pseudo-classes — mais específicos que as regras acima. Aqui os mesmos
+ * seletores, declarados por último, zeram gradientes/sombras e reaplicam b1n.
+ * -------------------------------------------------------------------------- */
+button, button:hover, button:active, button:checked, button:disabled, button:checked:hover,
+button:backdrop, button:checked:backdrop, button:active:backdrop, button:disabled:backdrop,
+button.suggested-action, button.suggested-action:hover, button.suggested-action:active,
+button.suggested-action:checked, button.suggested-action:backdrop, button.suggested-action:disabled,
+button.destructive-action, button.destructive-action:hover, button.destructive-action:active,
+button.destructive-action:checked, button.destructive-action:backdrop, button.destructive-action:disabled,
+check, radio, check:hover, radio:hover, check:active, radio:active,
+check:checked, radio:checked, check:checked:hover, radio:checked:hover,
+check:checked:active, radio:checked:active, check:indeterminate, radio:indeterminate,
+check:indeterminate:hover, radio:indeterminate:hover, check:backdrop, radio:backdrop,
+check:checked:backdrop, radio:checked:backdrop,
+switch, switch:checked, switch:backdrop, switch:checked:backdrop,
+switch > slider, switch:hover > slider, switch:checked > slider, switch:backdrop > slider,
+scale > trough > slider, scale > trough > slider:hover, scale > trough > slider:active,
+scale > trough > slider:backdrop,
+progressbar > trough > progress, scale > trough > highlight,
+notebook > header.top > tabs > tab, notebook > header.bottom > tabs > tab,
+notebook > header.left > tabs > tab, notebook > header.right > tabs > tab,
+notebook > header.top > tabs > tab:checked, notebook > header.bottom > tabs > tab:checked,
+notebook > header.left > tabs > tab:checked, notebook > header.right > tabs > tab:checked,
+notebook > header.top > tabs > tab:hover, notebook > header.bottom > tabs > tab:hover,
+headerbar, headerbar:backdrop, entry, entry:backdrop, entry:focus-within, spinbutton {
+  background-image: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button, button:hover, button:active, button:checked, button:disabled,
+button:backdrop, button:checked:backdrop, button:disabled:backdrop,
+check, radio, check:checked, radio:checked, check:indeterminate,
+switch, switch > slider, scale > trough > slider, entry, entry:backdrop {
+  box-shadow: none;
+}
+
+/* superfícies */
+.background, window.background, .background:backdrop, window.background:backdrop {
+  background-color: @b1n_bg0;
+}
+.background:backdrop { color: @b1n_fg_dim; }
+notebook > stack:not(:only-child), notebook > stack:not(:only-child):backdrop { background-color: @b1n_bg1; }
+.view:backdrop, textview > text:backdrop, listview:backdrop, columnview:backdrop, list:backdrop {
+  background-color: @b1n_bg1;
+  color: @b1n_fg_dim;
+}
+
+/* botões — mesmos estados da janela focada, texto um degrau abaixo no backdrop */
+button:hover { background-color: @b1n_bg3; border-color: #4a5763; }
+button:active, button:checked, button:checked:hover {
+  background-color: @b1n_border;
+  border-color: @b1n_cyan;
+  box-shadow: inset 0 -2px @b1n_cyan;
+}
+button:disabled { background-color: @b1n_bg1; border-color: @b1n_border; color: @b1n_fg_muted; }
+button:backdrop { background-color: @b1n_bg2; border-color: @b1n_border_hi; color: @b1n_fg_dim; }
+button:checked:backdrop, button:active:backdrop {
+  background-color: @b1n_border; border-color: @b1n_cyan; box-shadow: inset 0 -2px @b1n_cyan; color: @b1n_fg;
+}
+button.flat, button.flat:backdrop, headerbar button.image-button:backdrop { background-color: transparent; border-color: transparent; }
+
+button.suggested-action, button.suggested-action:backdrop {
+  background-color: rgba(46, 196, 182, 0.14); border-color: @b1n_cyan; color: @b1n_cyan;
+}
+button.suggested-action:hover { background-color: rgba(46, 196, 182, 0.24); }
+button.suggested-action:active, button.suggested-action:checked { background-color: rgba(46, 196, 182, 0.34); color: #ffffff; }
+button.destructive-action, button.destructive-action:backdrop {
+  background-color: rgba(208, 80, 90, 0.14); border-color: @b1n_red; color: #f08890;
+}
+button.destructive-action:hover { background-color: rgba(208, 80, 90, 0.26); }
+button.destructive-action:active, button.destructive-action:checked { background-color: rgba(208, 80, 90, 0.38); color: #ffffff; }
+
+/* check / radio */
+check, radio, check:hover, radio:hover, check:active, radio:active, check:backdrop, radio:backdrop {
+  background-color: @b1n_bg1;
+  border-color: @b1n_border_hi;
+}
+check:checked, radio:checked, check:checked:hover, radio:checked:hover, check:checked:active,
+radio:checked:active, check:indeterminate, radio:indeterminate, check:indeterminate:hover,
+radio:indeterminate:hover, check:checked:backdrop, radio:checked:backdrop {
+  background-color: @b1n_cyan;
+  border-color: @b1n_cyan;
+  color: @b1n_bg0;
+}
+
+/* switch */
+switch, switch:backdrop { background-color: @b1n_bg3; border: 1px solid @b1n_border_hi; color: transparent; font-size: 0; }
+switch:checked, switch:checked:backdrop { background-color: rgba(46, 196, 182, 0.25); border-color: @b1n_cyan; }
+switch > slider, switch:hover > slider, switch:backdrop > slider {
+  background-color: @b1n_fg_dim;
+  border: none;
+  margin: 0;
+  min-width: 18px;
+  min-height: 18px;
+}
+switch:checked > slider { background-color: @b1n_cyan; border: none; }
+
+/* escalas e progresso */
+progressbar > trough > progress, scale > trough > highlight, scale > trough > highlight:backdrop {
+  background-color: @b1n_cyan;
+  border-color: @b1n_cyan;
+}
+progressbar > trough, scale > trough { background-color: @b1n_bg3; border-color: @b1n_border; }
+scale > trough > slider, scale > trough > slider:backdrop {
+  background-color: @b1n_fg;
+  border: 1px solid @b1n_bg0;
+  min-width: 10px;
+  min-height: 14px;
+}
+scale > trough > slider:hover, scale > trough > slider:active { background-color: @b1n_amber; }
+
+/* abas: traço âmbar do lado do conteúdo, igual ao GTK 3 */
+notebook > header.top > tabs > tab:checked    { box-shadow: inset 0 2px @b1n_amber; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 -2px @b1n_amber; }
+notebook > header.left > tabs > tab:checked   { box-shadow: inset 2px 0 @b1n_amber; }
+notebook > header.right > tabs > tab:checked  { box-shadow: inset -2px 0 @b1n_amber; }
+notebook > header.top > tabs > tab:hover:not(:checked),
+notebook > header.bottom > tabs > tab:hover:not(:checked) { box-shadow: inset 0 -1px @b1n_border_hi; }
+
+/* barras e entradas no backdrop */
+headerbar:backdrop { background-color: @b1n_bg0; color: @b1n_fg_dim; border-color: @b1n_border; }
+entry:backdrop { background-color: @b1n_bg1; border-color: @b1n_border_hi; color: @b1n_fg_dim; }
+listview > row:selected:backdrop, list > row:selected:backdrop, *:selected:backdrop, selection:backdrop {
+  background-color: #8a6528;
+  color: @b1n_fg;
+}
