@@ -183,14 +183,15 @@ class Svg:
                 drawn = any(s in name for s in borders)
                 self.rect(p + name, x, y, w, h, border if drawn else fill,
                           border_alpha if drawn else alpha)
-        if hint:  # margens internas do conteúdo (hint-*-margin)
+        hv, hh = (hint if isinstance(hint, tuple) else (hint, hint)) if hint else (0, 0)
+        if hint:  # margens internas do conteúdo (hint-*-margin): (vertical, horizontal)
             hx = x0 + 2 * b + c + 4
-            self.rect(p + "hint-top-margin", hx, y0, 1, hint, "none")
-            self.rect(p + "hint-bottom-margin", hx + 2, y0, 1, hint, "none")
-            self.rect(p + "hint-left-margin", hx + 4, y0, hint, 1, "none")
-            self.rect(p + "hint-right-margin", hx + 4, y0 + 2, hint, 1, "none")
-        self.w = max(self.w, 2 * b + c + 4 + (hint or 0) + 8)
-        self.y += 2 * b + c + max(4, hint or 0) + 4
+            self.rect(p + "hint-top-margin", hx, y0, 1, hv, "none")
+            self.rect(p + "hint-bottom-margin", hx + 2, y0, 1, hv, "none")
+            self.rect(p + "hint-left-margin", hx + 4, y0, hh, 1, "none")
+            self.rect(p + "hint-right-margin", hx + 4, y0 + 2, hh, 1, "none")
+        self.w = max(self.w, 2 * b + c + 4 + hh + 8)
+        self.y += 2 * b + c + max(4, hv) + 4
 
     def text(self) -> str:
         h = self.y + 2
@@ -234,7 +235,13 @@ def indicator_svg() -> str:
             f'<rect x="{x0 + cw}" y="{by}" width="{c}" height="1" fill="{bg}" fill-opacity="{bg_alpha:g}"/>',
             f'<rect x="{x0 + cw}" y="{by + 1}" width="{c}" height="2" fill="{line}" fill-opacity="{line_alpha:g}"/>',
         ])
-        s.w = max(s.w, 2 * cw + c + 4)
+        # margens do conteúdo: sem elas o Plasma usa as quinas (20 px) como
+        # recuo do ícone e o dock fica com ícones minúsculos e espaçados
+        hx = x0 + 2 * cw + c + 4
+        for i, (side, w, h) in enumerate((("top", 1, 2), ("bottom", 1, 4),
+                                          ("left", 3, 1), ("right", 3, 1))):
+            s.rect(p + f"hint-{side}-margin", hx + 2 * i, y0, w, h, "none")
+        s.w = max(s.w, 2 * cw + c + 4 + 10)
         s.y += 2 * ch + c + 4
 
     for loc in ("", "south-", "north-", "west-", "east-"):
@@ -285,7 +292,7 @@ def desktoptheme() -> None:
             "Id": "b1n-dark",
             "License": "GPL-3.0-or-later",
             "Name": "b1n dark",
-            "Version": "1.0",
+            "Version": "1.1",
         },
         "X-Plasma-API-Minimum-Version": "6.0",
     }
@@ -295,7 +302,7 @@ def desktoptheme() -> None:
         Name=b1n dark
         Comment=Grafite, borda de 1px, cantos retos
         X-KDE-PluginInfo-Name=b1n-dark
-        X-KDE-PluginInfo-Version=1.0
+        X-KDE-PluginInfo-Version=1.1
         X-KDE-PluginInfo-License=GPL-3.0-or-later
         X-Plasma-API=5.0
 
@@ -319,9 +326,9 @@ def desktoptheme() -> None:
     dialog = frame_svg(P["bg1"], P["border_hi"], hint=6)
     dialog_tr = frame_svg(P["bg1"], P["border_hi"], alpha=0.94, hint=6)
     # painel/dock: fundo levemente translúcido (com desfoque do KWin quando há)
-    panel = frame_svg(P["bg1"], P["border_hi"], alpha=0.90, hint=2, border_alpha=0.85)
-    panel_tr = frame_svg(P["bg1"], P["border_hi"], alpha=0.72, hint=2, border_alpha=0.75)
-    panel_solid = frame_svg(P["bg1"], P["border_hi"], hint=2)
+    panel = frame_svg(P["bg1"], P["border_hi"], alpha=0.90, hint=(3, 10), border_alpha=0.85)
+    panel_tr = frame_svg(P["bg1"], P["border_hi"], alpha=0.72, hint=(3, 10), border_alpha=0.75)
+    panel_solid = frame_svg(P["bg1"], P["border_hi"], hint=(3, 10))
     for sub, d, pn in (("", dialog, panel), ("translucent/", dialog_tr, panel_tr),
                        ("opaque/", dialog, panel_solid), ("solid/", dialog, panel_solid)):
         write(f"{base}/{sub}dialogs/background.svg", d)

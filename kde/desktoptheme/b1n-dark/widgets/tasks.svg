@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="52" height="452" viewBox="0 0 52 452">
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="452" viewBox="0 0 62 452">
   <rect id="normal-topleft" x="0" y="0" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="normal-top" x="20" y="0" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="normal-topright" x="28" y="0" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -8,6 +8,10 @@
   <rect id="normal-bottomleft" x="0" y="11" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="normal-bottomright" x="28" y="11" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="normal-bottom"><rect x="20" y="11" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="12" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="normal-hint-top-margin" x="52" y="0" width="1" height="2" fill="none"/>
+  <rect id="normal-hint-bottom-margin" x="54" y="0" width="1" height="4" fill="none"/>
+  <rect id="normal-hint-left-margin" x="56" y="0" width="3" height="1" fill="none"/>
+  <rect id="normal-hint-right-margin" x="58" y="0" width="3" height="1" fill="none"/>
   <rect id="minimized-topleft" x="0" y="18" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="minimized-top" x="20" y="18" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="minimized-topright" x="28" y="18" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -17,6 +21,10 @@
   <rect id="minimized-bottomleft" x="0" y="29" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="minimized-bottomright" x="28" y="29" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="minimized-bottom"><rect x="20" y="29" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="30" width="8" height="2" fill="#5c6873" fill-opacity="0.9"/></g>
+  <rect id="minimized-hint-top-margin" x="52" y="18" width="1" height="2" fill="none"/>
+  <rect id="minimized-hint-bottom-margin" x="54" y="18" width="1" height="4" fill="none"/>
+  <rect id="minimized-hint-left-margin" x="56" y="18" width="3" height="1" fill="none"/>
+  <rect id="minimized-hint-right-margin" x="58" y="18" width="3" height="1" fill="none"/>
   <rect id="focus-topleft" x="0" y="36" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="focus-top" x="20" y="36" width="8" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="focus-topright" x="28" y="36" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
@@ -26,6 +34,10 @@
   <rect id="focus-bottomleft" x="0" y="47" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="focus-bottomright" x="28" y="47" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <g id="focus-bottom"><rect x="20" y="47" width="8" height="1" fill="#ffffff" fill-opacity="0.06"/><rect x="20" y="48" width="8" height="2" fill="#d5dbe0" fill-opacity="1"/></g>
+  <rect id="focus-hint-top-margin" x="52" y="36" width="1" height="2" fill="none"/>
+  <rect id="focus-hint-bottom-margin" x="54" y="36" width="1" height="4" fill="none"/>
+  <rect id="focus-hint-left-margin" x="56" y="36" width="3" height="1" fill="none"/>
+  <rect id="focus-hint-right-margin" x="58" y="36" width="3" height="1" fill="none"/>
   <rect id="hover-topleft" x="0" y="54" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="hover-top" x="20" y="54" width="8" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="hover-topright" x="28" y="54" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
@@ -35,6 +47,10 @@
   <rect id="hover-bottomleft" x="0" y="65" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="hover-bottomright" x="28" y="65" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <g id="hover-bottom"><rect x="20" y="65" width="8" height="1" fill="#ffffff" fill-opacity="0.08"/><rect x="20" y="66" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="hover-hint-top-margin" x="52" y="54" width="1" height="2" fill="none"/>
+  <rect id="hover-hint-bottom-margin" x="54" y="54" width="1" height="4" fill="none"/>
+  <rect id="hover-hint-left-margin" x="56" y="54" width="3" height="1" fill="none"/>
+  <rect id="hover-hint-right-margin" x="58" y="54" width="3" height="1" fill="none"/>
   <rect id="attention-topleft" x="0" y="72" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="attention-top" x="20" y="72" width="8" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="attention-topright" x="28" y="72" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
@@ -44,6 +60,10 @@
   <rect id="attention-bottomleft" x="0" y="83" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="attention-bottomright" x="28" y="83" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <g id="attention-bottom"><rect x="20" y="83" width="8" height="1" fill="#e0a23a" fill-opacity="0.1"/><rect x="20" y="84" width="8" height="2" fill="#e0a23a" fill-opacity="1"/></g>
+  <rect id="attention-hint-top-margin" x="52" y="72" width="1" height="2" fill="none"/>
+  <rect id="attention-hint-bottom-margin" x="54" y="72" width="1" height="4" fill="none"/>
+  <rect id="attention-hint-left-margin" x="56" y="72" width="3" height="1" fill="none"/>
+  <rect id="attention-hint-right-margin" x="58" y="72" width="3" height="1" fill="none"/>
   <rect id="south-normal-topleft" x="0" y="90" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="south-normal-top" x="20" y="90" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="south-normal-topright" x="28" y="90" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -53,6 +73,10 @@
   <rect id="south-normal-bottomleft" x="0" y="101" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="south-normal-bottomright" x="28" y="101" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="south-normal-bottom"><rect x="20" y="101" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="102" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="south-normal-hint-top-margin" x="52" y="90" width="1" height="2" fill="none"/>
+  <rect id="south-normal-hint-bottom-margin" x="54" y="90" width="1" height="4" fill="none"/>
+  <rect id="south-normal-hint-left-margin" x="56" y="90" width="3" height="1" fill="none"/>
+  <rect id="south-normal-hint-right-margin" x="58" y="90" width="3" height="1" fill="none"/>
   <rect id="south-minimized-topleft" x="0" y="108" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="south-minimized-top" x="20" y="108" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="south-minimized-topright" x="28" y="108" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -62,6 +86,10 @@
   <rect id="south-minimized-bottomleft" x="0" y="119" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="south-minimized-bottomright" x="28" y="119" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="south-minimized-bottom"><rect x="20" y="119" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="120" width="8" height="2" fill="#5c6873" fill-opacity="0.9"/></g>
+  <rect id="south-minimized-hint-top-margin" x="52" y="108" width="1" height="2" fill="none"/>
+  <rect id="south-minimized-hint-bottom-margin" x="54" y="108" width="1" height="4" fill="none"/>
+  <rect id="south-minimized-hint-left-margin" x="56" y="108" width="3" height="1" fill="none"/>
+  <rect id="south-minimized-hint-right-margin" x="58" y="108" width="3" height="1" fill="none"/>
   <rect id="south-focus-topleft" x="0" y="126" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="south-focus-top" x="20" y="126" width="8" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="south-focus-topright" x="28" y="126" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
@@ -71,6 +99,10 @@
   <rect id="south-focus-bottomleft" x="0" y="137" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="south-focus-bottomright" x="28" y="137" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <g id="south-focus-bottom"><rect x="20" y="137" width="8" height="1" fill="#ffffff" fill-opacity="0.06"/><rect x="20" y="138" width="8" height="2" fill="#d5dbe0" fill-opacity="1"/></g>
+  <rect id="south-focus-hint-top-margin" x="52" y="126" width="1" height="2" fill="none"/>
+  <rect id="south-focus-hint-bottom-margin" x="54" y="126" width="1" height="4" fill="none"/>
+  <rect id="south-focus-hint-left-margin" x="56" y="126" width="3" height="1" fill="none"/>
+  <rect id="south-focus-hint-right-margin" x="58" y="126" width="3" height="1" fill="none"/>
   <rect id="south-hover-topleft" x="0" y="144" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="south-hover-top" x="20" y="144" width="8" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="south-hover-topright" x="28" y="144" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
@@ -80,6 +112,10 @@
   <rect id="south-hover-bottomleft" x="0" y="155" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="south-hover-bottomright" x="28" y="155" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <g id="south-hover-bottom"><rect x="20" y="155" width="8" height="1" fill="#ffffff" fill-opacity="0.08"/><rect x="20" y="156" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="south-hover-hint-top-margin" x="52" y="144" width="1" height="2" fill="none"/>
+  <rect id="south-hover-hint-bottom-margin" x="54" y="144" width="1" height="4" fill="none"/>
+  <rect id="south-hover-hint-left-margin" x="56" y="144" width="3" height="1" fill="none"/>
+  <rect id="south-hover-hint-right-margin" x="58" y="144" width="3" height="1" fill="none"/>
   <rect id="south-attention-topleft" x="0" y="162" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="south-attention-top" x="20" y="162" width="8" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="south-attention-topright" x="28" y="162" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
@@ -89,6 +125,10 @@
   <rect id="south-attention-bottomleft" x="0" y="173" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="south-attention-bottomright" x="28" y="173" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <g id="south-attention-bottom"><rect x="20" y="173" width="8" height="1" fill="#e0a23a" fill-opacity="0.1"/><rect x="20" y="174" width="8" height="2" fill="#e0a23a" fill-opacity="1"/></g>
+  <rect id="south-attention-hint-top-margin" x="52" y="162" width="1" height="2" fill="none"/>
+  <rect id="south-attention-hint-bottom-margin" x="54" y="162" width="1" height="4" fill="none"/>
+  <rect id="south-attention-hint-left-margin" x="56" y="162" width="3" height="1" fill="none"/>
+  <rect id="south-attention-hint-right-margin" x="58" y="162" width="3" height="1" fill="none"/>
   <rect id="north-normal-topleft" x="0" y="180" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="north-normal-top" x="20" y="180" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="north-normal-topright" x="28" y="180" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -98,6 +138,10 @@
   <rect id="north-normal-bottomleft" x="0" y="191" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="north-normal-bottomright" x="28" y="191" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="north-normal-bottom"><rect x="20" y="191" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="192" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="north-normal-hint-top-margin" x="52" y="180" width="1" height="2" fill="none"/>
+  <rect id="north-normal-hint-bottom-margin" x="54" y="180" width="1" height="4" fill="none"/>
+  <rect id="north-normal-hint-left-margin" x="56" y="180" width="3" height="1" fill="none"/>
+  <rect id="north-normal-hint-right-margin" x="58" y="180" width="3" height="1" fill="none"/>
   <rect id="north-minimized-topleft" x="0" y="198" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="north-minimized-top" x="20" y="198" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="north-minimized-topright" x="28" y="198" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -107,6 +151,10 @@
   <rect id="north-minimized-bottomleft" x="0" y="209" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="north-minimized-bottomright" x="28" y="209" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="north-minimized-bottom"><rect x="20" y="209" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="210" width="8" height="2" fill="#5c6873" fill-opacity="0.9"/></g>
+  <rect id="north-minimized-hint-top-margin" x="52" y="198" width="1" height="2" fill="none"/>
+  <rect id="north-minimized-hint-bottom-margin" x="54" y="198" width="1" height="4" fill="none"/>
+  <rect id="north-minimized-hint-left-margin" x="56" y="198" width="3" height="1" fill="none"/>
+  <rect id="north-minimized-hint-right-margin" x="58" y="198" width="3" height="1" fill="none"/>
   <rect id="north-focus-topleft" x="0" y="216" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="north-focus-top" x="20" y="216" width="8" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="north-focus-topright" x="28" y="216" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
@@ -116,6 +164,10 @@
   <rect id="north-focus-bottomleft" x="0" y="227" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="north-focus-bottomright" x="28" y="227" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <g id="north-focus-bottom"><rect x="20" y="227" width="8" height="1" fill="#ffffff" fill-opacity="0.06"/><rect x="20" y="228" width="8" height="2" fill="#d5dbe0" fill-opacity="1"/></g>
+  <rect id="north-focus-hint-top-margin" x="52" y="216" width="1" height="2" fill="none"/>
+  <rect id="north-focus-hint-bottom-margin" x="54" y="216" width="1" height="4" fill="none"/>
+  <rect id="north-focus-hint-left-margin" x="56" y="216" width="3" height="1" fill="none"/>
+  <rect id="north-focus-hint-right-margin" x="58" y="216" width="3" height="1" fill="none"/>
   <rect id="north-hover-topleft" x="0" y="234" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="north-hover-top" x="20" y="234" width="8" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="north-hover-topright" x="28" y="234" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
@@ -125,6 +177,10 @@
   <rect id="north-hover-bottomleft" x="0" y="245" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="north-hover-bottomright" x="28" y="245" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <g id="north-hover-bottom"><rect x="20" y="245" width="8" height="1" fill="#ffffff" fill-opacity="0.08"/><rect x="20" y="246" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="north-hover-hint-top-margin" x="52" y="234" width="1" height="2" fill="none"/>
+  <rect id="north-hover-hint-bottom-margin" x="54" y="234" width="1" height="4" fill="none"/>
+  <rect id="north-hover-hint-left-margin" x="56" y="234" width="3" height="1" fill="none"/>
+  <rect id="north-hover-hint-right-margin" x="58" y="234" width="3" height="1" fill="none"/>
   <rect id="north-attention-topleft" x="0" y="252" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="north-attention-top" x="20" y="252" width="8" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="north-attention-topright" x="28" y="252" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
@@ -134,6 +190,10 @@
   <rect id="north-attention-bottomleft" x="0" y="263" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="north-attention-bottomright" x="28" y="263" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <g id="north-attention-bottom"><rect x="20" y="263" width="8" height="1" fill="#e0a23a" fill-opacity="0.1"/><rect x="20" y="264" width="8" height="2" fill="#e0a23a" fill-opacity="1"/></g>
+  <rect id="north-attention-hint-top-margin" x="52" y="252" width="1" height="2" fill="none"/>
+  <rect id="north-attention-hint-bottom-margin" x="54" y="252" width="1" height="4" fill="none"/>
+  <rect id="north-attention-hint-left-margin" x="56" y="252" width="3" height="1" fill="none"/>
+  <rect id="north-attention-hint-right-margin" x="58" y="252" width="3" height="1" fill="none"/>
   <rect id="west-normal-topleft" x="0" y="270" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="west-normal-top" x="20" y="270" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="west-normal-topright" x="28" y="270" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -143,6 +203,10 @@
   <rect id="west-normal-bottomleft" x="0" y="281" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="west-normal-bottomright" x="28" y="281" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="west-normal-bottom"><rect x="20" y="281" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="282" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="west-normal-hint-top-margin" x="52" y="270" width="1" height="2" fill="none"/>
+  <rect id="west-normal-hint-bottom-margin" x="54" y="270" width="1" height="4" fill="none"/>
+  <rect id="west-normal-hint-left-margin" x="56" y="270" width="3" height="1" fill="none"/>
+  <rect id="west-normal-hint-right-margin" x="58" y="270" width="3" height="1" fill="none"/>
   <rect id="west-minimized-topleft" x="0" y="288" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="west-minimized-top" x="20" y="288" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="west-minimized-topright" x="28" y="288" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -152,6 +216,10 @@
   <rect id="west-minimized-bottomleft" x="0" y="299" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="west-minimized-bottomright" x="28" y="299" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="west-minimized-bottom"><rect x="20" y="299" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="300" width="8" height="2" fill="#5c6873" fill-opacity="0.9"/></g>
+  <rect id="west-minimized-hint-top-margin" x="52" y="288" width="1" height="2" fill="none"/>
+  <rect id="west-minimized-hint-bottom-margin" x="54" y="288" width="1" height="4" fill="none"/>
+  <rect id="west-minimized-hint-left-margin" x="56" y="288" width="3" height="1" fill="none"/>
+  <rect id="west-minimized-hint-right-margin" x="58" y="288" width="3" height="1" fill="none"/>
   <rect id="west-focus-topleft" x="0" y="306" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="west-focus-top" x="20" y="306" width="8" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="west-focus-topright" x="28" y="306" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
@@ -161,6 +229,10 @@
   <rect id="west-focus-bottomleft" x="0" y="317" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="west-focus-bottomright" x="28" y="317" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <g id="west-focus-bottom"><rect x="20" y="317" width="8" height="1" fill="#ffffff" fill-opacity="0.06"/><rect x="20" y="318" width="8" height="2" fill="#d5dbe0" fill-opacity="1"/></g>
+  <rect id="west-focus-hint-top-margin" x="52" y="306" width="1" height="2" fill="none"/>
+  <rect id="west-focus-hint-bottom-margin" x="54" y="306" width="1" height="4" fill="none"/>
+  <rect id="west-focus-hint-left-margin" x="56" y="306" width="3" height="1" fill="none"/>
+  <rect id="west-focus-hint-right-margin" x="58" y="306" width="3" height="1" fill="none"/>
   <rect id="west-hover-topleft" x="0" y="324" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="west-hover-top" x="20" y="324" width="8" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="west-hover-topright" x="28" y="324" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
@@ -170,6 +242,10 @@
   <rect id="west-hover-bottomleft" x="0" y="335" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="west-hover-bottomright" x="28" y="335" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <g id="west-hover-bottom"><rect x="20" y="335" width="8" height="1" fill="#ffffff" fill-opacity="0.08"/><rect x="20" y="336" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="west-hover-hint-top-margin" x="52" y="324" width="1" height="2" fill="none"/>
+  <rect id="west-hover-hint-bottom-margin" x="54" y="324" width="1" height="4" fill="none"/>
+  <rect id="west-hover-hint-left-margin" x="56" y="324" width="3" height="1" fill="none"/>
+  <rect id="west-hover-hint-right-margin" x="58" y="324" width="3" height="1" fill="none"/>
   <rect id="west-attention-topleft" x="0" y="342" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="west-attention-top" x="20" y="342" width="8" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="west-attention-topright" x="28" y="342" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
@@ -179,6 +255,10 @@
   <rect id="west-attention-bottomleft" x="0" y="353" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="west-attention-bottomright" x="28" y="353" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <g id="west-attention-bottom"><rect x="20" y="353" width="8" height="1" fill="#e0a23a" fill-opacity="0.1"/><rect x="20" y="354" width="8" height="2" fill="#e0a23a" fill-opacity="1"/></g>
+  <rect id="west-attention-hint-top-margin" x="52" y="342" width="1" height="2" fill="none"/>
+  <rect id="west-attention-hint-bottom-margin" x="54" y="342" width="1" height="4" fill="none"/>
+  <rect id="west-attention-hint-left-margin" x="56" y="342" width="3" height="1" fill="none"/>
+  <rect id="west-attention-hint-right-margin" x="58" y="342" width="3" height="1" fill="none"/>
   <rect id="east-normal-topleft" x="0" y="360" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="east-normal-top" x="20" y="360" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="east-normal-topright" x="28" y="360" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -188,6 +268,10 @@
   <rect id="east-normal-bottomleft" x="0" y="371" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="east-normal-bottomright" x="28" y="371" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="east-normal-bottom"><rect x="20" y="371" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="372" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="east-normal-hint-top-margin" x="52" y="360" width="1" height="2" fill="none"/>
+  <rect id="east-normal-hint-bottom-margin" x="54" y="360" width="1" height="4" fill="none"/>
+  <rect id="east-normal-hint-left-margin" x="56" y="360" width="3" height="1" fill="none"/>
+  <rect id="east-normal-hint-right-margin" x="58" y="360" width="3" height="1" fill="none"/>
   <rect id="east-minimized-topleft" x="0" y="378" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="east-minimized-top" x="20" y="378" width="8" height="3" fill="none" fill-opacity="0"/>
   <rect id="east-minimized-topright" x="28" y="378" width="20" height="3" fill="none" fill-opacity="0"/>
@@ -197,6 +281,10 @@
   <rect id="east-minimized-bottomleft" x="0" y="389" width="20" height="3" fill="none" fill-opacity="0"/>
   <rect id="east-minimized-bottomright" x="28" y="389" width="20" height="3" fill="none" fill-opacity="0"/>
   <g id="east-minimized-bottom"><rect x="20" y="389" width="8" height="1" fill="none" fill-opacity="0"/><rect x="20" y="390" width="8" height="2" fill="#5c6873" fill-opacity="0.9"/></g>
+  <rect id="east-minimized-hint-top-margin" x="52" y="378" width="1" height="2" fill="none"/>
+  <rect id="east-minimized-hint-bottom-margin" x="54" y="378" width="1" height="4" fill="none"/>
+  <rect id="east-minimized-hint-left-margin" x="56" y="378" width="3" height="1" fill="none"/>
+  <rect id="east-minimized-hint-right-margin" x="58" y="378" width="3" height="1" fill="none"/>
   <rect id="east-focus-topleft" x="0" y="396" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="east-focus-top" x="20" y="396" width="8" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="east-focus-topright" x="28" y="396" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
@@ -206,6 +294,10 @@
   <rect id="east-focus-bottomleft" x="0" y="407" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <rect id="east-focus-bottomright" x="28" y="407" width="20" height="3" fill="#ffffff" fill-opacity="0.06"/>
   <g id="east-focus-bottom"><rect x="20" y="407" width="8" height="1" fill="#ffffff" fill-opacity="0.06"/><rect x="20" y="408" width="8" height="2" fill="#d5dbe0" fill-opacity="1"/></g>
+  <rect id="east-focus-hint-top-margin" x="52" y="396" width="1" height="2" fill="none"/>
+  <rect id="east-focus-hint-bottom-margin" x="54" y="396" width="1" height="4" fill="none"/>
+  <rect id="east-focus-hint-left-margin" x="56" y="396" width="3" height="1" fill="none"/>
+  <rect id="east-focus-hint-right-margin" x="58" y="396" width="3" height="1" fill="none"/>
   <rect id="east-hover-topleft" x="0" y="414" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="east-hover-top" x="20" y="414" width="8" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="east-hover-topright" x="28" y="414" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
@@ -215,6 +307,10 @@
   <rect id="east-hover-bottomleft" x="0" y="425" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <rect id="east-hover-bottomright" x="28" y="425" width="20" height="3" fill="#ffffff" fill-opacity="0.08"/>
   <g id="east-hover-bottom"><rect x="20" y="425" width="8" height="1" fill="#ffffff" fill-opacity="0.08"/><rect x="20" y="426" width="8" height="2" fill="#8b97a2" fill-opacity="0.9"/></g>
+  <rect id="east-hover-hint-top-margin" x="52" y="414" width="1" height="2" fill="none"/>
+  <rect id="east-hover-hint-bottom-margin" x="54" y="414" width="1" height="4" fill="none"/>
+  <rect id="east-hover-hint-left-margin" x="56" y="414" width="3" height="1" fill="none"/>
+  <rect id="east-hover-hint-right-margin" x="58" y="414" width="3" height="1" fill="none"/>
   <rect id="east-attention-topleft" x="0" y="432" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="east-attention-top" x="20" y="432" width="8" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="east-attention-topright" x="28" y="432" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
@@ -224,4 +320,8 @@
   <rect id="east-attention-bottomleft" x="0" y="443" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <rect id="east-attention-bottomright" x="28" y="443" width="20" height="3" fill="#e0a23a" fill-opacity="0.1"/>
   <g id="east-attention-bottom"><rect x="20" y="443" width="8" height="1" fill="#e0a23a" fill-opacity="0.1"/><rect x="20" y="444" width="8" height="2" fill="#e0a23a" fill-opacity="1"/></g>
+  <rect id="east-attention-hint-top-margin" x="52" y="432" width="1" height="2" fill="none"/>
+  <rect id="east-attention-hint-bottom-margin" x="54" y="432" width="1" height="4" fill="none"/>
+  <rect id="east-attention-hint-left-margin" x="56" y="432" width="3" height="1" fill="none"/>
+  <rect id="east-attention-hint-right-margin" x="58" y="432" width="3" height="1" fill="none"/>
 </svg>

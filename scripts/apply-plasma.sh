@@ -179,7 +179,14 @@ apply_settings() {
     ok "B1nDark · IBM Plex Sans 10 · JetBrains Mono 10 · ícones $icons"
 
     step "Plasma Style e decoração de janelas"
+    # descarta o cache de SVG do tema (senão o Plasma segue com a versão antiga)
+    rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/plasma_theme_b1n-dark* \
+          "${XDG_CACHE_HOME:-$HOME/.cache}"/plasma-svgelements-b1n-dark* 2>/dev/null || true
     if have plasma-apply-desktoptheme; then
+        # já ativo: troca e volta para o Plasma recarregar os SVGs novos
+        if [[ "$(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null)" == b1n-dark ]]; then
+            plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+        fi
         kde_cmd plasma-apply-desktoptheme b1n-dark || kwc --file plasmarc --group Theme --key name b1n-dark
     else
         kwc --file plasmarc --group Theme --key name b1n-dark
