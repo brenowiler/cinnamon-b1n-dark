@@ -6,6 +6,15 @@ pós-instalação automatizado. Não gera ISO: roda sobre um Debian já instalad
 Interface técnica, escura e de alta legibilidade, inspirada em centros de comando,
 análise forense, monitoramento de feeds/CCTV, biometria, logs e geolocalização.
 
+**Render real:** apps GTK 3 com decoração do Metacity/Muffin usando o tema:
+
+![Desktop real](docs/img/preview-desktop-real.png)
+
+**Simulação** do painel, menu, calendário, alt-tab, OSD e notificação, feita a partir do `cinnamon.css`
+(o shell do Cinnamon não pode ser renderizado fora de uma sessão real):
+
+![Simulação Cinnamon](docs/img/preview-cinnamon-mockup.png)
+
 | Muffin (decoração de janelas) | GTK 3 |
 |---|---|
 | ![Prévia Muffin](docs/img/preview-muffin.png) | ![Prévia GTK 3](docs/img/preview-gtk3.png) |
