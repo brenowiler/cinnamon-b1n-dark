@@ -85,6 +85,8 @@ def check(spec):
         return any(os.path.isfile(os.path.join(d, name, "index.theme"))
                    for d in (os.path.expanduser("~/.themes"),
                              os.path.expanduser("~/.local/share/themes"), "/usr/share/themes"))
+    if "file" in spec:
+        return os.path.exists(os.path.expanduser(spec["file"]))
     if "state" in spec:
         return bool(glob.glob(os.path.join(STATE_DIR, spec["state"])))
     if "any" in spec:
@@ -339,6 +341,8 @@ class Installer(Gtk.Application):
         for iid in filter(None, (self.args.queue or "").split(",")):
             if iid in self.items:
                 self.enqueue(iid, "install", refresh=False)
+        for c in self.cards.values():
+            c.refresh()
         win.show_all()
         self.select_page(self.args.page or "home")
         if self.args.detail in self.items:
@@ -423,7 +427,8 @@ class Installer(Gtk.Application):
         hero = css_classes(Gtk.Box(spacing=28), "b1n-hero")
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         left.pack_start(label("INSTALAÇÃO COMPLETA", "b1n-kicker", "accent"), False, False, 0)
-        left.pack_start(label("Tema b1n dark + 10 aplicativos", "b1n-hero-title"), False, False, 0)
+        n_apps = sum(1 for i in self.catalog["items"] if i["category"] not in ("aparencia", "sistema"))
+        left.pack_start(label(f"Tema b1n dark + {n_apps} aplicativos", "b1n-hero-title"), False, False, 0)
         left.pack_start(label(
             "Atualiza o Debian, instala fontes, Flatpak e Flathub, os aplicativos do catálogo e "
             "aplica o tema e os perfis visuais. Tudo com uma única autorização de administrador.",

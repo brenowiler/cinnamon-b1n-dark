@@ -9,7 +9,7 @@
 #        .deb oficial          google-chrome (repo configurado pelo próprio .deb),
 #                              hoptodesk (fallback: Flathub)
 #        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io)
-#        Flathub               Discord, Whatsie, Spotify
+#        Flathub               Discord, Whatsie, Spotify, Telegram, OBS Studio
 #
 # Uso: sudo scripts/setup-apps.sh [opções]
 #   --target-user NOME   usuário que entra no grupo wireshark (padrão: $SUDO_USER)
@@ -20,7 +20,7 @@
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
-#         dbeaver hoptodesk discord whatsie spotify
+#         dbeaver hoptodesk discord whatsie spotify telegram obs
 #
 # Variáveis: HOPTODESK_DEB_URL (URL do .deb oficial do HopToDesk)
 # ==========================================================================
@@ -29,7 +29,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify)
+ALL_STEPS=(system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -265,6 +265,23 @@ step_discord() { flatpak_app com.discordapp.Discord; }
 step_whatsie() { flatpak_app com.ktechpit.whatsie; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
+# Telegram: o binário oficial (tarball em ~/.local/share/TelegramDesktop) ou o
+# pacote telegram-desktop contam como já instalado.
+step_telegram() {
+    local home=""
+    [[ -n "$TARGET_USER" ]] && home="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+    if pkg_installed telegram-desktop || { [[ -n "$home" ]] && [[ -x "$home/.local/share/TelegramDesktop/Telegram" ]]; }; then
+        ok "Telegram já instalado fora do Flathub; mantido"; return 0
+    fi
+    flatpak_app org.telegram.desktop
+}
+
+# OBS Studio: o Flathub é a distribuição Linux oficial recomendada pelo projeto
+step_obs() {
+    if pkg_installed obs-studio; then ok "obs-studio já instalado (apt); mantido"; return 0; fi
+    flatpak_app com.obsproject.Studio
+}
+
 # ------------------------------------------------------------- remoção ---
 # Remove só o aplicativo; repositórios e chaves ficam (reinstalar é rápido).
 remove_app() {
@@ -282,6 +299,8 @@ remove_app() {
         discord)   flatpak uninstall --system -y --noninteractive com.discordapp.Discord ;;
         whatsie)   flatpak uninstall --system -y --noninteractive com.ktechpit.whatsie ;;
         spotify)   flatpak uninstall --system -y --noninteractive com.spotify.Client ;;
+        telegram)  flatpak uninstall --system -y --noninteractive org.telegram.desktop ;;
+        obs)       flatpak uninstall --system -y --noninteractive com.obsproject.Studio ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac
 }
