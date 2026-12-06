@@ -83,7 +83,8 @@ pkg_installed() { [[ "$(dpkg-query -W -f='${Status}' "$1" 2>/dev/null)" == "inst
 
 pkg_available() {
     local cand
-    cand="$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2}')"
+    # LC_ALL=C: em pt_BR o apt escreve "Candidato:", e a checagem falhava
+    cand="$(LC_ALL=C apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2}')"
     [[ -n "$cand" && "$cand" != "(none)" ]]
 }
 
@@ -92,7 +93,7 @@ apt_install_available() {
     local -a ok_pkgs=()
     local p
     for p in "$@"; do
-        if pkg_available "$p"; then ok_pkgs+=("$p"); else warn "pacote indisponível nesta versão do Debian: $p"; fi
+        if pkg_available "$p"; then ok_pkgs+=("$p"); else warn "pacote indisponível nos repositórios configurados: $p"; fi
     done
     [[ ${#ok_pkgs[@]} -gt 0 ]] && apt-get install -y --no-install-recommends "${ok_pkgs[@]}"
     return 0
@@ -157,6 +158,13 @@ step_base() {
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
         papirus-icon-theme qt5ct qt6ct
+    local missing=() p
+    for p in fonts-ibm-plex fonts-jetbrains-mono qt5ct; do pkg_installed "$p" || missing+=("$p"); done
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        warn "não instalados: ${missing[*]}"
+        return 1
+    fi
+    fc-cache -f >/dev/null 2>&1 || true
     ok "pacotes base, fontes e integração Qt (qt5ct/qt6ct)"
 }
 

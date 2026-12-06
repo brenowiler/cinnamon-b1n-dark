@@ -17,6 +17,7 @@ sem privilégios.
 """
 import argparse
 import glob
+import io
 import json
 import os
 import pwd
@@ -680,7 +681,8 @@ class Installer(Gtk.Application):
     def full_install(self):
         self.queue.clear()
         for iid, item in self.items.items():
-            if item["kind"] == "root" or iid in ("theme", "profiles"):
+            # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam
+            if iid in ("system", "theme", "profiles") or not self.status.get(iid):
                 self.queue[iid] = "install"
         self.after_queue()
         self.confirm_apply(full=True)
@@ -800,14 +802,17 @@ class Installer(Gtk.Application):
         env = dict(os.environ, NO_COLOR="1", TERM="dumb")
         try:
             p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                 stdin=subprocess.DEVNULL, text=True, bufsize=1, env=env,
-                                 errors="replace")
+                                 stdin=subprocess.DEVNULL, env=env)
         except OSError as e:
             self.ui(self.append, f"falha ao executar: {e}", "bad")
             return 1
         self.current = p
-        for line in p.stdout:
-            self.ui(self.handle_line, line.rstrip("\n"), units)
+        out = io.TextIOWrapper(p.stdout, encoding="utf-8", errors="replace", newline="")
+        for line in out:
+            # linhas terminadas só em \r são progresso redesenhado (dpkg: "Lendo banco de dados ... 5%")
+            if line.endswith("\r"):
+                continue
+            self.ui(self.handle_line, line.rstrip("\r\n"), units)
         return p.wait()
 
     def simulate(self, argv, units, elevated):

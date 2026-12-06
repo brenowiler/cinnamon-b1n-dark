@@ -19,8 +19,23 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/lib/common.sh"
 
 THEME="$B1N_THEME_NAME"
-FONT_SANS="${FONT_SANS:-IBM Plex Sans}"
-FONT_MONO="${FONT_MONO:-JetBrains Mono}"
+# Primeira família instalada da lista. Uma família ausente no gsettings faz o
+# terminal cair numa fonte proporcional, e o texto fica com letras espaçadas.
+first_font() {
+    local f list
+    list="$(fc-list : family 2>/dev/null || true)"
+    for f in "$@"; do
+        if grep -qiF "$f" <<<"$list"; then echo "$f"; return; fi
+    done
+    echo "${@: -1}"
+}
+FONT_SANS="${FONT_SANS:-$(first_font "IBM Plex Sans" "Inter" "Ubuntu" "Noto Sans" "DejaVu Sans")}"
+FONT_MONO="${FONT_MONO:-$(first_font "JetBrains Mono" "IBM Plex Mono" "Ubuntu Mono" "Noto Sans Mono" "DejaVu Sans Mono")}"
+if [[ "$FONT_SANS" == "IBM Plex Sans" || "$FONT_SANS" == "Inter" ]]; then
+    FONT_TITLE="$FONT_SANS Medium"
+else
+    FONT_TITLE="$FONT_SANS Bold"
+fi
 FONT_SIZE="${FONT_SIZE:-10}"
 BUTTONS="menu:minimize,maximize,close"
 BACKUP_FILE="$B1N_STATE_DIR/gsettings.backup"
@@ -118,8 +133,8 @@ apply() {
     gset org.gnome.desktop.interface         document-font-name  "'$FONT_SANS $FONT_SIZE'"
     gset org.gnome.desktop.interface         monospace-font-name "'$FONT_MONO $FONT_SIZE'"
     gset org.cinnamon.desktop.wm.preferences titlebar-uses-system-font false
-    gset org.cinnamon.desktop.wm.preferences titlebar-font       "'$FONT_SANS Medium $FONT_SIZE'"
-    gset org.gnome.desktop.wm.preferences    titlebar-font       "'$FONT_SANS Medium $FONT_SIZE'"
+    gset org.cinnamon.desktop.wm.preferences titlebar-font       "'$FONT_TITLE $FONT_SIZE'"
+    gset org.gnome.desktop.wm.preferences    titlebar-font       "'$FONT_TITLE $FONT_SIZE'"
     gset org.nemo.desktop                    font                "'$FONT_SANS $FONT_SIZE'"
     gset org.cinnamon.settings-daemon.plugins.xsettings antialiasing "'rgba'"
     gset org.cinnamon.settings-daemon.plugins.xsettings hinting      "'slight'"
