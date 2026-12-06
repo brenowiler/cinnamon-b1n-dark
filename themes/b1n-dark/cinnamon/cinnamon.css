@@ -1,0 +1,665 @@
+/* ==========================================================================
+ * b1n dark — Cinnamon (painel, menus, applets, alt-tab, OSD, notificações)
+ *
+ * Importa o tema padrão do Cinnamon como base, garantindo que applets e
+ * diálogos não cobertos aqui continuem funcionais, e sobrescreve paleta,
+ * tipografia e geometria (border-radius: 0 em tudo).
+ *
+ * Paleta:
+ *   bg0 #121619  bg1 #181d22  bg2 #1e252b  bg3 #252d34
+ *   borda #2a323a / #3a4550   texto #d5dbe0 / #8b97a2 / #5c6873
+ *   ciano #2ec4b6 (ativo)  âmbar #e0a23a (seleção/foco)  vermelho #d0505a
+ * ========================================================================== */
+
+@import url("/usr/share/cinnamon/theme/cinnamon.css");
+
+/* ---------------------------------------------------------------- Base --- */
+stage {
+  font-family: "IBM Plex Sans", "Inter", sans-serif;
+  font-size: 10pt;
+  color: #d5dbe0;
+}
+
+.label-shadow { color: rgba(0, 0, 0, 0); }
+
+StEntry, .entry {
+  border-radius: 0;
+  padding: 6px 8px;
+  border: 1px solid #3a4550;
+  color: #d5dbe0;
+  background-color: #121619;
+  background-gradient-direction: none;
+  selection-background-color: #e0a23a;
+  selected-color: #121619;
+  caret-color: #e0a23a;
+  box-shadow: none;
+}
+StEntry:hover, .entry:hover { border-color: #4f5d6a; }
+StEntry:focus, .entry:focus { border-color: #e0a23a; background-color: #121619; }
+StEntry StLabel.hint-text { color: #5c6873; }
+
+StScrollView.vfade, StScrollView.hfade { -st-vfade-offset: 0; -st-hfade-offset: 0; }
+StScrollBar { padding: 0; }
+StScrollView StScrollBar { min-width: 6px; min-height: 6px; }
+StScrollBar StBin#trough { border-radius: 0; background-color: #121619; }
+StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
+  border-radius: 0;
+  background-color: #3a4550;
+  border: none;
+  margin: 0;
+}
+StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover { background-color: #4f5d6a; }
+StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { background-color: #e0a23a; }
+
+/* -------------------------------------------------------------- Tooltip --- */
+.tooltip, #Tooltip {
+  border-radius: 0;
+  padding: 4px 8px;
+  border: 1px solid #3a4550;
+  background-color: #0c0f11;
+  color: #d5dbe0;
+  font-size: 9.5pt;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------- Botões --- */
+.button, .modal-dialog-button, .notification-button, .notification-icon-button {
+  border-radius: 0;
+  padding: 5px 14px;
+  border: 1px solid #3a4550;
+  background-color: #1e252b;
+  background-gradient-direction: none;
+  color: #d5dbe0;
+  box-shadow: none;
+  text-shadow: none;
+}
+.button:hover, .modal-dialog-button:hover, .notification-button:hover, .notification-icon-button:hover {
+  background-color: #252d34;
+  border-color: #4f5d6a;
+  color: #ffffff;
+}
+.button:active, .button:checked, .modal-dialog-button:active, .modal-dialog-button:pressed,
+.notification-button:active {
+  background-color: #2a323a;
+  border-color: #2ec4b6;
+}
+.button:focus, .modal-dialog-button:focus { border-color: #e0a23a; }
+.button:insensitive, .modal-dialog-button:insensitive { color: #5c6873; border-color: #2a323a; background-color: #181d22; }
+
+/* ---------------------------------------------------------------- Painel --- */
+#panel {
+  font-size: 10pt;
+  height: 30px;
+  background-color: #121619;
+  background-gradient-direction: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.panel-top    { border-bottom: 1px solid #2a323a; }
+.panel-bottom { border-top: 1px solid #2a323a; }
+.panel-left   { border-right: 1px solid #2a323a; }
+.panel-right  { border-left: 1px solid #2a323a; }
+.panel-dummy  { background-color: rgba(224, 162, 58, 0.35); }
+.panel-dummy:entered { background-color: rgba(224, 162, 58, 0.55); }
+
+#panelLeft, #panelCenter, #panelRight { spacing: 2px; }
+#panelLeft.vertical, #panelCenter.vertical, #panelRight.vertical { spacing: 2px; }
+
+.applet-box {
+  border-radius: 0;
+  padding: 0 7px;
+  color: #b9c2ca;
+  text-shadow: none;
+  transition-duration: 80;
+}
+.applet-box.vertical { padding: 5px 0; }
+.applet-box:hover, .applet-box:checked {
+  background-color: #1e252b;
+  color: #ffffff;
+}
+.applet-box:highlight { background-color: rgba(224, 162, 58, 0.25); }
+.applet-label {
+  font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+  font-size: 9.5pt;
+  font-weight: normal;
+  color: #c4ccd3;
+  text-shadow: none;
+}
+.applet-label:hover { color: #ffffff; }
+.applet-icon { color: #b9c2ca; icon-size: 16px; }
+.applet-icon:hover { color: #ffffff; }
+.applet-separator { padding: 4px 6px; }
+.applet-separator-line {
+  width: 1px;
+  background: #2a323a;
+}
+.applet-spacer { width: 6px; }
+
+/* Indicador de applet ativo/sincronizado */
+.applet-box:checked { box-shadow: inset 0 -2px 0 0 #e0a23a; }
+.panel-bottom .applet-box:checked { box-shadow: inset 0 2px 0 0 #e0a23a; }
+
+/* ------------------------------------------------------- Lista de janelas --- */
+.window-list-box { spacing: 2px; padding: 0 2px; }
+.window-list-item-box,
+.grouped-window-list-item-box {
+  border-radius: 0;
+  padding: 0 8px;
+  color: #8b97a2;
+  background-color: transparent;
+  background-gradient-direction: none;
+  box-shadow: none;
+  border: none;
+  transition-duration: 80;
+}
+.window-list-item-box StLabel, .grouped-window-list-item-box StLabel,
+.window-list-item-label, .grouped-window-list-item-label {
+  font-family: "IBM Plex Sans", "Inter", sans-serif;
+  font-size: 9.5pt;
+  padding-left: 4px;
+}
+.window-list-item-box:hover, .grouped-window-list-item-box:hover {
+  background-color: #1e252b;
+  color: #d5dbe0;
+}
+.window-list-item-box:active, .window-list-item-box:checked,
+.grouped-window-list-item-box:active, .grouped-window-list-item-box:checked {
+  background-color: #181d22;
+  color: #d5dbe0;
+  box-shadow: inset 0 -2px 0 0 #2ec4b6;
+}
+.window-list-item-box:focus, .grouped-window-list-item-box:focus {
+  background-color: #1e252b;
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 0 #e0a23a;
+}
+.panel-bottom .window-list-item-box:focus, .panel-bottom .grouped-window-list-item-box:focus {
+  box-shadow: inset 0 2px 0 0 #e0a23a;
+}
+.panel-bottom .window-list-item-box:active, .panel-bottom .grouped-window-list-item-box:active {
+  box-shadow: inset 0 2px 0 0 #2ec4b6;
+}
+.window-list-item-demands-attention, .grouped-window-list-item-demands-attention {
+  background-color: rgba(208, 80, 90, 0.30);
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 0 #d0505a;
+}
+.grouped-window-list-badge { border-radius: 0; background-color: #e0a23a; }
+.grouped-window-list-number-label { color: #121619; font-family: "JetBrains Mono", monospace; font-size: 8pt; }
+.grouped-window-list-thumbnail-alert { background: rgba(208, 80, 90, 0.35); }
+.grouped-window-list-thumbnail-menu {
+  border-radius: 0;
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+  padding: 6px;
+}
+.grouped-window-list-thumbnail-menu .item-box { border-radius: 0; padding: 6px; }
+.grouped-window-list-thumbnail-menu .item-box:outlined,
+.grouped-window-list-thumbnail-menu .item-box:selected {
+  background-color: #252d34;
+  border: 1px solid #e0a23a;
+}
+.window-list-preview { border-radius: 0; background-color: #181d22; border: 1px solid #3a4550; }
+
+/* ------------------------------------------------- Lançadores / bandeja --- */
+.panel-launchers { padding: 0 2px; spacing: 2px; }
+.panel-launchers .launcher { border-radius: 0; padding: 0 5px; }
+.panel-launchers .launcher:hover { background-color: #1e252b; }
+.systray { spacing: 2px; }
+
+/* ------------------------------------------- Seletor de áreas de trabalho --- */
+.workspace-switcher { padding: 0 4px; spacing: 2px; }
+.workspace-button {
+  border-radius: 0;
+  width: 22px;
+  height: 18px;
+  padding: 0;
+  color: #8b97a2;
+  background-color: #181d22;
+  border: 1px solid #2a323a;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5pt;
+}
+.workspace-button:hover { background-color: #252d34; color: #ffffff; }
+.workspace-button:outlined {
+  color: #121619;
+  background-color: #e0a23a;
+  border-color: #e0a23a;
+}
+.workspace-graph {
+  border-radius: 0;
+  background-color: #121619;
+  border: 1px solid #2a323a;
+}
+.workspace-graph:active { border-color: #e0a23a; }
+.workspace-graph .windows { background-color: #252d34; border: 1px solid #3a4550; }
+.workspace-graph .windows:active { background-color: #2a323a; border-color: #2ec4b6; }
+
+/* --------------------------------------------------------- Menus popup --- */
+.menu, .popup-menu, .popup-combo-menu, .menu-context-menu, .applet-context-menu {
+  border-radius: 0;
+  color: #d5dbe0;
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  padding: 4px 0;
+}
+.popup-menu-boxpointer, .menu-boxpointer {
+  -arrow-border-radius: 0;
+  -arrow-background-color: #181d22;
+  -arrow-border-width: 1px;
+  -arrow-border-color: #3a4550;
+  -arrow-base: 0;
+  -arrow-rise: 0;
+  -boxpointer-gap: 2px;
+}
+.popup-menu-content, .popup-sub-menu { border-radius: 0; padding: 2px 0; }
+.popup-sub-menu {
+  background-color: #121619;
+  border: none;
+  border-top: 1px solid #2a323a;
+  border-bottom: 1px solid #2a323a;
+  box-shadow: none;
+}
+.popup-menu-item {
+  border-radius: 0;
+  padding: 5px 14px;
+  spacing: 8px;
+  color: #d5dbe0;
+}
+.popup-menu-item:active {
+  background-color: #252d34;
+  color: #ffffff;
+  box-shadow: inset 2px 0 0 0 #e0a23a;
+}
+.popup-menu-item:insensitive { color: #5c6873; }
+.popup-menu-item:checked { color: #2ec4b6; }
+.popup-separator-menu-item {
+  -gradient-height: 1px;
+  -gradient-start: #2a323a;
+  -gradient-end: #2a323a;
+  -margin-horizontal: 0;
+  height: 1px;
+  margin: 3px 0;
+}
+.popup-inactive-menu-item { color: #8b97a2; }
+.popup-menu-icon { icon-size: 16px; }
+.popup-subtitle-menu-item { font-weight: bold; color: #8b97a2; }
+.popup-device-menu-item { spacing: 6px; }
+.popup-alternating-menu-item:alternate { font-weight: normal; }
+.popup-image-menu-item { spacing: 8px; }
+
+.popup-slider-menu-item, .slider {
+  height: 16px;
+  min-width: 140px;
+  -slider-height: 4px;
+  -slider-background-color: #252d34;
+  -slider-border-color: #2a323a;
+  -slider-active-background-color: #2ec4b6;
+  -slider-active-border-color: #2ec4b6;
+  -slider-border-width: 1px;
+  -slider-handle-radius: 0;
+  -slider-handle-border-color: #121619;
+  -slider-handle-border-width: 1px;
+  color: #d5dbe0;
+}
+
+.check-box StBin {
+  border-radius: 0;
+  width: 14px;
+  height: 14px;
+  background-image: none;
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+}
+.check-box:checked StBin { background-color: #2ec4b6; border-color: #2ec4b6; }
+.check-box:focus StBin { border-color: #e0a23a; }
+
+.toggle-switch {
+  width: 40px;
+  height: 18px;
+  border-radius: 0;
+  background-image: none;
+  background-color: #252d34;
+  border: 1px solid #3a4550;
+}
+.toggle-switch:checked { background-color: rgba(46, 196, 182, 0.35); border-color: #2ec4b6; }
+.toggle-switch-us, .toggle-switch-intl { background-image: none; }
+
+.radiobutton StBin {
+  border-radius: 0;
+  width: 14px;
+  height: 14px;
+  background-image: none;
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+}
+.radiobutton:checked StBin { background-color: #e0a23a; border-color: #e0a23a; }
+
+/* ----------------------------------------------------- Menu de aplicativos --- */
+.menu-favorites-box, .menu-places-box {
+  border-radius: 0;
+  padding: 6px;
+  margin: 0;
+  background-color: #121619;
+  border: 1px solid #2a323a;
+}
+.menu-favorites-button, .menu-places-button, .menu-system-button {
+  border-radius: 0;
+  padding: 6px;
+}
+.menu-favorites-button:hover, .menu-places-button:hover, .menu-system-button:hover,
+.menu-favorites-button:active, .menu-system-button:active {
+  background-color: #252d34;
+  box-shadow: inset 2px 0 0 0 #e0a23a;
+}
+.menu-categories-box { padding: 4px 6px 4px 0; border-right: 1px solid #2a323a; }
+.menu-applications-inner-box, .menu-applications-outer-box { padding: 4px 0 4px 6px; }
+.menu-category-button, .menu-category-button-selected,
+.menu-category-button-hover, .menu-category-button-greyed {
+  border-radius: 0;
+  padding: 6px 10px;
+  spacing: 6px;
+  border: none;
+}
+.menu-category-button { color: #8b97a2; }
+.menu-category-button-greyed { color: #5c6873; }
+.menu-category-button-selected, .menu-category-button-hover {
+  background-color: #1e252b;
+  color: #ffffff;
+  box-shadow: inset 2px 0 0 0 #e0a23a;
+}
+.menu-application-button, .menu-application-button-selected {
+  border-radius: 0;
+  padding: 5px 10px;
+  spacing: 8px;
+  border: none;
+}
+.menu-application-button { color: #d5dbe0; }
+.menu-application-button-selected {
+  background-color: #252d34;
+  color: #ffffff;
+  box-shadow: inset 2px 0 0 0 #e0a23a;
+}
+.menu-application-button-label:ltr { padding-left: 4px; }
+.menu-application-button-label:rtl { padding-right: 4px; }
+.menu-application-button-label-description { color: #8b97a2; font-size: 8.5pt; }
+
+.menu-selected-app-box { padding: 4px 8px; }
+.menu-selected-app-title {
+  font-weight: bold;
+  color: #d5dbe0;
+}
+.menu-selected-app-description {
+  color: #8b97a2;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5pt;
+  max-width: 300px;
+}
+
+#menu-search-entry {
+  border-radius: 0;
+  width: 240px;
+  min-height: 18px;
+  padding: 6px 8px;
+  font-weight: normal;
+  font-family: "JetBrains Mono", monospace;
+  caret-color: #e0a23a;
+  border: 1px solid #3a4550;
+  background-color: #121619;
+}
+#menu-search-entry:focus { border-color: #e0a23a; }
+.menu-search-entry-icon { icon-size: 16px; color: #8b97a2; }
+
+.starkmenu-favorites-box, .starkmenu-hover-box { border-radius: 0; }
+
+/* -------------------------------------------------------------- Calendário --- */
+.calendar, .calendar-main-box, .calendar-events-main-box, .calendar-events-no-events-box {
+  border-radius: 0;
+  background-color: transparent;
+}
+.calendar {
+  padding: 6px 4px;
+  font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+}
+.calendar-main-box { padding: 6px; border: 1px solid #2a323a; background-color: #121619; }
+.calendar-month-label, .calendar-year-label {
+  color: #d5dbe0;
+  font-weight: bold;
+  font-family: "IBM Plex Sans", sans-serif;
+  padding: 6px 8px;
+}
+.calendar-change-month-back, .calendar-change-month-forward,
+.calendar-change-year-back, .calendar-change-year-forward {
+  border-radius: 0;
+  width: 18px;
+  height: 18px;
+}
+.calendar-change-month-back:hover, .calendar-change-month-forward:hover,
+.calendar-change-year-back:hover, .calendar-change-year-forward:hover { background-color: #252d34; }
+.calendar-day-heading { color: #8b97a2; font-size: 8.5pt; padding-top: 4px; }
+.calendar-week-number { color: #5c6873; font-size: 8pt; }
+.calendar-day-base { border-radius: 0; width: 28px; height: 24px; font-size: 9pt; }
+.calendar-day-base:hover { background-color: #252d34; }
+.calendar-day-base:active, .calendar-day-base:selected {
+  background-color: #2a323a;
+  box-shadow: inset 0 0 0 1px #2ec4b6;
+}
+.calendar-day { color: #d5dbe0; }
+.calendar-weekend { color: #b9c2ca; }
+.calendar-nonwork-day { color: #8b97a2; }
+.calendar-other-month-day { color: #4a5560; }
+.calendar-today {
+  background-color: #e0a23a;
+  color: #121619;
+  font-weight: bold;
+}
+.calendar-today:selected { box-shadow: none; }
+.calendar-day-with-events { color: #2ec4b6; font-weight: bold; }
+.calendar-today-home-button, .calendar-today-home-button-enabled { border-radius: 0; padding: 4px; }
+.calendar-today-day-label { font-size: 20pt; font-family: "JetBrains Mono", monospace; color: #d5dbe0; }
+.calendar-today-date-label { color: #8b97a2; }
+.calendar-events-date-label { color: #e0a23a; font-weight: bold; padding: 4px; }
+.calendar-event-button { border-radius: 0; padding: 4px; }
+.calendar-event-button:hover { background-color: #252d34; }
+.calendar-event-color-strip { width: 2px; }
+.calendar-event-time-present, .calendar-event-time-future, .calendar-event-time-past {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5pt;
+}
+.calendar-event-time-present { color: #2ec4b6; }
+.calendar-event-time-past { color: #5c6873; }
+.calendar-event-summary { color: #d5dbe0; }
+
+/* ----------------------------------------------------------- Notificações --- */
+#notification, .notification {
+  border-radius: 0;
+  border: 1px solid #3a4550;
+  background-color: #181d22;
+  padding: 10px 12px;
+  spacing-rows: 8px;
+  spacing-columns: 10px;
+  width: 34em;
+  color: #d5dbe0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+.notification-urgent, #notification.urgent {
+  border-color: #d0505a;
+  box-shadow: inset 3px 0 0 0 #d0505a, 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+#notification-container { padding: 0 4px; }
+#notification-body { spacing: 4px; }
+#notification-actions { spacing: 6px; }
+.notification-with-image { min-height: 159px; }
+.notification-scrollview { max-height: 10em; }
+.notification-scrollview > StScrollBar { padding-left: 6px; }
+#notification StEntry { padding: 5px; border-radius: 0; }
+.notification-icon-button, .notification-button { border-radius: 0; }
+
+/* ----------------------------------------------- Alt-Tab / switcher / OSD --- */
+#altTabPopup, .switcher-popup { padding: 8px; spacing: 16px; }
+.switcher-list {
+  border-radius: 0;
+  background: #181d22;
+  border: 1px solid #3a4550;
+  padding: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+.switcher-list > StBoxLayout { padding: 4px; }
+.switcher-list-item-container { spacing: 6px; }
+.switcher-list .item-box {
+  border-radius: 0;
+  padding: 8px;
+  border: 1px solid transparent;
+}
+.switcher-list .item-box:outlined { padding: 8px; border: 1px solid #3a4550; }
+.switcher-list .item-box:selected {
+  background-color: #252d34;
+  border: 1px solid #e0a23a;
+}
+.switcher-list .thumbnail { width: 256px; }
+.switcher-list .thumbnail-box { padding: 2px; spacing: 6px; }
+.switcher-list .separator { width: 1px; background: #2a323a; }
+.switcher-arrow { border-color: rgba(0, 0, 0, 0); color: #8b97a2; }
+.switcher-arrow:highlighted { color: #e0a23a; }
+.thumbnail-scroll-gradient-left, .thumbnail-scroll-gradient-right { border-radius: 0; }
+
+.osd-window, .info-osd {
+  border-radius: 0;
+  background-color: rgba(18, 22, 25, 0.96);
+  border: 1px solid #3a4550;
+  color: #d5dbe0;
+  padding: 16px;
+  spacing: 12px;
+  font-family: "JetBrains Mono", monospace;
+}
+.osd-window .level, .level {
+  height: 4px;
+  border-radius: 0;
+  background-color: #252d34;
+  -barlevel-height: 4px;
+  -barlevel-background-color: #252d34;
+  -barlevel-active-background-color: #2ec4b6;
+  -barlevel-overdrive-color: #d0505a;
+  -barlevel-border-width: 0;
+}
+.osd-window .level-bar, .level-bar { border-radius: 0; background-color: #2ec4b6; }
+.osd-monitor-label { border-radius: 0; background-color: #181d22; border: 1px solid #e0a23a; color: #e0a23a; font-size: 3em; padding: 8px 16px; }
+.workspace-osd { border-radius: 0; color: #d5dbe0; font-family: "JetBrains Mono", monospace; text-shadow: none; }
+
+/* ------------------------------------------------ Diálogos / Run dialog --- */
+.modal-dialog {
+  border-radius: 0;
+  border: 1px solid #3a4550;
+  background-color: #181d22;
+  color: #d5dbe0;
+  padding: 18px 22px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+.modal-dialog-button-box { spacing: 10px; padding-top: 16px; }
+.modal-dialog-button { min-width: 80px; }
+.modal-dialog .confirm-dialog-title, .headline { font-weight: bold; color: #ffffff; }
+.run-dialog { padding: 12px; border-radius: 0; }
+.run-dialog-label { font-size: 10pt; color: #8b97a2; padding-bottom: 6px; }
+.run-dialog-entry { width: 24em; font-family: "JetBrains Mono", monospace; border-radius: 0; }
+.run-dialog-error-label { color: #d0505a; }
+.run-dialog-completion-box { padding-top: 6px; padding-left: 12px; font-family: "JetBrains Mono", monospace; color: #8b97a2; }
+
+.end-session-dialog, .polkit-dialog, .prompt-dialog { border-radius: 0; }
+.prompt-dialog-error-label { color: #d0505a; }
+.prompt-dialog-info-label { color: #2ec4b6; }
+
+/* ----------------------------------------------------------- Expo / Scale --- */
+#expo, .expo-background { background-color: #0c0f11; }
+.expo-workspace-thumbnail-frame {
+  border-radius: 0;
+  border: 1px solid #2a323a;
+  background-color: rgba(0, 0, 0, 0);
+}
+.expo-workspace-thumbnail-frame#active { border: 2px solid #e0a23a; }
+.expo-workspaces-name-entry, .expo-workspaces-name-entry#selected {
+  border-radius: 0;
+  height: 1.5em;
+  padding: 2px 8px;
+  font-family: "JetBrains Mono", monospace;
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+}
+.expo-workspaces-name-entry:focus { border-color: #e0a23a; }
+.workspace-close-button, .window-close {
+  border-radius: 0;
+  height: 22px;
+  width: 22px;
+  -cinnamon-close-overlap: 8px;
+  background-image: none;
+  background-color: #d0505a;
+  color: #ffffff;
+}
+.window-caption {
+  border-radius: 0;
+  background-color: rgba(18, 22, 25, 0.92);
+  border: 1px solid #3a4550;
+  color: #d5dbe0;
+  padding: 2px 8px;
+  -cinnamon-caption-spacing: 4px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 9pt;
+}
+.window-caption#selected { border-color: #e0a23a; color: #ffffff; }
+.window-clone-border { border: 2px solid #e0a23a; border-radius: 0; box-shadow: none; }
+.overview-empty-placeholder { color: #8b97a2; font-family: "JetBrains Mono", monospace; }
+
+/* --------------------------------------------------------------- Desklets --- */
+.desklet, .desklet-with-borders, .desklet-with-borders-and-header, .desklet-header {
+  border-radius: 0;
+  color: #d5dbe0;
+}
+.desklet-with-borders, .desklet-with-borders-and-header {
+  background-color: rgba(18, 22, 25, 0.92);
+  border: 1px solid #2a323a;
+  padding: 10px;
+}
+.desklet-with-borders-and-header { border-top: none; }
+.desklet-header {
+  background-color: #181d22;
+  border: 1px solid #2a323a;
+  padding: 4px 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9pt;
+  color: #8b97a2;
+}
+.desklet-drag-placeholder { border: 2px dashed #e0a23a; background-color: rgba(224, 162, 58, 0.12); }
+
+/* --------------------------------------------------------- Player de som --- */
+.sound-player { padding: 8px 12px; }
+.sound-player-overlay {
+  border-radius: 0;
+  background-color: rgba(18, 22, 25, 0.85);
+  padding: 8px;
+  spacing: 6px;
+  color: #d5dbe0;
+}
+.sound-player .slider { -slider-active-background-color: #2ec4b6; }
+.sound-player StButton { border-radius: 0; padding: 4px; }
+.sound-player StButton:hover { background-color: #252d34; }
+.sound-player-generic-coverart { background-color: #181d22; border: 1px solid #2a323a; }
+
+/* --------------------------------------------------------- Teclas / tela --- */
+.lightbox { background-color: rgba(0, 0, 0, 0.6); }
+.flashspot { background-color: #ffffff; }
+.keyboard-layout-applet .applet-label { font-family: "JetBrains Mono", monospace; }
+.cinnamon-link { color: #2ec4b6; text-decoration: underline; }
+.cinnamon-link:hover { color: #6fe0d4; }
+
+/* -------------------------------------------------------- Teclado virtual --- */
+#keyboard { background-color: #121619; border-top: 1px solid #2a323a; }
+.keyboard-key {
+  border-radius: 0;
+  background-gradient-direction: none;
+  background-color: #1e252b;
+  border: 1px solid #3a4550;
+  color: #d5dbe0;
+  font-family: "JetBrains Mono", monospace;
+}
+.keyboard-key:hover { background-color: #252d34; }
+.keyboard-key:active, .keyboard-key:checked { background-color: #e0a23a; color: #121619; }

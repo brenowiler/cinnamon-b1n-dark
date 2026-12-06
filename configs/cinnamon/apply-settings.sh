@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# b1n dark — aplica (ou restaura) as configurações do Cinnamon via gsettings.
+#
+#   apply-settings.sh            aplica o tema, fontes, botões e cores
+#   apply-settings.sh --restore  restaura os valores salvos antes da 1ª aplicação
+#
+# Opções:
+#   --no-wallpaper   não troca o fundo da área de trabalho
+#   --no-terminal    não altera o perfil padrão do GNOME Terminal
+#
+# Variáveis: ICON_THEME (padrão: Papirus-Dark se instalado), FONT_SANS,
+#            FONT_MONO, FONT_SIZE.
+# Precisa rodar como o usuário da sessão gráfica (DBus de sessão ativo).
+# ==========================================================================
+set -euo pipefail
+
+# shellcheck source=../../scripts/lib/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/lib/common.sh"
+
+THEME="$B1N_THEME_NAME"
+FONT_SANS="${FONT_SANS:-IBM Plex Sans}"
+FONT_MONO="${FONT_MONO:-JetBrains Mono}"
+FONT_SIZE="${FONT_SIZE:-10}"
+BUTTONS="menu:minimize,maximize,close"
+BACKUP_FILE="$B1N_STATE_DIR/gsettings.backup"
+
+ACTION=apply
+DO_WALLPAPER=1
+DO_TERMINAL=1
+for arg in "$@"; do
+    case "$arg" in
+        --restore)      ACTION=restore ;;
+        --no-wallpaper) DO_WALLPAPER=0 ;;
+        --no-terminal)  DO_TERMINAL=0 ;;
+        -h|--help)      sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) die "Opção desconhecida: $arg" ;;
+    esac
+done
+
+have gsettings || die "gsettings não encontrado (pacote libglib2.0-bin)."
+[[ $EUID -ne 0 ]] || die "Execute como seu usuário, não como root."
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
+    warn "Sem DBus de sessão: rode dentro da sessão Cinnamon para as mudanças valerem."
+fi
+
+# ------------------------------------------------------------- helpers ---
+# Schema pode ser "schema" ou "schema:/caminho/" (schemas relocáveis).
+key_exists() {
+    local schema="$1" key="$2"
+    gsettings list-keys "$schema" 2>/dev/null | grep -qx "$key"
+}
+
+declare -A SAVED=()
+load_backup() {
+    [[ -f "$BACKUP_FILE" ]] || return 0
+    while IFS=$'\t' read -r s k _; do SAVED["$s|$k"]=1; done < "$BACKUP_FILE"
+}
+
+# gset SCHEMA KEY VALOR — salva o valor original (uma vez) e aplica.
+gset() {
+    local schema="$1" key="$2" value="$3"
+    if ! key_exists "$schema" "$key"; then
+        log "  (ignorado: $schema $key não existe nesta versão)"
+        return 0
+    fi
+    if [[ -z "${SAVED["$schema|$key"]:-}" ]]; then
+        printf '%s\t%s\t%s\n' "$schema" "$key" "$(gsettings get "$schema" "$key")" >> "$BACKUP_FILE"
+        SAVED["$schema|$key"]=1
+    fi
+    gsettings set "$schema" "$key" "$value"
+}
+
+restore() {
+    [[ -f "$BACKUP_FILE" ]] || { warn "Nenhum backup de gsettings encontrado; nada a restaurar."; return 0; }
+    step "Restaurando gsettings originais"
+    while IFS=$'\t' read -r schema key value; do
+        [[ -n "$schema" ]] || continue
+        if key_exists "$schema" "$key"; then
+            gsettings set "$schema" "$key" "$value" && ok "$schema $key"
+        fi
+    done < "$BACKUP_FILE"
+    rm -f "$BACKUP_FILE"
+}
+
+apply() {
+    mkdir -p "$B1N_STATE_DIR"
+    load_backup
+
+    step "Tema e decoração (Cinnamon / Muffin / GTK)"
+    gset org.cinnamon.desktop.interface      gtk-theme    "'$THEME'"
+    gset org.cinnamon.desktop.wm.preferences theme        "'$THEME'"
+    gset org.cinnamon.theme                  name         "'$THEME'"
+    gset org.gnome.desktop.interface         gtk-theme    "'$THEME'"
+    gset org.gnome.desktop.interface         color-scheme "'prefer-dark'"
+    gset org.x.apps.portal                   color-scheme "'prefer-dark'"
+    gset org.cinnamon.desktop.wm.preferences button-layout "'$BUTTONS'"
+    gset org.gnome.desktop.wm.preferences    button-layout "'$BUTTONS'"
+    ok "tema $THEME, botões $BUTTONS, esquema escuro preferido"
+
+    local icons="${ICON_THEME:-}"
+    if [[ -z "$icons" ]]; then
+        for cand in Papirus-Dark Adwaita; do
+            if [[ -d "/usr/share/icons/$cand" || -d "$HOME/.icons/$cand" || -d "$HOME/.local/share/icons/$cand" ]]; then
+                icons="$cand"; break
+            fi
+        done
+    fi
+    if [[ -n "$icons" ]]; then
+        gset org.cinnamon.desktop.interface icon-theme "'$icons'"
+        gset org.gnome.desktop.interface    icon-theme "'$icons'"
+        ok "ícones: $icons"
+    fi
+
+    step "Tipografia"
+    gset org.cinnamon.desktop.interface      font-name           "'$FONT_SANS $FONT_SIZE'"
+    gset org.gnome.desktop.interface         font-name           "'$FONT_SANS $FONT_SIZE'"
+    gset org.gnome.desktop.interface         document-font-name  "'$FONT_SANS $FONT_SIZE'"
+    gset org.gnome.desktop.interface         monospace-font-name "'$FONT_MONO $FONT_SIZE'"
+    gset org.cinnamon.desktop.wm.preferences titlebar-uses-system-font false
+    gset org.cinnamon.desktop.wm.preferences titlebar-font       "'$FONT_SANS Medium $FONT_SIZE'"
+    gset org.gnome.desktop.wm.preferences    titlebar-font       "'$FONT_SANS Medium $FONT_SIZE'"
+    gset org.nemo.desktop                    font                "'$FONT_SANS $FONT_SIZE'"
+    gset org.cinnamon.settings-daemon.plugins.xsettings antialiasing "'rgba'"
+    gset org.cinnamon.settings-daemon.plugins.xsettings hinting      "'slight'"
+    gset org.cinnamon.desktop.interface clock-use-24h true
+    ok "sans: $FONT_SANS · mono: $FONT_MONO · ${FONT_SIZE}pt"
+
+    if [[ $DO_WALLPAPER -eq 1 ]]; then
+        step "Fundo sólido grafite"
+        gset org.cinnamon.desktop.background picture-options    "'none'"
+        gset org.cinnamon.desktop.background color-shading-type "'solid'"
+        gset org.cinnamon.desktop.background primary-color      "'#121619'"
+        gset org.cinnamon.desktop.background secondary-color    "'#181d22'"
+        ok "fundo #121619"
+    fi
+
+    if [[ $DO_TERMINAL -eq 1 ]] && gsettings list-schemas 2>/dev/null | grep -qx org.gnome.Terminal.ProfilesList; then
+        local uuid
+        uuid="$(gsettings get org.gnome.Terminal.ProfilesList default 2>/dev/null | tr -d "'")"
+        if [[ -n "$uuid" ]]; then
+            step "GNOME Terminal (perfil padrão)"
+            local p="org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$uuid/"
+            gset "$p" use-system-font      true
+            gset "$p" use-theme-colors     false
+            gset "$p" background-color     "'#121619'"
+            gset "$p" foreground-color     "'#d5dbe0'"
+            gset "$p" bold-color-same-as-fg true
+            gset "$p" cursor-colors-set    true
+            gset "$p" cursor-background-color "'#e0a23a'"
+            gset "$p" cursor-foreground-color "'#121619'"
+            gset "$p" highlight-colors-set true
+            gset "$p" highlight-background-color "'#e0a23a'"
+            gset "$p" highlight-foreground-color "'#121619'"
+            gset "$p" cursor-shape         "'block'"
+            gset "$p" audible-bell         false
+            gset "$p" palette "['#181d22', '#d0505a', '#2ec4b6', '#e0a23a', '#4f8fc0', '#a77fc2', '#3fa7b0', '#c4ccd3', '#3a4550', '#e8707a', '#5fe0d2', '#f0bd62', '#79b0dc', '#c4a0dc', '#6cc8cf', '#f2f5f7']"
+            ok "paleta b1n aplicada"
+        fi
+    fi
+
+    log "Backup dos valores originais: $BACKUP_FILE"
+}
+
+case "$ACTION" in
+    apply)   apply ;;
+    restore) restore ;;
+esac
