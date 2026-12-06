@@ -138,8 +138,19 @@ apply() {
     gset org.nemo.desktop                    font                "'$FONT_SANS $FONT_SIZE'"
     gset org.cinnamon.settings-daemon.plugins.xsettings antialiasing "'rgba'"
     gset org.cinnamon.settings-daemon.plugins.xsettings hinting      "'slight'"
+    gset org.cinnamon.settings-daemon.plugins.xsettings rgba-order   "'rgb'"
     gset org.cinnamon.desktop.interface clock-use-24h true
-    ok "sans: $FONT_SANS · mono: $FONT_MONO · ${FONT_SIZE}pt"
+    ok "sans: $FONT_SANS · mono: $FONT_MONO · ${FONT_SIZE}pt · subpixel RGB + hinting leve"
+
+    step "Nemo e apps do Linux Mint"
+    # Nemo: pastas em lista (detalhes) por padrão, tamanho compacto
+    gset org.nemo.preferences default-folder-viewer "'list-view'"
+    gset org.nemo.list-view   default-zoom-level    "'small'"
+    # xed (editor do Mint): esquema b1n-dark e a fonte monoespaçada do sistema
+    gset org.x.editor.preferences.editor scheme           "'b1n-dark'"
+    gset org.x.editor.preferences.editor use-default-font true
+    gset org.x.editor.preferences.ui     minimap-visible  false
+    ok "Nemo em lista · xed com esquema b1n-dark"
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then
         step "Fundo sólido grafite"

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- b1n dark — esquema GtkSourceView (xed, gedit, Text Editor, Builder…)
+     Paleta: bg #121619 · painel #181d22 · borda #2a323a · texto #d5dbe0
+             ciano #2ec4b6 · âmbar #e0a23a · vermelho #d0505a -->
+<style-scheme id="b1n-dark" name="b1n dark" version="1.0">
+  <author>debian-cinnamon-b1n-dark</author>
+  <description>Esquema escuro técnico do tema b1n dark</description>
+
+  <color name="bg0" value="#121619"/>
+  <color name="bg1" value="#181d22"/>
+  <color name="bg2" value="#1e252b"/>
+  <color name="bg3" value="#252d34"/>
+  <color name="border" value="#2a323a"/>
+  <color name="fg" value="#d5dbe0"/>
+  <color name="fg_dim" value="#8b97a2"/>
+  <color name="fg_mute" value="#5c6873"/>
+  <color name="cyan" value="#2ec4b6"/>
+  <color name="cyan_dim" value="#1f7f76"/>
+  <color name="amber" value="#e0a23a"/>
+  <color name="amber_sel" value="#5a4320"/>
+  <color name="red" value="#d0505a"/>
+  <color name="blue" value="#6fa8dc"/>
+  <color name="violet" value="#b48ead"/>
+  <color name="green" value="#8fbf7f"/>
+
+  <!-- interface -->
+  <style name="text" foreground="fg" background="bg0"/>
+  <style name="selection" foreground="fg" background="amber_sel"/>
+  <style name="selection-unfocused" foreground="fg" background="bg3"/>
+  <style name="cursor" foreground="amber"/>
+  <style name="secondary-cursor" foreground="fg_dim"/>
+  <style name="current-line" background="bg1"/>
+  <style name="current-line-number" foreground="amber" background="bg1" bold="true"/>
+  <style name="line-numbers" foreground="fg_mute" background="bg0"/>
+  <style name="right-margin" foreground="border" background="bg1"/>
+  <style name="background-pattern" background="bg1"/>
+  <style name="draw-spaces" foreground="border"/>
+  <style name="bracket-match" foreground="amber" background="bg3" bold="true"/>
+  <style name="bracket-mismatch" foreground="fg" background="red"/>
+  <style name="search-match" foreground="bg0" background="amber"/>
+  <style name="map-overlay" background="bg3"/>
+
+  <!-- estilos genéricos (def:) -->
+  <style name="def:comment" foreground="fg_mute" italic="true"/>
+  <style name="def:shebang" foreground="fg_mute" bold="true"/>
+  <style name="def:doc-comment-element" foreground="fg_dim" italic="true"/>
+  <style name="def:keyword" foreground="cyan" bold="false"/>
+  <style name="def:statement" foreground="cyan"/>
+  <style name="def:type" foreground="amber"/>
+  <style name="def:builtin" foreground="amber"/>
+  <style name="def:function" foreground="blue"/>
+  <style name="def:identifier" foreground="fg"/>
+  <style name="def:string" foreground="green"/>
+  <style name="def:special-char" foreground="amber"/>
+  <style name="def:character" foreground="green"/>
+  <style name="def:number" foreground="violet"/>
+  <style name="def:floating-point" foreground="violet"/>
+  <style name="def:decimal" foreground="violet"/>
+  <style name="def:base-n-integer" foreground="violet"/>
+  <style name="def:boolean" foreground="violet"/>
+  <style name="def:constant" foreground="violet"/>
+  <style name="def:special-constant" foreground="violet"/>
+  <style name="def:preprocessor" foreground="amber"/>
+  <style name="def:operator" foreground="fg_dim"/>
+  <style name="def:note" foreground="bg0" background="amber" bold="true"/>
+  <style name="def:warning" foreground="amber" underline="single"/>
+  <style name="def:error" underline="error" underline-color="red"/>
+  <style name="def:net-address" foreground="cyan" underline="single"/>
+  <style name="def:link-text" foreground="cyan"/>
+  <style name="def:heading" foreground="amber" bold="true"/>
+  <style name="def:emphasis" italic="true"/>
+  <style name="def:strong-emphasis" bold="true"/>
+  <style name="def:inline-code" foreground="green"/>
+  <style name="def:insertion" foreground="cyan"/>
+  <style name="def:deletion" foreground="red"/>
+  <style name="def:underlined" underline="single"/>
+
+  <!-- diff -->
+  <style name="diff:added-line" foreground="cyan"/>
+  <style name="diff:removed-line" foreground="red"/>
+  <style name="diff:changed-line" foreground="amber"/>
+  <style name="diff:location" foreground="fg_dim" bold="true"/>
+  <style name="diff:diff-file" foreground="fg" bold="true"/>
+  <style name="diff:special-case" foreground="violet"/>
+</style-scheme>
