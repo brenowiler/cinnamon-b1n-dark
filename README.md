@@ -89,9 +89,10 @@ Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as v
 | `--no-flatpak` | não aplica overrides do Flatpak |
 | `--no-gtk-env` | não define `GTK_THEME=b1n-dark` nos apps Flatpak |
 | `--no-wallpaper` | mantém o papel de parede atual |
+| `--solid-wallpaper` | fundo sólido grafite em vez do mapa tático |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
 | `--no-root` | nunca pede privilégios (a Central faz a parte de sistema via `pkexec`) |
-| `--icons TEMA` | `kora-pgrey` *(padrão: Kora com pastas grafite)*, `kora` (pastas azuis) ou `papirus` |
+| `--icons TEMA` | `kora-teal` *(padrão: Kora com pastas azul-petróleo)*, `kora-pgrey` (pastas grafite), `kora` (pastas azuis) ou `papirus` |
 | `--icon-folders COR` | com `--icons papirus`: `grey` *(padrão)*, `darkcyan`, `paleorange`, `bluegrey` ou `blue` (Papirus original) |
 
 ### `scripts/setup-apps.sh`
@@ -162,6 +163,7 @@ themes/b1n-dark/
 configs/
 ├── cinnamon/apply-settings.sh       gsettings (tema, fontes, botões, prefer-dark, terminal, Nemo, xed)
 ├── fontconfig/99-b1n-typography.conf
+├── wallpaper/b1n-dark-map.svg       papel de parede (mapa tático vetorial)
 ├── gtk/sharp-corners.css            → ~/.config/gtk-3.0/gtk.css e ~/.config/gtk-4.0/gtk.css
 ├── gtk/libadwaita-vars.css          → ~/.config/gtk-4.0/gtk.css (libadwaita ≥ 1.6)
 ├── gtksourceview/b1n-dark.xml       esquema de cores do xed, gedit e outros editores GtkSourceView
@@ -170,9 +172,10 @@ configs/
 └── session/xsessionrc.sh            → ~/.xsessionrc (QT_QPA_PLATFORMTHEME=qt5ct + escala HiDPI do Qt)
 scripts/
 ├── install.sh · setup-apps.sh · uninstall.sh · apply-app-profiles.sh
+├── lib/recolor_icons.py             gera o b1n-Kora (pastas azul-petróleo)
 ├── build-dist.sh                    gera o .deb e o .run em dist/
 └── lib/common.sh · lib/profile_tools.py
-tools/                               geradores (decoração Muffin, botões, paleta Qt)
+tools/                               geradores (decoração Muffin, botões, paleta Qt, papel de parede)
 docs/
 └── app-overrides.md                 Chrome, VS Code, Discord, Spotify, DBeaver…
 ```
@@ -197,9 +200,16 @@ docs/
 | **ciano** | `#2ec4b6` | ativo, sincronizado, progresso |
 | **âmbar** | `#e0a23a` | seleção, foco, item corrente |
 | **vermelho** | `#d0505a` | bloqueio, alerta, fechar |
+| **verde** | `#8fcf4f` | ok, online (`Ping_OK`), sucesso |
+| **amarelo** | `#e3c84a` | aviso, sem resultado |
+| `sel` / `chip` | `#2f3a42` / `#183d40` | linha selecionada / filtro ligado |
 
 - **Geometria:** `border-radius: 0` em janelas, decorações, `.csd`, headerbar, popovers, menus, abas,
   botões e entradas.
+- **Seleção em listas:** grafite claro com marcador âmbar (traço à esquerda em listas, linhas finas acima
+  e abaixo em tabelas), como nos painéis de rastreamento. Texto selecionado continua com fundo âmbar.
+- **Filtros e alternâncias ligados:** "chip" com fundo petróleo e texto ciano (`filter.English`).
+- **Status:** verde para ok, amarelo para aviso e vermelho para erro, no GTK, no terminal e no VS Code.
 - **Botões de janela:** à direita, `menu:minimize,maximize,close`, com traço de 1px (— □ ×). O fechar fica
   vermelho no hover.
 - **Tipografia:** *IBM Plex Sans* (fallback: Inter) na interface e *JetBrains Mono* (fallback: IBM Plex Mono)
@@ -208,24 +218,41 @@ docs/
 
 ### Ícones
 
-**[Kora](https://github.com/bikass/kora) com pastas grafite** (`kora-pgrey`, padrão). Ícones vetoriais
-com traço limpo, incluindo os ícones simbólicos do painel (rede, som, bateria) em 16/22/24 px. As pastas
-ficam neutras e a cor fica para o que é estado (ciano ativo, âmbar seleção, vermelho alerta). O Kora
-(GPL-3.0, versão fixa `v2.0.6`) é baixado para `~/.local/share/icons`, sem root, e removido pelo
-`uninstall.sh`. O que ele não cobre cai no Breeze e no hicolor (o `breeze-icon-theme` vem na etapa `base`).
-O mesmo tema vale para os apps GTK, Qt (qt5ct/qt6ct), Flatpak e a tela de login.
+**[Kora](https://github.com/bikass/kora) com pastas azul-petróleo** (`b1n-Kora`, padrão). Ícones
+vetoriais com traço limpo, incluindo os simbólicos do painel (rede, som, bateria) em 16/22/24 px. O tema
+`b1n-Kora` é gerado no seu HOME a partir do Kora Grey: só as pastas são recoloridas
+(`scripts/lib/recolor_icons.py`) e todo o resto é herdado. O Kora (GPL-3.0, versão fixa `v2.0.6`) é
+baixado para `~/.local/share/icons`, sem root, e removido pelo `uninstall.sh`. O que ele não cobre cai no
+Breeze e no hicolor (o `breeze-icon-theme` vem na etapa `base`). O mesmo tema vale para os apps GTK, Qt
+(qt5ct/qt6ct) e Flatpak.
+
+![Pastas](docs/img/pastas.png)
 
 ```bash
-./scripts/install.sh --icons kora
+./scripts/install.sh --icons kora-pgrey
 ```
 
 ```bash
 ./scripts/install.sh --icons papirus --icon-folders darkcyan
 ```
 
-`K` é o padrão (`kora-pgrey`), `k` é o `kora` com pastas azuis e `A`–`D` são as variantes Papirus:
+Outras opções: `K` é o `kora-pgrey`, `k` é o `kora` com pastas azuis e `A`–`D` são as variantes Papirus:
 
 ![Opções de ícones](docs/img/icones.png)
+
+### Estados e papel de parede
+
+App GTK 3 real com o tema (render em Xvfb): lista com seleção grafite e marcador âmbar, filtros ligados,
+tabela selecionada e textos de status.
+
+![Estados](docs/img/preview-estados.png)
+
+O papel de parede padrão é um **mapa tático vetorial** (SVG gerado por `tools/gen_wallpaper.py`): malha de
+ruas, rio, curvas de nível, geofence em ciano e marcadores. É todo sintético, com contraste baixo para não
+competir com os ícones, e fica nítido em qualquer resolução e escala. Para um fundo liso, use
+`--solid-wallpaper`.
+
+![Papel de parede](docs/img/preview-wallpaper.jpg)
 
 ### Consistência entre toolkits
 
