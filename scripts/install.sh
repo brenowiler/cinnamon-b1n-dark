@@ -14,6 +14,9 @@
 #   --no-flatpak    não aplica overrides do Flatpak
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos overrides do Flatpak
 #   --no-wallpaper  repassado ao apply-settings.sh
+#   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
+#   --no-root       nunca pede privilégios (usado pela Central de Instalação,
+#                   que executa a parte de sistema via pkexec)
 #   -h, --help      mostra esta ajuda
 #
 # Rode como seu usuário normal (o sudo é pedido só quando necessário).
@@ -28,9 +31,11 @@ MODE=user
 WITH_APPS=0
 DO_SETTINGS=1
 DO_FLATPAK=1
+DO_PROFILES=1
+NO_ROOT=0
 SETTINGS_ARGS=()
 
-usage() { sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -41,6 +46,8 @@ while [[ $# -gt 0 ]]; do
         --no-flatpak)   DO_FLATPAK=0 ;;
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-wallpaper) SETTINGS_ARGS+=(--no-wallpaper) ;;
+        --no-profiles)  DO_PROFILES=0 ;;
+        --no-root)      NO_ROOT=1 ;;
         -h|--help)      usage; exit 0 ;;
         *) usage; die "Opção desconhecida: $1" ;;
     esac
@@ -49,6 +56,7 @@ done
 
 [[ $EUID -ne 0 ]] || die "Não rode como root. Execute como seu usuário: o sudo será pedido quando preciso."
 check_debian
+[[ $MODE == system && $NO_ROOT -eq 1 ]] && die "--system exige privilégios; não combine com --no-root."
 
 ROOT="$B1N_PROJECT_ROOT"
 SRC_THEME="$ROOT/themes/$B1N_THEME_NAME"
@@ -65,12 +73,21 @@ fi
 # ---------------------------------------------------------- 2. fontes ---
 step "Verificando fontes"
 missing_fonts=()
-fc-list 2>/dev/null | grep -qi "JetBrains Mono" || missing_fonts+=(fonts-jetbrains-mono)
-fc-list 2>/dev/null | grep -qi "IBM Plex Sans"  || missing_fonts+=(fonts-ibm-plex)
+# captura antes do grep: com pipefail, "fc-list | grep -q" falha por SIGPIPE
+font_list="$(fc-list : family 2>/dev/null || true)"
+grep -qi "JetBrains Mono" <<<"$font_list" || missing_fonts+=(fonts-jetbrains-mono)
+grep -qi "IBM Plex Sans"  <<<"$font_list" || missing_fonts+=(fonts-ibm-plex)
 if [[ ${#missing_fonts[@]} -gt 0 ]]; then
-    if have apt-get; then
+    if [[ $NO_ROOT -eq 1 ]]; then
+        warn "Fontes ausentes (${missing_fonts[*]}); instale a etapa 'base' na Central."
+    elif have apt-get; then
         log "Instalando: ${missing_fonts[*]}"
-        as_root apt-get install -y "${missing_fonts[@]}" || warn "Falha ao instalar fontes; usando fallbacks (Inter/DejaVu)."
+        if [[ -t 0 ]]; then
+            as_root apt-get install -y "${missing_fonts[@]}" || warn "Falha ao instalar fontes; usando fallbacks (Inter/DejaVu)."
+        else   # sem terminal: não fica esperando senha
+            sudo -n apt-get install -y "${missing_fonts[@]}" 2>/dev/null \
+                || warn "Sem terminal para o sudo; instale: sudo apt install ${missing_fonts[*]}"
+        fi
     else
         warn "Fontes ausentes: ${missing_fonts[*]}"
     fi
@@ -118,10 +135,11 @@ FC_SRC="$ROOT/configs/fontconfig/99-b1n-typography.conf"
 if [[ $MODE == system ]]; then
     as_root install -D -m 0644 "$FC_SRC" /etc/fonts/conf.d/99-b1n-typography.conf
     ok "/etc/fonts/conf.d/99-b1n-typography.conf"
-else
-    install -D -m 0644 "$FC_SRC" "${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/99-b1n-typography.conf"
-    ok "$HOME/.config/fontconfig/conf.d/99-b1n-typography.conf"
 fi
+# Cópia de usuário sempre: é a única que apps Flatpak enxergam
+# (override xdg-config/fontconfig:ro), também no modo --system.
+install -D -m 0644 "$FC_SRC" "${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/99-b1n-typography.conf"
+ok "$HOME/.config/fontconfig/conf.d/99-b1n-typography.conf"
 if have fc-cache; then fc-cache -f >/dev/null 2>&1 || true; fi
 
 # --------------------------------------------- 5. CSS de usuário GTK ---
@@ -129,13 +147,41 @@ step "CSS de usuário GTK 3/4 (cantos retos + paleta)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 write_block "$CFG/gtk-3.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css"
 write_block "$CFG/gtk-4.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css" "$ROOT/configs/gtk/libadwaita-vars.css"
+# glifos — □ × usados pelo CSS de usuário (url relativa "b1n-assets/")
+for v in gtk-3.0 gtk-4.0; do
+    rm -rf "$CFG/$v/b1n-assets"
+    cp -r "$ROOT/configs/gtk/b1n-assets" "$CFG/$v/b1n-assets"
+done
 ok "$CFG/gtk-3.0/gtk.css"
 ok "$CFG/gtk-4.0/gtk.css"
 
-# ------------------------------------------------- 5b. apps Qt (sessão) ---
-step "Integração Qt → GTK (~/.xsessionrc)"
+# ---------------------------------------------- 5b. apps Qt 5 e Qt 6 ---
+# qt5ct/qt6ct com a paleta b1n (21 papéis), fontes explícitas e QSS reto.
+# Uma só variável serve aos dois: o qt6ct também responde pela chave "qt5ct".
+step "Apps Qt (qBittorrent, Wireshark, Flameshot…)"
+QT_ICONS="Adwaita"
+for cand in Papirus-Dark Adwaita; do
+    if [[ -d "/usr/share/icons/$cand" || -d "$HOME/.icons/$cand" || -d "$HOME/.local/share/icons/$cand" ]]; then
+        QT_ICONS="$cand"; break
+    fi
+done
+install_qtct() { # $1 qt5ct|qt6ct  $2 fonte geral  $3 fonte fixa
+    local d="$CFG/$1"
+    backup_once "$d/$1.conf" "$1-conf"
+    mkdir -p "$d/colors" "$d/qss" "$d/assets"
+    install -m 0644 "$ROOT/configs/qt/b1n-dark.conf" "$d/colors/b1n-dark.conf"
+    install -m 0644 "$ROOT"/configs/qt/assets/*.svg "$d/assets/"
+    sed "s|@ASSETS@|$d/assets|g" "$ROOT/configs/qt/b1n-dark.qss" > "$d/qss/b1n-dark.qss"
+    sed -e "s|@CONFDIR@|$d|g" -e "s|@ICONS@|$QT_ICONS|" \
+        -e "s|@GENERAL@|$2|" -e "s|@FIXED@|$3|" "$ROOT/configs/qt/qtct.conf.in" > "$d/$1.conf"
+    ok "$d/$1.conf"
+}
+# formatos de QFont::toString(): Qt 5 (peso 50) e Qt 6 (peso 400)
+install_qtct qt5ct "IBM Plex Sans,10,-1,5,50,0,0,0,0,0" "JetBrains Mono,10,-1,5,50,0,0,0,0,0"
+install_qtct qt6ct "IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+have qt5ct || have qt6ct || warn "qt5ct/qt6ct não instalados: rode a etapa 'base' (setup-apps.sh) para os apps Qt seguirem o tema."
 write_shell_block "$HOME/.xsessionrc" "$ROOT/configs/session/xsessionrc.sh"
-ok "QT_QPA_PLATFORMTHEME=gtk3 a partir do próximo login"
+ok "QT_QPA_PLATFORMTHEME=qt5ct a partir do próximo login"
 
 # ------------------------------------------------------- 6. Flatpak ---
 if [[ $DO_FLATPAK -eq 1 ]] && have flatpak; then
@@ -158,7 +204,12 @@ if [[ $DO_SETTINGS -eq 1 ]]; then
     bash "$ROOT/configs/cinnamon/apply-settings.sh" "${SETTINGS_ARGS[@]}"
 fi
 
-# ------------------------------------------------------- 8. estado ---
+# ------------------------------------------------ 8. perfis de apps ---
+if [[ $DO_PROFILES -eq 1 ]]; then
+    bash "$ROOT/scripts/apply-app-profiles.sh"
+fi
+
+# ------------------------------------------------------- 9. estado ---
 cat > "$B1N_STATE_DIR/install.env" <<STATE
 B1N_MODE=$MODE
 B1N_INSTALLED_AT=$(date -Iseconds)

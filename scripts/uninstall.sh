@@ -46,6 +46,9 @@ if [[ $KEEP_SETTINGS -eq 0 ]]; then
     bash "$ROOT/configs/cinnamon/apply-settings.sh" --restore
 fi
 
+# ------------------------------------------------ 1b. perfis de apps ---
+bash "$ROOT/scripts/apply-app-profiles.sh" --restore
+
 # ---------------------------------------------------------- 2. tema ---
 step "Removendo tema"
 for d in "$HOME/.themes/$B1N_THEME_NAME" "$HOME/.local/share/themes/$B1N_THEME_NAME"; do
@@ -71,6 +74,16 @@ step "Limpando CSS de usuário GTK"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 for f in "$CFG/gtk-3.0/gtk.css" "$CFG/gtk-4.0/gtk.css"; do
     if [[ -f "$f" ]]; then strip_block "$f"; ok "bloco b1n-dark removido de $f"; fi
+done
+rm -rf "$CFG/gtk-3.0/b1n-assets" "$CFG/gtk-4.0/b1n-assets"
+
+step "Restaurando configuração Qt (qt5ct/qt6ct)"
+for q in qt5ct qt6ct; do
+    rm -f "$CFG/$q/colors/b1n-dark.conf" "$CFG/$q/qss/b1n-dark.qss" \
+          "$CFG/$q/assets/check.svg" "$CFG/$q/assets/radio.svg" "$CFG/$q/assets/arrow-down.svg"
+    rmdir "$CFG/$q/colors" "$CFG/$q/qss" "$CFG/$q/assets" 2>/dev/null || true
+    if restore_backup "$CFG/$q/$q.conf" "$q-conf"; then ok "$q restaurado"; fi
+    rmdir "$CFG/$q" 2>/dev/null || true
 done
 
 if [[ -f "$HOME/.xsessionrc" ]]; then strip_shell_block "$HOME/.xsessionrc"; ok "bloco b1n-dark removido de ~/.xsessionrc"; fi

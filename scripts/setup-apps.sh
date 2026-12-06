@@ -16,6 +16,7 @@
 #   --no-upgrade         pula o apt full-upgrade
 #   --only LISTA         executa só estas etapas (vírgula)
 #   --skip LISTA         pula estas etapas (vírgula)
+#   --remove LISTA       remove estes aplicativos (vírgula) em vez de instalar
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
@@ -33,9 +34,10 @@ TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
 SKIP=""
+REMOVE=""
 HOPTODESK_DEB_URL="${HOPTODESK_DEB_URL:-https://www.hoptodesk.com/hoptodesk.deb}"
 
-usage() { sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'; }
 
 ORIG_ARGS=("$@")
 while [[ $# -gt 0 ]]; do
@@ -44,6 +46,7 @@ while [[ $# -gt 0 ]]; do
         --no-upgrade)  DO_UPGRADE=0 ;;
         --only)        ONLY=",${2:?},"; shift ;;
         --skip)        SKIP=",${2:?},"; shift ;;
+        --remove)      REMOVE="${2:?}"; shift ;;
         --list)        printf '%s\n' "${ALL_STEPS[@]}"; exit 0 ;;
         -h|--help)     usage; exit 0 ;;
         *) usage; die "Opção desconhecida: $1" ;;
@@ -76,7 +79,7 @@ want() {
 
 apt_update() { apt-get update -qq; APT_UPDATED=1; }
 
-pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }
+pkg_installed() { [[ "$(dpkg-query -W -f='${Status}' "$1" 2>/dev/null)" == "install ok installed" ]]; }
 
 pkg_available() {
     local cand
@@ -153,8 +156,8 @@ step_base() {
         curl wget gpg ca-certificates apt-transport-https software-properties-common \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
-        papirus-icon-theme qt5-gtk-platformtheme qt6-gtk-platformtheme
-    ok "pacotes base, fontes e integração Qt/GTK"
+        papirus-icon-theme qt5ct qt6ct
+    ok "pacotes base, fontes e integração Qt (qt5ct/qt6ct)"
 }
 
 step_flatpak() {
@@ -254,17 +257,52 @@ step_discord() { flatpak_app com.discordapp.Discord; }
 step_whatsie() { flatpak_app com.ktechpit.whatsie; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
+# ------------------------------------------------------------- remoção ---
+# Remove só o aplicativo; repositórios e chaves ficam (reinstalar é rápido).
+remove_app() {
+    local app="$1"
+    case "$app" in
+        qbittorrent|wireshark|flameshot) apt-get remove -y "$app" ;;
+        chrome)    apt-get remove -y google-chrome-stable ;;
+        vscode)    apt-get remove -y code ;;
+        dbeaver)   apt-get remove -y dbeaver-ce ;;
+        hoptodesk)
+            if pkg_installed hoptodesk; then apt-get remove -y hoptodesk; fi
+            if have flatpak && flatpak info --system com.hoptodesk.HopToDesk >/dev/null 2>&1; then
+                flatpak uninstall --system -y --noninteractive com.hoptodesk.HopToDesk
+            fi ;;
+        discord)   flatpak uninstall --system -y --noninteractive com.discordapp.Discord ;;
+        whatsie)   flatpak uninstall --system -y --noninteractive com.ktechpit.whatsie ;;
+        spotify)   flatpak uninstall --system -y --noninteractive com.spotify.Client ;;
+        *) warn "não é um aplicativo removível: $app"; return 1 ;;
+    esac
+}
+
+if [[ -n "$REMOVE" ]]; then
+    IFS=',' read -r -a TO_REMOVE <<< "$REMOVE"
+    for app in "${TO_REMOVE[@]}"; do
+        step "Removendo: $app"
+        if remove_app "$app"; then RESULT["rm:$app"]="removido"; else RESULT["rm:$app"]="FALHOU"; fi
+    done
+    # Sem --only explícito, --remove não instala nada.
+    [[ -n "$ONLY" ]] || ONLY=",nenhuma,"
+fi
+
 # ------------------------------------------------------------ execução ---
 for s in "${ALL_STEPS[@]}"; do run_step "$s"; done
 
-if want system || want base; then
+if [[ -n "$REMOVE" ]] || want system || want base; then
     apt-get autoremove -y >/dev/null 2>&1 || true
 fi
 
 step "Resumo"
-for s in "${ALL_STEPS[@]}"; do printf '  %-12s %s\n' "$s" "${RESULT[$s]:-?}"; done
+for s in "${ALL_STEPS[@]}"; do
+    [[ "${RESULT[$s]:-}" == pulado && -n "$REMOVE" ]] && continue
+    printf '  %-12s %s\n' "$s" "${RESULT[$s]:-?}"
+done
+for k in "${!RESULT[@]}"; do [[ $k == rm:* ]] && printf '  %-12s %s\n' "${k#rm:}" "${RESULT[$k]}"; done
 echo
 echo "  Faça logout/login para aplicar o grupo wireshark e as permissões do Flatpak."
 
-for s in "${ALL_STEPS[@]}"; do [[ "${RESULT[$s]:-}" == FALHOU ]] && exit 1; done
+for k in "${!RESULT[@]}"; do [[ "${RESULT[$k]}" == FALHOU ]] && exit 1; done
 exit 0
