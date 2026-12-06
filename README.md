@@ -91,6 +91,7 @@ Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as v
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
 | `--no-root` | nunca pede privilégios (a Central faz a parte de sistema via `pkexec`) |
+| `--icon-folders COR` | cor das pastas: `grey` *(padrão, grafite)*, `darkcyan`, `paleorange`, `bluegrey` ou `blue` (Papirus original) |
 
 ### `scripts/setup-apps.sh`
 
@@ -110,7 +111,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove discord,spotify
 ```
 
-Etapas: `system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify`.
+Etapas: `system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs`.
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -203,6 +204,14 @@ docs/
   em terminal, relógio do painel, calendário, OSD, campos de busca e colunas numéricas. Algarismos
   tabulares (`tnum`) e zero cortado (`zero`) são ativados via fontconfig.
 
+### Ícones
+
+**Papirus-Dark com pastas grafite** (`b1n-Papirus-Dark`). As pastas ficam neutras e a cor fica para o
+que é estado (ciano ativo, âmbar seleção, vermelho alerta). O tema é criado no seu HOME, sem root: ele
+herda o Papirus-Dark e só troca os ícones de pasta. Outras cores com `--icon-folders`:
+
+![Opções de ícones](docs/img/icones.png)
+
 ### Consistência entre toolkits
 
 A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perfil e a própria Central:
@@ -246,7 +255,7 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 |---|---|---|
 | qBittorrent | APT (Debian) | pacote oficial da distribuição, atualizado pelo `apt` |
 | Wireshark | APT (Debian) | `dumpcap` com capabilities e usuário no grupo `wireshark` para capturar sem root |
-| Flameshot | APT (Debian) | pacote oficial da distribuição |
+| Flameshot | APT (Debian) | pacote oficial da distribuição. O perfil liga **Print Screen** ao Flameshot (seleção de área) e **Shift+Print** à tela inteira; capturas em `~/Imagens/Capturas` |
 | Google Chrome | `.deb` oficial do Google | o pacote registra o repositório do Google e passa a atualizar pelo `apt`. O `.deb` temporário é apagado |
 | Visual Studio Code | repositório oficial Microsoft | `vscode.sources` + `/usr/share/keyrings/microsoft.gpg`, os mesmos caminhos da documentação da Microsoft, sem duplicar o repositório |
 | DBeaver CE | repositório oficial `dbeaver.io` | atualiza pelo `apt`. O JRE vem embutido no pacote |
@@ -254,6 +263,8 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 | Discord | Flathub (`com.discordapp.Discord`) | o `.deb` oficial não tem repositório e não se atualiza sozinho |
 | Whatsie | Flathub (`com.ktechpit.whatsie`) | distribuição oficial do projeto |
 | Spotify | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
+| Telegram | Flathub (`org.telegram.desktop`) | atualiza sozinho. Se o Telegram oficial (tarball) ou o `telegram-desktop` já existirem, são mantidos |
+| OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos. Um `obs-studio` do apt já instalado é mantido |
 
 ## Requisitos
 
