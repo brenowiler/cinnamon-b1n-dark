@@ -24,6 +24,10 @@
 @define-color b1n_cyan       #2ec4b6;
 @define-color b1n_amber      #e0a23a;
 @define-color b1n_red        #d0505a;
+@define-color b1n_green      #8fcf4f;  /* ok / online (Ping_OK)              */
+@define-color b1n_yellow     #e3c84a;  /* aviso / sem resultado              */
+@define-color b1n_sel        #2f3a42;  /* linha selecionada (grafite claro)  */
+@define-color b1n_chip       #183d40;  /* filtro ligado (fundo petróleo)     */
 
 /* Cores nomeadas (GTK 4 / libadwaita) */
 @define-color accent_color            @b1n_amber;
@@ -32,11 +36,11 @@
 @define-color destructive_color       @b1n_red;
 @define-color destructive_bg_color    @b1n_red;
 @define-color destructive_fg_color    #ffffff;
-@define-color success_color           @b1n_cyan;
-@define-color success_bg_color        @b1n_cyan;
+@define-color success_color           @b1n_green;
+@define-color success_bg_color        @b1n_green;
 @define-color success_fg_color        @b1n_bg0;
-@define-color warning_color           @b1n_amber;
-@define-color warning_bg_color        @b1n_amber;
+@define-color warning_color           @b1n_yellow;
+@define-color warning_bg_color        @b1n_yellow;
 @define-color warning_fg_color        @b1n_bg0;
 @define-color error_color             @b1n_red;
 @define-color error_bg_color          @b1n_red;
@@ -436,3 +440,43 @@ listview > row:selected:backdrop, list > row:selected:backdrop, *:selected:backd
   background-color: #8a6528;
   color: @b1n_fg;
 }
+
+/* --------------------------------------------------------------------------
+ * Seleção de linhas: grafite claro com marcador âmbar, como nos painéis de
+ * rastreamento. Texto selecionado (entradas, editores) continua em âmbar.
+ * -------------------------------------------------------------------------- */
+listview > row:selected, list > row:selected, columnview > listview > row:selected,
+gridview > child:selected {
+  background-color: @b1n_sel;
+  color: #f2f5f7;
+}
+listview > row:selected:backdrop, list > row:selected:backdrop,
+columnview > listview > row:selected:backdrop, gridview > child:selected:backdrop {
+  background-color: #262f36;
+  color: @b1n_fg;
+}
+listview > row:selected, list > row:selected { box-shadow: inset 3px 0 @b1n_amber; }
+columnview > listview > row:selected { box-shadow: inset 0 1px @b1n_amber, inset 0 -1px @b1n_amber; }
+gridview > child:selected { box-shadow: inset 0 0 0 1px @b1n_amber; }
+listview > row:selected:backdrop, list > row:selected:backdrop { box-shadow: inset 3px 0 #8a6528; }
+columnview > listview > row:selected:backdrop { box-shadow: inset 0 1px #8a6528, inset 0 -1px #8a6528; }
+
+/* --------------------------------------------------------------------------
+ * Alternâncias ligadas (filtros, seletores): chip azul-petróleo
+ * -------------------------------------------------------------------------- */
+button:checked, button.toggle:checked, stackswitcher button:checked {
+  background-color: @b1n_chip;
+  background-image: none;
+  border-color: rgba(46, 196, 182, 0.55);
+  color: #5fe0d2;
+  box-shadow: none;
+}
+button:checked:hover { background-color: #1f4a4d; }
+button:checked:backdrop { background-color: #15302f; color: #3fa7b0; border-color: rgba(46, 196, 182, 0.3); }
+
+/* Status: verde ok, amarelo aviso, vermelho erro */
+label.success, label.ok { color: @b1n_green; }
+label.warning { color: @b1n_yellow; }
+label.error { color: @b1n_red; }
+levelbar block.high, levelbar block.full { background-color: @b1n_green; }
+levelbar block.low { background-color: @b1n_yellow; }

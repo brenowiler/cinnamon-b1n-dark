@@ -13,11 +13,11 @@
 @define-color destructive_color         #d0505a;
 @define-color destructive_bg_color      #d0505a;
 @define-color destructive_fg_color      #ffffff;
-@define-color success_color             #2ec4b6;
-@define-color success_bg_color          #2ec4b6;
+@define-color success_color             #8fcf4f;
+@define-color success_bg_color          #8fcf4f;
 @define-color success_fg_color          #121619;
-@define-color warning_color             #e0a23a;
-@define-color warning_bg_color          #e0a23a;
+@define-color warning_color             #e3c84a;
+@define-color warning_bg_color          #e3c84a;
 @define-color warning_fg_color          #121619;
 @define-color error_color               #d0505a;
 @define-color error_bg_color            #d0505a;

@@ -23,6 +23,10 @@
 @define-color b1n_cyan       #2ec4b6;  /* ativo / sincronizado               */
 @define-color b1n_amber      #e0a23a;  /* seleção / foco                     */
 @define-color b1n_red        #d0505a;  /* bloqueio / alerta                  */
+@define-color b1n_green      #8fcf4f;  /* ok / online (Ping_OK)              */
+@define-color b1n_yellow     #e3c84a;  /* aviso / sem resultado              */
+@define-color b1n_sel        #2f3a42;  /* linha selecionada (grafite claro)  */
+@define-color b1n_chip       #183d40;  /* filtro ligado (fundo petróleo)     */
 
 /* Cores nomeadas consumidas por aplicativos GTK 3 */
 @define-color theme_bg_color                  @b1n_bg0;
@@ -42,9 +46,9 @@
 @define-color insensitive_base_color          @b1n_bg1;
 @define-color borders                         @b1n_border;
 @define-color unfocused_borders               @b1n_border;
-@define-color warning_color                   @b1n_amber;
+@define-color warning_color                   @b1n_yellow;
 @define-color error_color                     @b1n_red;
-@define-color success_color                   @b1n_cyan;
+@define-color success_color                   @b1n_green;
 @define-color wm_title                        @b1n_fg;
 @define-color wm_unfocused_title              @b1n_fg_dim;
 @define-color wm_bg                           @b1n_bg1;
@@ -469,9 +473,6 @@ frame > border, .frame { border: 1px solid @b1n_border; box-shadow: none; }
 *:link, button.link > label { color: @b1n_cyan; }
 *:link:visited { color: #6fa8a2; }
 .dim-label, label.dim-label { color: @b1n_fg_dim; opacity: 1; }
-.error, label.error { color: @b1n_red; }
-.warning, label.warning { color: @b1n_amber; }
-.success, label.success { color: @b1n_cyan; }
 
 /* Calendário: grade tabular */
 calendar {
@@ -727,3 +728,45 @@ menu:backdrop, .menu:backdrop, .context-menu:backdrop, popover:backdrop, popover
 }
 frame > border:backdrop, .frame:backdrop { border-color: @b1n_border; }
 separator:backdrop, paned > separator:backdrop { background-color: @b1n_border; }
+
+/* --------------------------------------------------------------------------
+ * Seleção de linhas: grafite claro com marcador âmbar, como nos painéis de
+ * rastreamento. Texto selecionado (entradas, editores) continua em âmbar.
+ * -------------------------------------------------------------------------- */
+treeview.view:selected, iconview:selected, .view:selected,
+flowbox flowboxchild:selected, list row:selected,
+treeview.view:selected:focus, iconview:selected:focus, .view:selected:focus,
+flowbox flowboxchild:selected:focus, list row:selected:focus {
+  background-color: @b1n_sel;
+  color: #f2f5f7;
+}
+treeview.view:selected:backdrop, iconview:selected:backdrop, .view:selected:backdrop,
+flowbox flowboxchild:selected:backdrop, list row:selected:backdrop {
+  background-color: #262f36;
+  color: @b1n_fg;
+}
+treeview.view:selected, treeview.view:selected:focus { box-shadow: inset 0 1px @b1n_amber, inset 0 -1px @b1n_amber; }
+treeview.view:selected:backdrop { box-shadow: inset 0 1px #8a6528, inset 0 -1px #8a6528; }
+list row:selected, list row:selected:focus { box-shadow: inset 3px 0 @b1n_amber; }
+list row:selected:backdrop { box-shadow: inset 3px 0 #8a6528; }
+iconview:selected, iconview:selected:focus, flowbox flowboxchild:selected { box-shadow: inset 0 0 0 1px @b1n_amber; }
+
+/* --------------------------------------------------------------------------
+ * Alternâncias ligadas (filtros, seletores): chip azul-petróleo
+ * -------------------------------------------------------------------------- */
+button:checked, button.toggle:checked, stackswitcher button:checked {
+  background-color: @b1n_chip;
+  background-image: none;
+  border-color: rgba(46, 196, 182, 0.55);
+  color: #5fe0d2;
+  box-shadow: none;
+}
+button:checked:hover { background-color: #1f4a4d; }
+button:checked:backdrop { background-color: #15302f; color: #3fa7b0; border-color: rgba(46, 196, 182, 0.3); }
+
+/* Status: verde ok, amarelo aviso, vermelho erro */
+label.success, label.ok { color: @b1n_green; }
+label.warning { color: @b1n_yellow; }
+label.error { color: @b1n_red; }
+levelbar block.high, levelbar block.full { background-color: @b1n_green; }
+levelbar block.low { background-color: @b1n_yellow; }
