@@ -213,6 +213,10 @@ os apps indicados (os repositórios configurados são mantidos).
 A etapa `browsers` grava as políticas dos navegadores (veja [Firefox e Chrome](#firefox-e-chrome-seguem-o-tema)).
 `--remove browsers` devolve os arquivos originais.
 
+A IBM Plex (`fonts-ibm-plex`) fica na seção **contrib** do Debian, que a instalação padrão não habilita.
+A etapa `base` acrescenta `contrib` às fontes oficiais do Debian (cópia do original em `*.b1n-orig`);
+`--remove contrib` desfaz.
+
 A etapa `sddm` coloca o mapa tático na **tela de login**: copia o papel de parede para
 `/usr/share/wallpapers/b1n-dark` e grava um `theme.conf.user` no tema atual do SDDM (o tema e a
 configuração originais ficam intactos). `--remove sddm` desfaz.

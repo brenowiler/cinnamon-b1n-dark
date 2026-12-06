@@ -222,10 +222,70 @@ step_system() {
     fi
 }
 
+# O Debian empacota a IBM Plex (fonts-ibm-plex) na seção contrib, que a
+# instalação padrão não habilita (só main e non-free-firmware). Acrescenta
+# "contrib" às fontes oficiais do Debian; o arquivo original fica em
+# ARQUIVO.b1n-orig e volta com --remove contrib.
+enable_debian_contrib() {
+    [[ "$(. /etc/os-release 2>/dev/null; echo "${ID:-}")" == debian ]] || return 1
+    python3 - /etc/apt/sources.list /etc/apt/sources.list.d/*.sources <<'PY'
+import os, re, shutil, sys
+OFFICIAL = re.compile(r"https?://([a-z0-9.-]*\.)?debian\.org/debian(-security)?/?(\s|$)")
+changed = []
+for path in sys.argv[1:]:
+    if not os.path.isfile(path):
+        continue
+    text = open(path, encoding="utf-8").read()
+    out = []
+    if path.endswith(".sources"):        # formato deb822: uma estrofe por bloco
+        for block in re.split(r"(\n\s*\n)", text):
+            uris = re.search(r"^URIs:\s*(.+)$", block, re.M)
+            comp = re.search(r"^(Components:)(.*)$", block, re.M)
+            enabled = not re.search(r"^Enabled:\s*no", block, re.M | re.I)
+            if uris and comp and enabled and OFFICIAL.search(uris.group(1) + " ") \
+                    and "contrib" not in comp.group(2).split() and "main" in comp.group(2).split():
+                parts = comp.group(2).split()
+                parts.insert(parts.index("main") + 1, "contrib")
+                block = block[:comp.start()] + "Components: " + " ".join(parts) + block[comp.end():]
+            out.append(block)
+    else:                                 # sources.list clássico
+        for line in text.splitlines(keepends=True):
+            m = re.match(r"^(\s*deb(-src)?\s+(\[[^\]]*\]\s+)?)(\S+)(\s+\S+)(.*)$", line)
+            if m and OFFICIAL.search(m.group(4) + " "):
+                comps = m.group(6).split()
+                if "main" in comps and "contrib" not in comps:
+                    comps.insert(comps.index("main") + 1, "contrib")
+                    line = m.group(1) + m.group(4) + m.group(5) + " " + " ".join(comps) + "\n"
+            out.append(line)
+    new = "".join(out)
+    if new != text:
+        if not os.path.exists(path + ".b1n-orig"):
+            shutil.copy2(path, path + ".b1n-orig")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new)
+        changed.append(path)
+for p in changed:
+    print(f"  contrib habilitado em {p} (original: {p}.b1n-orig)")
+sys.exit(0 if changed else 1)
+PY
+}
+
+contrib_restore() {
+    local f
+    for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources; do
+        [[ -f "$f.b1n-orig" ]] && mv -f "$f.b1n-orig" "$f" && ok "restaurado $f"
+    done
+    apt_update
+}
+
 step_base() {
     apt_updated || apt_update
+    if ! pkg_available fonts-ibm-plex; then
+        log "fonts-ibm-plex fica na seção contrib do Debian; habilitando contrib"
+        if enable_debian_contrib; then apt_update; else warn "não encontrei as fontes oficiais do Debian para habilitar contrib"; fi
+    fi
     apt_install_available \
-        curl wget gpg ca-certificates apt-transport-https software-properties-common \
+        curl wget gpg ca-certificates apt-transport-https \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
         papirus-icon-theme breeze-icon-theme kde-config-gtk-style libkf6config-bin dbus-bin
@@ -539,6 +599,7 @@ remove_app() {
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
         sddm)      sddm_restore ;;
         browsers)  browsers_restore ;;
+        contrib)   contrib_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac
 }
@@ -589,4 +650,4 @@ if [[ ${#FAILED[@]} -gt 0 ]]; then
 fi
 echo "  Faça logout/login para aplicar o grupo wireshark e as permissões do Flatpak."
 
-[[ ${#FAILED[@]} -eq 0 ]]
+exit $(( ${#FAILED[@]} > 0 ))

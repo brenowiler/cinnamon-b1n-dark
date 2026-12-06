@@ -189,7 +189,9 @@ B1N_NORDZY=b1n-Nordzy
 build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord)
     local folders="$1" base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src="" tmp dst d stamp
     dst="$base/$B1N_NORDZY"
-    stamp="$NORDZY_COMMIT $folders preenchido"
+    # o selo muda quando a montagem muda (kde2: Inherits com breeze-dark, para o
+    # ícone do menu e da bandeja), forçando refazer um Nordzy de versão anterior
+    stamp="$NORDZY_COMMIT $folders preenchido kde2"
     if [[ -f "$dst/.b1n-installed" && "$(cat "$dst/.b1n-installed")" == "$stamp" ]]; then
         ok "Nordzy já instalado (${NORDZY_COMMIT:0:7}, pastas $folders)"; return 0
     fi

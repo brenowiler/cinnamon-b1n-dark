@@ -90,7 +90,7 @@ b1n_sysinfo() {
     _b1n_kv "plasma" '%s\n' "${v:-ausente}"
     v="$( (timeout 5 kwin_wayland --version || timeout 5 kwin_x11 --version) 2>/dev/null | head -1 || true)"
     _b1n_kv "kwin" '%s\n' "${v:-ausente}"
-    v="$( (timeout 5 qtpaths6 --qt-version || timeout 5 qtpaths --qt-version) 2>/dev/null | head -1 || true)"
+    v="$( (timeout 5 qtpaths6 --qt-version || timeout 5 /usr/lib/qt6/bin/qtpaths6 --qt-version || timeout 5 qtpaths --qt-version) 2>/dev/null | head -1 || true)"
     _b1n_kv "qt" '%s\n' "${v:-?}"
     for t in firefox-esr firefox google-chrome-stable; do
         if have "$t"; then _b1n_kv "$t" '%s\n' "$(timeout 10 "$t" --version 2>/dev/null | head -1 || echo '?')"; fi
