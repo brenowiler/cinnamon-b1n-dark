@@ -14,6 +14,8 @@ B1N_PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 B1N_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/b1n-dark"
 B1N_MARK_BEGIN="/* >>> b1n-dark (gerenciado por debian-cinnamon-b1n-dark) >>> */"
 B1N_MARK_END="/* <<< b1n-dark <<< */"
+B1N_SH_MARK_BEGIN="# >>> b1n-dark (gerenciado por debian-cinnamon-b1n-dark) >>>"
+B1N_SH_MARK_END="# <<< b1n-dark <<<"
 
 # ---------------------------------------------------------------- saída ---
 if [[ -t 1 ]]; then
@@ -38,13 +40,13 @@ as_root() {
 
 # ------------------------------------------------- blocos gerenciados ---
 # Remove o bloco b1n-dark de um arquivo (se existir). Apaga o arquivo se
-# ele ficar vazio.
+# ele ficar vazio. Marcadores opcionais em $2/$3 (padrão: comentários CSS).
 strip_block() {
-    local file="$1"
+    local file="$1" b="${2:-$B1N_MARK_BEGIN}" e="${3:-$B1N_MARK_END}"
     [[ -f "$file" ]] || return 0
     local tmp
     tmp="$(mktemp)"
-    awk -v b="$B1N_MARK_BEGIN" -v e="$B1N_MARK_END" '
+    awk -v b="$b" -v e="$e" '
         $0 == b { skip = 1; next }
         $0 == e { skip = 0; next }
         !skip   { print }
@@ -63,15 +65,27 @@ strip_block() {
 # arquivos-fonte informados.
 write_block() {
     local file="$1"; shift
+    _write_block "$file" "$B1N_MARK_BEGIN" "$B1N_MARK_END" "$@"
+}
+
+# Idem, com marcadores de shell (# ...), para ~/.xsessionrc e afins.
+write_shell_block() {
+    local file="$1"; shift
+    _write_block "$file" "$B1N_SH_MARK_BEGIN" "$B1N_SH_MARK_END" "$@"
+}
+strip_shell_block() { strip_block "$1" "$B1N_SH_MARK_BEGIN" "$B1N_SH_MARK_END"; }
+
+_write_block() {
+    local file="$1" b="$2" e="$3"; shift 3
     mkdir -p "$(dirname "$file")"
-    strip_block "$file"
+    strip_block "$file" "$b" "$e"
     local sep=""
     [[ -s "$file" ]] && sep=$'\n'
     {
         printf '%s' "$sep"
-        printf '%s\n' "$B1N_MARK_BEGIN"
+        printf '%s\n' "$b"
         cat "$@"
-        printf '%s\n' "$B1N_MARK_END"
+        printf '%s\n' "$e"
     } >> "$file"
 }
 

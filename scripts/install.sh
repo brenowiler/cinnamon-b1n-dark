@@ -30,7 +30,7 @@ DO_SETTINGS=1
 DO_FLATPAK=1
 SETTINGS_ARGS=()
 
-usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -131,6 +131,11 @@ write_block "$CFG/gtk-3.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css"
 write_block "$CFG/gtk-4.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css" "$ROOT/configs/gtk/libadwaita-vars.css"
 ok "$CFG/gtk-3.0/gtk.css"
 ok "$CFG/gtk-4.0/gtk.css"
+
+# ------------------------------------------------- 5b. apps Qt (sessão) ---
+step "Integração Qt → GTK (~/.xsessionrc)"
+write_shell_block "$HOME/.xsessionrc" "$ROOT/configs/session/xsessionrc.sh"
+ok "QT_QPA_PLATFORMTHEME=gtk3 a partir do próximo login"
 
 # ------------------------------------------------------- 6. Flatpak ---
 if [[ $DO_FLATPAK -eq 1 ]] && have flatpak; then

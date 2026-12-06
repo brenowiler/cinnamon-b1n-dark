@@ -24,7 +24,7 @@ while [[ $# -gt 0 ]]; do
         --user)          MODE=user ;;
         --system)        MODE=system ;;
         --keep-settings) KEEP_SETTINGS=1 ;;
-        -h|--help)       sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)       sed -n '3,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -72,6 +72,8 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 for f in "$CFG/gtk-3.0/gtk.css" "$CFG/gtk-4.0/gtk.css"; do
     if [[ -f "$f" ]]; then strip_block "$f"; ok "bloco b1n-dark removido de $f"; fi
 done
+
+if [[ -f "$HOME/.xsessionrc" ]]; then strip_shell_block "$HOME/.xsessionrc"; ok "bloco b1n-dark removido de ~/.xsessionrc"; fi
 
 # ------------------------------------------------------- 5. Flatpak ---
 step "Restaurando overrides do Flatpak"

@@ -35,7 +35,7 @@ ONLY=""
 SKIP=""
 HOPTODESK_DEB_URL="${HOPTODESK_DEB_URL:-https://www.hoptodesk.com/hoptodesk.deb}"
 
-usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; }
 
 ORIG_ARGS=("$@")
 while [[ $# -gt 0 ]]; do
@@ -153,8 +153,8 @@ step_base() {
         curl wget gpg ca-certificates apt-transport-https software-properties-common \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
-        papirus-icon-theme
-    ok "pacotes base e fontes"
+        papirus-icon-theme qt5-gtk-platformtheme qt6-gtk-platformtheme
+    ok "pacotes base, fontes e integração Qt/GTK"
 }
 
 step_flatpak() {
