@@ -15,9 +15,10 @@
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos overrides do Flatpak
 #   --no-wallpaper  repassado ao apply-settings.sh
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
-#   --icon-folders COR  cor das pastas do Papirus-Dark: grey (padrão, grafite),
-#                   darkcyan (ciano), paleorange (âmbar), bluegrey ou blue
-#                   (Papirus original)
+#   --icons TEMA    kora-pgrey (padrão: Kora com pastas cinza), kora (pastas
+#                   azuis) ou papirus (Papirus-Dark, ver --icon-folders)
+#   --icon-folders COR  com --icons papirus: grey (padrão), darkcyan,
+#                   paleorange, bluegrey ou blue (Papirus original)
 #   --no-root       nunca pede privilégios (usado pela Central de Instalação,
 #                   que executa a parte de sistema via pkexec)
 #   -h, --help      mostra esta ajuda
@@ -38,6 +39,7 @@ DO_PROFILES=1
 NO_ROOT=0
 SETTINGS_ARGS=()
 ICON_FOLDERS="${ICON_FOLDERS:-grey}"
+ICONS="${ICONS:-kora-pgrey}"
 
 usage() { sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
@@ -51,7 +53,8 @@ while [[ $# -gt 0 ]]; do
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-wallpaper) SETTINGS_ARGS+=(--no-wallpaper) ;;
         --no-profiles)  DO_PROFILES=0 ;;
-        --icon-folders) ICON_FOLDERS="${2:?informe a cor}"; shift ;;
+        --icon-folders) ICON_FOLDERS="${2:?informe a cor}"; ICONS=papirus; shift ;;
+        --icons)        ICONS="${2:?informe o tema}"; shift ;;
         --no-root)      NO_ROOT=1 ;;
         -h|--help)      usage; exit 0 ;;
         *) usage; die "Opção desconhecida: $1" ;;
@@ -244,13 +247,98 @@ build_icon_theme() {
     have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$dst" 2>/dev/null || true
     ok "ícones: $B1N_ICON_THEME (Papirus-Dark, pastas $color, $n ícones)"
 }
-case "$ICON_FOLDERS" in
-    grey|darkcyan|paleorange|bluegrey|teal|black)
-        step "Ícones (Papirus-Dark · pastas $ICON_FOLDERS)"
-        if build_icon_theme "$ICON_FOLDERS"; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
-    blue) rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$B1N_ICON_THEME" ;;
-    *) warn "cor de pastas desconhecida: $ICON_FOLDERS (use grey, darkcyan, paleorange, bluegrey ou blue)" ;;
+# Kora (github.com/bikass/kora, GPL-3.0): versão fixa, baixada para o HOME.
+KORA_VERSION="${KORA_VERSION:-v2.0.6}"
+install_kora() {
+    local base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" d v src=""
+    # já presente (pacote, outra instalação ou um clone em ~/kora)?
+    for d in /usr/share/icons "$HOME/.icons" "$base"; do
+        [[ -f "$d/kora/index.theme" && -f "$d/kora-pgrey/index.theme" ]] || continue
+        if [[ "$d" != "$base" || ! -f "$base/kora/.b1n-installed" ]]; then
+            ok "Kora já instalado em $d"; return 0
+        fi
+        v="$(cat "$base/kora/.b1n-installed")"
+        [[ "$v" == "$KORA_VERSION" ]] && { ok "Kora $v já instalado"; return 0; }
+    done
+    mkdir -p "$base"
+    local tmp; tmp="$(mktemp -d "$base/.b1n-kora.XXXXXX")"
+    if [[ -f "$HOME/kora/kora/index.theme" && -f "$HOME/kora/kora-pgrey/index.theme" ]]; then
+        src="$HOME/kora"; log "usando o clone do Kora em ~/kora"
+    elif have curl && curl -fsSL --retry 3 -o "$tmp/kora.tgz" \
+            "https://github.com/bikass/kora/archive/refs/tags/$KORA_VERSION.tar.gz" \
+         && tar -xzf "$tmp/kora.tgz" -C "$tmp"; then
+        src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'kora-*' | head -1)"
+    fi
+    if [[ -z "$src" || ! -f "$src/kora/index.theme" ]]; then
+        rm -rf "$tmp"; warn "não foi possível obter o Kora $KORA_VERSION"; return 1
+    fi
+    for v in kora kora-pgrey; do
+        [[ -d "$src/$v" ]] || continue
+        rm -rf "${base:?}/$v.new"
+        cp -a "$src/$v" "$base/$v.new"
+        echo "$KORA_VERSION" > "$base/$v.new/.b1n-installed"
+        rm -rf "${base:?}/$v"
+        mv "$base/$v.new" "$base/$v"
+        have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$base/$v" 2>/dev/null || true
+    done
+    rm -rf "$tmp"
+    ok "Kora $KORA_VERSION em ${base/#$HOME/\~} (kora, kora-pgrey)"
+}
+
+case "$ICONS" in
+    kora|kora-pgrey)
+        step "Ícones (Kora · $ICONS)"
+        if install_kora; then
+            export ICON_THEME="$ICONS"
+        elif build_icon_theme grey; then
+            warn "usando Papirus-Dark com pastas grafite no lugar do Kora"
+            export ICON_THEME="$B1N_ICON_THEME"
+        fi ;;
+    papirus)
+        case "$ICON_FOLDERS" in
+            grey|darkcyan|paleorange|bluegrey|teal|black)
+                step "Ícones (Papirus-Dark · pastas $ICON_FOLDERS)"
+                if build_icon_theme "$ICON_FOLDERS"; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
+            blue) rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$B1N_ICON_THEME"; export ICON_THEME=Papirus-Dark ;;
+            *) warn "cor de pastas desconhecida: $ICON_FOLDERS (use grey, darkcyan, paleorange, bluegrey ou blue)" ;;
+        esac ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use kora-pgrey, kora ou papirus)" ;;
 esac
+# apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
+if [[ -n "${ICON_THEME:-}" ]]; then
+    for f in "$CFG/qt5ct/qt5ct.conf" "$CFG/qt6ct/qt6ct.conf"; do
+        if [[ -f "$f" ]]; then sed -i "s|^icon_theme=.*|icon_theme=$ICON_THEME|" "$f"; fi
+    done
+    ok "apps Qt com ícones $ICON_THEME"
+fi
+
+# ------------------------------- 7b. padrão GTK fora das xsettings ---
+# settings.ini é lido por apps GTK 3/4 quando não há XSETTINGS do Cinnamon:
+# apps Flatpak sem portal, sessões Wayland, sudo/pkexec e outros desktops.
+# Mantém iguais os botões (— □ × à direita), a fonte e a renderização.
+step "Padrão GTK para Flatpak e apps fora do Cinnamon (settings.ini)"
+PT=(python3 "$ROOT/scripts/lib/profile_tools.py")
+for v in gtk-3.0 gtk-4.0; do
+    ini="$CFG/$v/settings.ini"
+    backup_once "$ini" "${v/./}-settings"
+    "${PT[@]}" ini-set "$ini" Settings gtk-theme-name "$B1N_THEME_NAME"
+    "${PT[@]}" ini-set "$ini" Settings gtk-icon-theme-name "${ICON_THEME:-Papirus-Dark}"
+    "${PT[@]}" ini-set "$ini" Settings gtk-font-name "IBM Plex Sans 10"
+    "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "menu:minimize,maximize,close"
+    "${PT[@]}" ini-set "$ini" Settings gtk-application-prefer-dark-theme 1
+    "${PT[@]}" ini-set "$ini" Settings gtk-xft-antialias 1
+    "${PT[@]}" ini-set "$ini" Settings gtk-xft-hinting 1
+    "${PT[@]}" ini-set "$ini" Settings gtk-xft-hintstyle hintslight
+    "${PT[@]}" ini-set "$ini" Settings gtk-xft-rgba rgb
+    ok "$ini"
+done
+
+# Esquema b1n-dark para editores GtkSourceView (xed, gedit, Text Editor…)
+for v in gtksourceview-3.0 gtksourceview-4 gtksourceview-5; do
+    install -Dm0644 "$ROOT/configs/gtksourceview/b1n-dark.xml" \
+        "${XDG_DATA_HOME:-$HOME/.local/share}/$v/styles/b1n-dark.xml"
+done
+ok "esquema b1n-dark para xed, gedit e Text Editor"
 
 # ----------------------------------------------------- 8. gsettings ---
 if [[ $DO_SETTINGS -eq 1 ]]; then

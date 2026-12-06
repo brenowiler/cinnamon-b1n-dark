@@ -51,6 +51,10 @@ bash "$ROOT/scripts/apply-app-profiles.sh" --restore
 
 # ---------------------------------------------------------- 2. tema ---
 step "Removendo tema"
+# Kora só sai se foi instalado por este projeto (marcador .b1n-installed)
+for d in "${XDG_DATA_HOME:-$HOME/.local/share}/icons/kora" "${XDG_DATA_HOME:-$HOME/.local/share}/icons/kora-pgrey"; do
+    if [[ -f "$d/.b1n-installed" ]]; then rm -rf "$d"; ok "removido $d"; fi
+done
 for d in "$HOME/.themes/$B1N_THEME_NAME" "$HOME/.local/share/themes/$B1N_THEME_NAME" \
          "${XDG_DATA_HOME:-$HOME/.local/share}/icons/b1n-Papirus-Dark"; do
     if [[ -d "$d" ]]; then rm -rf "$d"; ok "removido $d"; fi
@@ -77,6 +81,12 @@ for f in "$CFG/gtk-3.0/gtk.css" "$CFG/gtk-4.0/gtk.css"; do
     if [[ -f "$f" ]]; then strip_block "$f"; ok "bloco b1n-dark removido de $f"; fi
 done
 rm -rf "$CFG/gtk-3.0/b1n-assets" "$CFG/gtk-4.0/b1n-assets"
+for v in gtk-3.0 gtk-4.0; do
+    if restore_backup "$CFG/$v/settings.ini" "${v/./}-settings"; then ok "$v/settings.ini restaurado"; fi
+done
+for v in gtksourceview-3.0 gtksourceview-4 gtksourceview-5; do
+    rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/$v/styles/b1n-dark.xml"
+done
 
 step "Restaurando configuração Qt (qt5ct/qt6ct)"
 for q in qt5ct qt6ct; do
