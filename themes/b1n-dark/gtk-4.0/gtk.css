@@ -1,0 +1,273 @@
+/* ==========================================================================
+ * b1n dark — GTK 4
+ *
+ * Base: tema "Default" (dark) embutido na libgtk-4. Para aplicativos
+ * libadwaita (que ignoram temas GTK), o mesmo bloco de cores/cantos é
+ * instalado em ~/.config/gtk-4.0/gtk.css a partir de
+ * configs/gtk/sharp-corners.css.
+ * ========================================================================== */
+
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+
+/* --------------------------------------------------------------------------
+ * Paleta
+ * -------------------------------------------------------------------------- */
+@define-color b1n_bg0        #121619;
+@define-color b1n_bg1        #181d22;
+@define-color b1n_bg2        #1e252b;
+@define-color b1n_bg3        #252d34;
+@define-color b1n_border     #2a323a;
+@define-color b1n_border_hi  #3a4550;
+@define-color b1n_fg         #d5dbe0;
+@define-color b1n_fg_dim     #8b97a2;
+@define-color b1n_fg_muted   #5c6873;
+@define-color b1n_cyan       #2ec4b6;
+@define-color b1n_amber      #e0a23a;
+@define-color b1n_red        #d0505a;
+
+/* Cores nomeadas (GTK 4 / libadwaita) */
+@define-color accent_color            @b1n_amber;
+@define-color accent_bg_color         @b1n_amber;
+@define-color accent_fg_color         @b1n_bg0;
+@define-color destructive_color       @b1n_red;
+@define-color destructive_bg_color    @b1n_red;
+@define-color destructive_fg_color    #ffffff;
+@define-color success_color           @b1n_cyan;
+@define-color success_bg_color        @b1n_cyan;
+@define-color success_fg_color        @b1n_bg0;
+@define-color warning_color           @b1n_amber;
+@define-color warning_bg_color        @b1n_amber;
+@define-color warning_fg_color        @b1n_bg0;
+@define-color error_color             @b1n_red;
+@define-color error_bg_color          @b1n_red;
+@define-color error_fg_color          #ffffff;
+@define-color window_bg_color         @b1n_bg0;
+@define-color window_fg_color         @b1n_fg;
+@define-color view_bg_color           @b1n_bg1;
+@define-color view_fg_color           @b1n_fg;
+@define-color headerbar_bg_color      @b1n_bg1;
+@define-color headerbar_fg_color      @b1n_fg;
+@define-color headerbar_border_color  @b1n_border;
+@define-color headerbar_backdrop_color @b1n_bg0;
+@define-color headerbar_shade_color   @b1n_border;
+@define-color sidebar_bg_color        @b1n_bg0;
+@define-color sidebar_fg_color        @b1n_fg;
+@define-color sidebar_backdrop_color  @b1n_bg0;
+@define-color sidebar_shade_color     @b1n_border;
+@define-color card_bg_color           @b1n_bg1;
+@define-color card_fg_color           @b1n_fg;
+@define-color card_shade_color        @b1n_border;
+@define-color dialog_bg_color         @b1n_bg1;
+@define-color dialog_fg_color         @b1n_fg;
+@define-color popover_bg_color        @b1n_bg1;
+@define-color popover_fg_color        @b1n_fg;
+@define-color thumbnail_bg_color      @b1n_bg2;
+@define-color thumbnail_fg_color      @b1n_fg;
+@define-color shade_color             rgba(0, 0, 0, 0.45);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+@define-color borders                 @b1n_border;
+@define-color theme_bg_color          @b1n_bg0;
+@define-color theme_fg_color          @b1n_fg;
+@define-color theme_base_color        @b1n_bg1;
+@define-color theme_text_color        @b1n_fg;
+@define-color theme_selected_bg_color @b1n_amber;
+@define-color theme_selected_fg_color @b1n_bg0;
+
+/* --------------------------------------------------------------------------
+ * Geometria: cantos estritamente retos
+ * -------------------------------------------------------------------------- */
+*,
+window, window.csd, window.solid-csd, window.maximized, window.background,
+.csd, decoration, window.csd > decoration,
+headerbar, .titlebar, windowcontrols button,
+popover, popover > contents, popover > arrow, popover.menu > contents,
+menu, .menu, .context-menu,
+button, entry, spinbutton, dropdown, combobox, searchbar > revealer > box,
+notebook > header > tabs > tab, frame, list, listview, columnview, row,
+.card, .boxed-list, .navigation-sidebar, .toolbar, actionbar,
+tooltip, toast, .osd, infobar, banner, dialog, messagedialog, .dialog-action-area,
+progressbar > trough, progressbar > trough > progress, scale > trough,
+scale > trough > highlight, scale > trough > slider, levelbar > trough,
+switch, switch > slider, check, radio, calendar {
+  border-radius: 0;
+  outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------------------
+ * Tipografia
+ * -------------------------------------------------------------------------- */
+.monospace, .numeric, .tabular, textview.monospace, vte-terminal {
+  font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* --------------------------------------------------------------------------
+ * Janela / decoração
+ * -------------------------------------------------------------------------- */
+window.background { background-color: @b1n_bg0; color: @b1n_fg; }
+window.csd {
+  box-shadow: 0 0 0 1px @b1n_border, 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+window.maximized, window.fullscreen, window.tiled { box-shadow: none; }
+
+headerbar {
+  background: @b1n_bg1;
+  color: @b1n_fg;
+  border-bottom: 1px solid @b1n_border;
+  box-shadow: none;
+  min-height: 34px;
+}
+headerbar:backdrop { background: @b1n_bg0; color: @b1n_fg_dim; }
+
+windowcontrols button {
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  min-width: 26px;
+  min-height: 22px;
+  padding: 0;
+  color: @b1n_fg_dim;
+}
+windowcontrols button > image { background: none; box-shadow: none; padding: 0; }
+windowcontrols button:hover { background: @b1n_bg3; border-color: @b1n_border_hi; color: @b1n_fg; }
+windowcontrols button.close:hover { background: @b1n_red; border-color: @b1n_red; color: #ffffff; }
+
+/* --------------------------------------------------------------------------
+ * Botões e entradas
+ * -------------------------------------------------------------------------- */
+button {
+  background-image: none;
+  background-color: @b1n_bg2;
+  border: 1px solid @b1n_border_hi;
+  box-shadow: none;
+  color: @b1n_fg;
+}
+button:hover { background-color: @b1n_bg3; }
+button:active, button:checked { background-color: @b1n_border; border-color: @b1n_cyan; }
+button:checked { box-shadow: inset 0 -2px @b1n_cyan; }
+button:focus-visible { outline: 1px solid @b1n_amber; }
+button:disabled { background-color: @b1n_bg1; color: @b1n_fg_muted; border-color: @b1n_border; }
+button.flat, headerbar button.image-button { background: transparent; border-color: transparent; }
+button.flat:hover, headerbar button.image-button:hover { background: @b1n_bg3; border-color: @b1n_border_hi; }
+button.suggested-action { background-color: rgba(46, 196, 182, 0.14); border-color: @b1n_cyan; color: @b1n_cyan; }
+button.destructive-action { background-color: rgba(208, 80, 90, 0.14); border-color: @b1n_red; color: #f08890; }
+
+entry, spinbutton, dropdown > button, combobox > box > button {
+  background-color: @b1n_bg1;
+  border: 1px solid @b1n_border_hi;
+  box-shadow: none;
+  color: @b1n_fg;
+  caret-color: @b1n_amber;
+}
+entry:focus-within, spinbutton:focus-within {
+  border-color: @b1n_amber;
+  outline: none;
+  box-shadow: inset 0 -1px @b1n_amber;
+}
+entry.error { border-color: @b1n_red; }
+selection, *:selected, text selection {
+  background-color: @b1n_amber;
+  color: @b1n_bg0;
+}
+
+/* --------------------------------------------------------------------------
+ * Listas e visões
+ * -------------------------------------------------------------------------- */
+.view, textview text, listview, columnview, list, gridview {
+  background-color: @b1n_bg1;
+  color: @b1n_fg;
+}
+columnview > header > button {
+  background: @b1n_bg0;
+  border: none;
+  border-right: 1px solid @b1n_border;
+  border-bottom: 1px solid @b1n_border;
+  color: @b1n_fg_dim;
+  font-weight: 600;
+}
+listview > row:hover, list > row:hover, columnview > listview > row:hover { background-color: @b1n_bg2; }
+listview > row:selected, list > row:selected, columnview > listview > row:selected {
+  background-color: @b1n_amber;
+  color: @b1n_bg0;
+}
+.navigation-sidebar, .sidebar-pane, placessidebar {
+  background-color: @b1n_bg0;
+  border-right: 1px solid @b1n_border;
+}
+.navigation-sidebar > row:selected {
+  background-color: @b1n_bg2;
+  color: @b1n_fg;
+  box-shadow: inset 2px 0 @b1n_amber;
+}
+.card, .boxed-list { background-color: @b1n_bg1; border: 1px solid @b1n_border; box-shadow: none; }
+
+/* --------------------------------------------------------------------------
+ * Abas, menus, popovers
+ * -------------------------------------------------------------------------- */
+notebook > header { background-color: @b1n_bg0; border-color: @b1n_border; }
+notebook > header > tabs > tab { color: @b1n_fg_dim; }
+notebook > header > tabs > tab:checked {
+  background-color: @b1n_bg1;
+  color: @b1n_fg;
+  box-shadow: inset 0 2px @b1n_amber;
+}
+
+popover > contents, popover.menu > contents, .menu, .context-menu {
+  background-color: @b1n_bg1;
+  border: 1px solid @b1n_border_hi;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  color: @b1n_fg;
+}
+popover > arrow { background-color: @b1n_bg1; border: 1px solid @b1n_border_hi; }
+popover modelbutton:hover, popover.menu modelbutton:selected {
+  background-color: @b1n_bg3;
+  box-shadow: inset 2px 0 @b1n_amber;
+}
+popover separator, menu separator { background: @b1n_border; }
+
+/* --------------------------------------------------------------------------
+ * Controles de estado
+ * -------------------------------------------------------------------------- */
+check, radio {
+  background-image: none;
+  background-color: @b1n_bg1;
+  border: 1px solid @b1n_border_hi;
+  box-shadow: none;
+}
+check:checked, check:indeterminate, radio:checked {
+  background-color: @b1n_cyan;
+  border-color: @b1n_cyan;
+  color: @b1n_bg0;
+}
+switch { background-color: @b1n_bg3; border: 1px solid @b1n_border_hi; }
+switch:checked { background-color: rgba(46, 196, 182, 0.25); border-color: @b1n_cyan; }
+switch > slider { background-color: @b1n_fg_dim; box-shadow: none; border: none; }
+switch:checked > slider { background-color: @b1n_cyan; }
+scale > trough, progressbar > trough, levelbar > trough { background-color: @b1n_bg3; }
+scale > trough > highlight, progressbar > trough > progress { background-color: @b1n_cyan; }
+scale > trough > slider { background-color: @b1n_fg; box-shadow: none; border: 1px solid @b1n_bg0; }
+scrollbar slider { background-color: #3a4550; border-radius: 0; }
+scrollbar slider:hover { background-color: #4f5d6a; }
+scrollbar slider:active { background-color: @b1n_amber; }
+
+/* --------------------------------------------------------------------------
+ * Avisos e tooltips
+ * -------------------------------------------------------------------------- */
+tooltip, tooltip.background {
+  background-color: #0c0f11;
+  border: 1px solid @b1n_border_hi;
+  box-shadow: none;
+  color: @b1n_fg;
+}
+toast { background-color: @b1n_bg2; border: 1px solid @b1n_border_hi; color: @b1n_fg; }
+banner > revealer > widget { background-color: @b1n_bg2; box-shadow: inset 0 -1px @b1n_border; }
+infobar.warning > revealer > box { box-shadow: inset 3px 0 @b1n_amber; }
+infobar.error > revealer > box   { box-shadow: inset 3px 0 @b1n_red; }
+infobar.info > revealer > box    { box-shadow: inset 3px 0 @b1n_cyan; }
+
+separator { background-color: @b1n_border; }
+.dim-label { color: @b1n_fg_dim; opacity: 1; }
+.error { color: @b1n_red; }
+.warning { color: @b1n_amber; }
+.success { color: @b1n_cyan; }
+link, button.link { color: @b1n_cyan; }

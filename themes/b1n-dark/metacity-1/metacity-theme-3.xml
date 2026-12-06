@@ -1,0 +1,516 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  b1n dark — tema de janelas para Muffin/Metacity (formato 3).
+  Cantos retos, borda de 1px (#2a323a), barra de título grafite/azul-petróleo,
+  botões lineares finos: minimizar (—), maximizar (□), fechar (×).
+  Ordem recomendada: menu:minimize,maximize,close
+-->
+<metacity_theme>
+  <info>
+    <name>b1n dark</name>
+    <author>b1n</author>
+    <copyright>MIT</copyright>
+    <date>2026</date>
+    <description>Tema técnico escuro com cantos retos</description>
+  </info>
+
+  <!-- ===================== Geometria ===================== -->
+  <frame_geometry name="normal" title_scale="medium" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
+    <distance name="left_width" value="1"/>
+    <distance name="right_width" value="1"/>
+    <distance name="bottom_height" value="1"/>
+    <distance name="left_titlebar_edge" value="10"/>
+    <distance name="right_titlebar_edge" value="4"/>
+    <distance name="title_vertical_pad" value="10"/>
+    <aspect_ratio name="button" value="1.2"/>
+    <border name="title_border" left="2" right="8" top="4" bottom="4"/>
+    <border name="button_border" left="1" right="1" top="5" bottom="5"/>
+  </frame_geometry>
+
+  <frame_geometry name="maximized" parent="normal" title_scale="medium" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
+    <distance name="left_width" value="0"/>
+    <distance name="right_width" value="0"/>
+    <distance name="bottom_height" value="0"/>
+    <distance name="left_titlebar_edge" value="10"/>
+    <distance name="right_titlebar_edge" value="2"/>
+  </frame_geometry>
+
+  <frame_geometry name="small" parent="normal" title_scale="small" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
+    <distance name="title_vertical_pad" value="6"/>
+    <border name="title_border" left="2" right="6" top="2" bottom="2"/>
+    <border name="button_border" left="1" right="1" top="3" bottom="3"/>
+  </frame_geometry>
+
+  <frame_geometry name="border" has_title="false" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
+    <distance name="left_width" value="1"/>
+    <distance name="right_width" value="1"/>
+    <distance name="bottom_height" value="1"/>
+    <distance name="left_titlebar_edge" value="0"/>
+    <distance name="right_titlebar_edge" value="0"/>
+    <distance name="title_vertical_pad" value="1"/>
+    <aspect_ratio name="button" value="1.0"/>
+    <border name="title_border" left="0" right="0" top="0" bottom="0"/>
+    <border name="button_border" left="0" right="0" top="0" bottom="0"/>
+  </frame_geometry>
+
+  <!-- ===================== Fundos e bordas ===================== -->
+  <draw_ops name="bg_f">
+    <rectangle color="#181d22" x="0" y="0" width="width" height="height" filled="true"/>
+  </draw_ops>
+  <draw_ops name="titlebar_f">
+    <rectangle color="#181d22" x="0" y="0" width="width" height="height" filled="true"/>
+    <line color="#2a323a" x1="0" y1="height-1" x2="width" y2="height-1"/>
+  </draw_ops>
+  <draw_ops name="outline_f">
+    <rectangle color="#3a4550" x="0" y="0" width="width-1" height="height-1" filled="false"/>
+  </draw_ops>
+  <draw_ops name="bg_u">
+    <rectangle color="#121619" x="0" y="0" width="width" height="height" filled="true"/>
+  </draw_ops>
+  <draw_ops name="titlebar_u">
+    <rectangle color="#121619" x="0" y="0" width="width" height="height" filled="true"/>
+    <line color="#2a323a" x1="0" y1="height-1" x2="width" y2="height-1"/>
+  </draw_ops>
+  <draw_ops name="outline_u">
+    <rectangle color="#2a323a" x="0" y="0" width="width-1" height="height-1" filled="false"/>
+  </draw_ops>
+  <draw_ops name="outline_max">
+    <line color="#2a323a" x1="0" y1="height-1" x2="width" y2="height-1"/>
+  </draw_ops>
+  <draw_ops name="title_f">
+    <title color="#d5dbe0" x="0" y="(height - title_height) / 2 `max` 0"/>
+  </draw_ops>
+  <draw_ops name="title_u">
+    <title color="#8b97a2" x="0" y="(height - title_height) / 2 `max` 0"/>
+  </draw_ops>
+
+  <!-- ===================== Glifos (traço 1px) ===================== -->
+  <draw_ops name="g_min_f">
+    <line color="#c4ccd3" x1="width/2-5" y1="height/2+3" x2="width/2+4" y2="height/2+3"/>
+  </draw_ops>
+  <draw_ops name="g_min_u">
+    <line color="#5c6873" x1="width/2-5" y1="height/2+3" x2="width/2+4" y2="height/2+3"/>
+  </draw_ops>
+  <draw_ops name="g_min_h">
+    <line color="#ffffff" x1="width/2-5" y1="height/2+3" x2="width/2+4" y2="height/2+3"/>
+  </draw_ops>
+  <draw_ops name="g_max_f">
+    <rectangle color="#c4ccd3" x="width/2-5" y="height/2-5" width="9" height="9" filled="false"/>
+  </draw_ops>
+  <draw_ops name="g_max_u">
+    <rectangle color="#5c6873" x="width/2-5" y="height/2-5" width="9" height="9" filled="false"/>
+  </draw_ops>
+  <draw_ops name="g_max_h">
+    <rectangle color="#ffffff" x="width/2-5" y="height/2-5" width="9" height="9" filled="false"/>
+  </draw_ops>
+  <draw_ops name="g_restore_f">
+    <rectangle color="#c4ccd3" x="width/2-5" y="height/2-3" width="7" height="7" filled="false"/>
+    <line color="#c4ccd3" x1="width/2-3" y1="height/2-5" x2="width/2+4" y2="height/2-5"/>
+    <line color="#c4ccd3" x1="width/2+4" y1="height/2-5" x2="width/2+4" y2="height/2+2"/>
+  </draw_ops>
+  <draw_ops name="g_restore_u">
+    <rectangle color="#5c6873" x="width/2-5" y="height/2-3" width="7" height="7" filled="false"/>
+    <line color="#5c6873" x1="width/2-3" y1="height/2-5" x2="width/2+4" y2="height/2-5"/>
+    <line color="#5c6873" x1="width/2+4" y1="height/2-5" x2="width/2+4" y2="height/2+2"/>
+  </draw_ops>
+  <draw_ops name="g_restore_h">
+    <rectangle color="#ffffff" x="width/2-5" y="height/2-3" width="7" height="7" filled="false"/>
+    <line color="#ffffff" x1="width/2-3" y1="height/2-5" x2="width/2+4" y2="height/2-5"/>
+    <line color="#ffffff" x1="width/2+4" y1="height/2-5" x2="width/2+4" y2="height/2+2"/>
+  </draw_ops>
+  <draw_ops name="g_close_f">
+    <line color="#c4ccd3" x1="width/2-4" y1="height/2-4" x2="width/2+4" y2="height/2+4"/>
+    <line color="#c4ccd3" x1="width/2+4" y1="height/2-4" x2="width/2-4" y2="height/2+4"/>
+  </draw_ops>
+  <draw_ops name="g_close_u">
+    <line color="#5c6873" x1="width/2-4" y1="height/2-4" x2="width/2+4" y2="height/2+4"/>
+    <line color="#5c6873" x1="width/2+4" y1="height/2-4" x2="width/2-4" y2="height/2+4"/>
+  </draw_ops>
+  <draw_ops name="g_close_h">
+    <line color="#ffffff" x1="width/2-4" y1="height/2-4" x2="width/2+4" y2="height/2+4"/>
+    <line color="#ffffff" x1="width/2+4" y1="height/2-4" x2="width/2-4" y2="height/2+4"/>
+  </draw_ops>
+  <draw_ops name="g_menu">
+    <icon x="(width - mini_icon_width) / 2" y="(height - mini_icon_height) / 2" width="mini_icon_width" height="mini_icon_height"/>
+  </draw_ops>
+
+  <!-- ===================== Fundos de botão ===================== -->
+  <draw_ops name="btn_hover">
+    <rectangle color="#252d34" x="0" y="0" width="width-1" height="height-1" filled="true"/>
+    <rectangle color="#3a4550" x="0" y="0" width="width-1" height="height-1" filled="false"/>
+  </draw_ops>
+  <draw_ops name="btn_press">
+    <rectangle color="#2a323a" x="0" y="0" width="width-1" height="height-1" filled="true"/>
+    <line color="#e0a23a" x1="0" y1="height-1" x2="width-1" y2="height-1"/>
+  </draw_ops>
+  <draw_ops name="btn_close_hover">
+    <rectangle color="#d0505a" x="0" y="0" width="width-1" height="height-1" filled="true"/>
+  </draw_ops>
+  <draw_ops name="btn_close_press">
+    <rectangle color="#a8434b" x="0" y="0" width="width-1" height="height-1" filled="true"/>
+  </draw_ops>
+
+  <!-- ===================== Botões compostos ===================== -->
+  <draw_ops name="b_min_f_normal"><include name="g_min_f"/></draw_ops>
+  <draw_ops name="b_min_u_normal"><include name="g_min_u"/></draw_ops>
+  <draw_ops name="b_min_prelight"><include name="btn_hover"/><include name="g_min_h"/></draw_ops>
+  <draw_ops name="b_min_pressed"><include name="btn_press"/><include name="g_min_h"/></draw_ops>
+  <draw_ops name="b_max_f_normal"><include name="g_max_f"/></draw_ops>
+  <draw_ops name="b_max_u_normal"><include name="g_max_u"/></draw_ops>
+  <draw_ops name="b_max_prelight"><include name="btn_hover"/><include name="g_max_h"/></draw_ops>
+  <draw_ops name="b_max_pressed"><include name="btn_press"/><include name="g_max_h"/></draw_ops>
+  <draw_ops name="b_restore_f_normal"><include name="g_restore_f"/></draw_ops>
+  <draw_ops name="b_restore_u_normal"><include name="g_restore_u"/></draw_ops>
+  <draw_ops name="b_restore_prelight"><include name="btn_hover"/><include name="g_restore_h"/></draw_ops>
+  <draw_ops name="b_restore_pressed"><include name="btn_press"/><include name="g_restore_h"/></draw_ops>
+  <draw_ops name="b_close_f_normal"><include name="g_close_f"/></draw_ops>
+  <draw_ops name="b_close_u_normal"><include name="g_close_u"/></draw_ops>
+  <draw_ops name="b_close_prelight"><include name="btn_close_hover"/><include name="g_close_h"/></draw_ops>
+  <draw_ops name="b_close_pressed"><include name="btn_close_press"/><include name="g_close_h"/></draw_ops>
+  <draw_ops name="b_menu_normal"><include name="g_menu"/></draw_ops>
+  <draw_ops name="b_menu_prelight"><include name="btn_hover"/><include name="g_menu"/></draw_ops>
+  <draw_ops name="b_menu_pressed"><include name="btn_press"/><include name="g_menu"/></draw_ops>
+  <draw_ops name="nothing"/>
+
+  <!-- ===================== Estilos de moldura ===================== -->
+  <frame_style name="normal_f" geometry="normal">
+    <piece position="entire_background" draw_ops="bg_f"/>
+    <piece position="titlebar" draw_ops="titlebar_f"/>
+    <piece position="title" draw_ops="title_f"/>
+    <piece position="overlay" draw_ops="outline_f"/>
+    <button function="close" state="normal" draw_ops="b_close_f_normal"/>
+    <button function="close" state="prelight" draw_ops="b_close_prelight"/>
+    <button function="close" state="pressed" draw_ops="b_close_pressed"/>
+    <button function="maximize" state="normal" draw_ops="b_max_f_normal"/>
+    <button function="maximize" state="prelight" draw_ops="b_max_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="b_max_pressed"/>
+    <button function="minimize" state="normal" draw_ops="b_min_f_normal"/>
+    <button function="minimize" state="prelight" draw_ops="b_min_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="b_min_pressed"/>
+    <button function="menu" state="normal" draw_ops="b_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="b_menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="b_menu_pressed"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+  <frame_style name="max_f" geometry="maximized">
+    <piece position="entire_background" draw_ops="bg_f"/>
+    <piece position="titlebar" draw_ops="titlebar_f"/>
+    <piece position="title" draw_ops="title_f"/>
+    <piece position="overlay" draw_ops="outline_max"/>
+    <button function="close" state="normal" draw_ops="b_close_f_normal"/>
+    <button function="close" state="prelight" draw_ops="b_close_prelight"/>
+    <button function="close" state="pressed" draw_ops="b_close_pressed"/>
+    <button function="maximize" state="normal" draw_ops="b_restore_f_normal"/>
+    <button function="maximize" state="prelight" draw_ops="b_restore_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="b_restore_pressed"/>
+    <button function="minimize" state="normal" draw_ops="b_min_f_normal"/>
+    <button function="minimize" state="prelight" draw_ops="b_min_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="b_min_pressed"/>
+    <button function="menu" state="normal" draw_ops="b_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="b_menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="b_menu_pressed"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+  <frame_style name="small_f" geometry="small">
+    <piece position="entire_background" draw_ops="bg_f"/>
+    <piece position="titlebar" draw_ops="titlebar_f"/>
+    <piece position="title" draw_ops="title_f"/>
+    <piece position="overlay" draw_ops="outline_f"/>
+    <button function="close" state="normal" draw_ops="b_close_f_normal"/>
+    <button function="close" state="prelight" draw_ops="b_close_prelight"/>
+    <button function="close" state="pressed" draw_ops="b_close_pressed"/>
+    <button function="maximize" state="normal" draw_ops="b_max_f_normal"/>
+    <button function="maximize" state="prelight" draw_ops="b_max_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="b_max_pressed"/>
+    <button function="minimize" state="normal" draw_ops="b_min_f_normal"/>
+    <button function="minimize" state="prelight" draw_ops="b_min_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="b_min_pressed"/>
+    <button function="menu" state="normal" draw_ops="b_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="b_menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="b_menu_pressed"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+  <frame_style name="normal_u" geometry="normal">
+    <piece position="entire_background" draw_ops="bg_u"/>
+    <piece position="titlebar" draw_ops="titlebar_u"/>
+    <piece position="title" draw_ops="title_u"/>
+    <piece position="overlay" draw_ops="outline_u"/>
+    <button function="close" state="normal" draw_ops="b_close_u_normal"/>
+    <button function="close" state="prelight" draw_ops="b_close_prelight"/>
+    <button function="close" state="pressed" draw_ops="b_close_pressed"/>
+    <button function="maximize" state="normal" draw_ops="b_max_u_normal"/>
+    <button function="maximize" state="prelight" draw_ops="b_max_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="b_max_pressed"/>
+    <button function="minimize" state="normal" draw_ops="b_min_u_normal"/>
+    <button function="minimize" state="prelight" draw_ops="b_min_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="b_min_pressed"/>
+    <button function="menu" state="normal" draw_ops="b_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="b_menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="b_menu_pressed"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+  <frame_style name="max_u" geometry="maximized">
+    <piece position="entire_background" draw_ops="bg_u"/>
+    <piece position="titlebar" draw_ops="titlebar_u"/>
+    <piece position="title" draw_ops="title_u"/>
+    <piece position="overlay" draw_ops="outline_max"/>
+    <button function="close" state="normal" draw_ops="b_close_u_normal"/>
+    <button function="close" state="prelight" draw_ops="b_close_prelight"/>
+    <button function="close" state="pressed" draw_ops="b_close_pressed"/>
+    <button function="maximize" state="normal" draw_ops="b_restore_u_normal"/>
+    <button function="maximize" state="prelight" draw_ops="b_restore_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="b_restore_pressed"/>
+    <button function="minimize" state="normal" draw_ops="b_min_u_normal"/>
+    <button function="minimize" state="prelight" draw_ops="b_min_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="b_min_pressed"/>
+    <button function="menu" state="normal" draw_ops="b_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="b_menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="b_menu_pressed"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+  <frame_style name="small_u" geometry="small">
+    <piece position="entire_background" draw_ops="bg_u"/>
+    <piece position="titlebar" draw_ops="titlebar_u"/>
+    <piece position="title" draw_ops="title_u"/>
+    <piece position="overlay" draw_ops="outline_u"/>
+    <button function="close" state="normal" draw_ops="b_close_u_normal"/>
+    <button function="close" state="prelight" draw_ops="b_close_prelight"/>
+    <button function="close" state="pressed" draw_ops="b_close_pressed"/>
+    <button function="maximize" state="normal" draw_ops="b_max_u_normal"/>
+    <button function="maximize" state="prelight" draw_ops="b_max_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="b_max_pressed"/>
+    <button function="minimize" state="normal" draw_ops="b_min_u_normal"/>
+    <button function="minimize" state="prelight" draw_ops="b_min_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="b_min_pressed"/>
+    <button function="menu" state="normal" draw_ops="b_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="b_menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="b_menu_pressed"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+  <frame_style name="border_f" geometry="border">
+    <piece position="entire_background" draw_ops="bg_f"/>
+    <piece position="overlay" draw_ops="outline_f"/>
+    <button function="close" state="normal" draw_ops="nothing"/>
+    <button function="close" state="prelight" draw_ops="nothing"/>
+    <button function="close" state="pressed" draw_ops="nothing"/>
+    <button function="maximize" state="normal" draw_ops="nothing"/>
+    <button function="maximize" state="prelight" draw_ops="nothing"/>
+    <button function="maximize" state="pressed" draw_ops="nothing"/>
+    <button function="minimize" state="normal" draw_ops="nothing"/>
+    <button function="minimize" state="prelight" draw_ops="nothing"/>
+    <button function="minimize" state="pressed" draw_ops="nothing"/>
+    <button function="menu" state="normal" draw_ops="nothing"/>
+    <button function="menu" state="prelight" draw_ops="nothing"/>
+    <button function="menu" state="pressed" draw_ops="nothing"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+  <frame_style name="border_u" geometry="border">
+    <piece position="entire_background" draw_ops="bg_u"/>
+    <piece position="overlay" draw_ops="outline_u"/>
+    <button function="close" state="normal" draw_ops="nothing"/>
+    <button function="close" state="prelight" draw_ops="nothing"/>
+    <button function="close" state="pressed" draw_ops="nothing"/>
+    <button function="maximize" state="normal" draw_ops="nothing"/>
+    <button function="maximize" state="prelight" draw_ops="nothing"/>
+    <button function="maximize" state="pressed" draw_ops="nothing"/>
+    <button function="minimize" state="normal" draw_ops="nothing"/>
+    <button function="minimize" state="prelight" draw_ops="nothing"/>
+    <button function="minimize" state="pressed" draw_ops="nothing"/>
+    <button function="menu" state="normal" draw_ops="nothing"/>
+    <button function="menu" state="prelight" draw_ops="nothing"/>
+    <button function="menu" state="pressed" draw_ops="nothing"/>
+    <button function="shade" state="normal" draw_ops="nothing"/>
+    <button function="shade" state="prelight" draw_ops="nothing"/>
+    <button function="shade" state="pressed" draw_ops="nothing"/>
+    <button function="above" state="normal" draw_ops="nothing"/>
+    <button function="above" state="prelight" draw_ops="nothing"/>
+    <button function="above" state="pressed" draw_ops="nothing"/>
+    <button function="stick" state="normal" draw_ops="nothing"/>
+    <button function="stick" state="prelight" draw_ops="nothing"/>
+    <button function="stick" state="pressed" draw_ops="nothing"/>
+    <button function="unshade" state="normal" draw_ops="nothing"/>
+    <button function="unshade" state="prelight" draw_ops="nothing"/>
+    <button function="unshade" state="pressed" draw_ops="nothing"/>
+    <button function="unabove" state="normal" draw_ops="nothing"/>
+    <button function="unabove" state="prelight" draw_ops="nothing"/>
+    <button function="unabove" state="pressed" draw_ops="nothing"/>
+    <button function="unstick" state="normal" draw_ops="nothing"/>
+    <button function="unstick" state="prelight" draw_ops="nothing"/>
+    <button function="unstick" state="pressed" draw_ops="nothing"/>
+  </frame_style>
+
+  <frame_style_set name="normal_set">
+    <frame focus="yes" state="normal" resize="both" style="normal_f"/>
+    <frame focus="yes" state="normal" resize="vertical" style="normal_f"/>
+    <frame focus="yes" state="normal" resize="horizontal" style="normal_f"/>
+    <frame focus="yes" state="normal" resize="none" style="normal_f"/>
+    <frame focus="yes" state="maximized" style="max_f"/>
+    <frame focus="yes" state="shaded" style="normal_f"/>
+    <frame focus="yes" state="maximized_and_shaded" style="max_f"/>
+    <frame focus="no" state="normal" resize="both" style="normal_u"/>
+    <frame focus="no" state="normal" resize="vertical" style="normal_u"/>
+    <frame focus="no" state="normal" resize="horizontal" style="normal_u"/>
+    <frame focus="no" state="normal" resize="none" style="normal_u"/>
+    <frame focus="no" state="maximized" style="max_u"/>
+    <frame focus="no" state="shaded" style="normal_u"/>
+    <frame focus="no" state="maximized_and_shaded" style="max_u"/>
+  </frame_style_set>
+  <frame_style_set name="small_set">
+    <frame focus="yes" state="normal" resize="both" style="small_f"/>
+    <frame focus="yes" state="normal" resize="vertical" style="small_f"/>
+    <frame focus="yes" state="normal" resize="horizontal" style="small_f"/>
+    <frame focus="yes" state="normal" resize="none" style="small_f"/>
+    <frame focus="yes" state="maximized" style="small_f"/>
+    <frame focus="yes" state="shaded" style="small_f"/>
+    <frame focus="yes" state="maximized_and_shaded" style="small_f"/>
+    <frame focus="no" state="normal" resize="both" style="small_u"/>
+    <frame focus="no" state="normal" resize="vertical" style="small_u"/>
+    <frame focus="no" state="normal" resize="horizontal" style="small_u"/>
+    <frame focus="no" state="normal" resize="none" style="small_u"/>
+    <frame focus="no" state="maximized" style="small_u"/>
+    <frame focus="no" state="shaded" style="small_u"/>
+    <frame focus="no" state="maximized_and_shaded" style="small_u"/>
+  </frame_style_set>
+  <frame_style_set name="border_set">
+    <frame focus="yes" state="normal" resize="both" style="border_f"/>
+    <frame focus="yes" state="normal" resize="vertical" style="border_f"/>
+    <frame focus="yes" state="normal" resize="horizontal" style="border_f"/>
+    <frame focus="yes" state="normal" resize="none" style="border_f"/>
+    <frame focus="yes" state="maximized" style="border_f"/>
+    <frame focus="yes" state="shaded" style="border_f"/>
+    <frame focus="yes" state="maximized_and_shaded" style="border_f"/>
+    <frame focus="no" state="normal" resize="both" style="border_u"/>
+    <frame focus="no" state="normal" resize="vertical" style="border_u"/>
+    <frame focus="no" state="normal" resize="horizontal" style="border_u"/>
+    <frame focus="no" state="normal" resize="none" style="border_u"/>
+    <frame focus="no" state="maximized" style="border_u"/>
+    <frame focus="no" state="shaded" style="border_u"/>
+    <frame focus="no" state="maximized_and_shaded" style="border_u"/>
+  </frame_style_set>
+
+  <window type="normal" style_set="normal_set"/>
+  <window type="dialog" style_set="normal_set"/>
+  <window type="modal_dialog" style_set="normal_set"/>
+  <window type="menu" style_set="small_set"/>
+  <window type="utility" style_set="small_set"/>
+  <window type="border" style_set="border_set"/>
+</metacity_theme>

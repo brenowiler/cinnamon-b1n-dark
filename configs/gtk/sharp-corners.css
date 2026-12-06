@@ -1,0 +1,68 @@
+/* ==========================================================================
+ * b1n dark — cantos retos + paleta para ~/.config/gtk-{3.0,4.0}/gtk.css
+ *
+ * Carregado com prioridade de USUÁRIO por qualquer app GTK 3/GTK 4, inclusive
+ * libadwaita e Flatpak (com --filesystem=xdg-config/gtk-{3.0,4.0}:ro).
+ * Mantido compatível com os dois parsers (sem seletores exclusivos de um deles).
+ * ========================================================================== */
+
+/* Paleta b1n exposta como cores nomeadas (GTK 3, GTK 4 e libadwaita) */
+@define-color accent_color              #e0a23a;
+@define-color accent_bg_color           #e0a23a;
+@define-color accent_fg_color           #121619;
+@define-color destructive_color         #d0505a;
+@define-color destructive_bg_color      #d0505a;
+@define-color destructive_fg_color      #ffffff;
+@define-color success_color             #2ec4b6;
+@define-color success_bg_color          #2ec4b6;
+@define-color success_fg_color          #121619;
+@define-color warning_color             #e0a23a;
+@define-color warning_bg_color          #e0a23a;
+@define-color warning_fg_color          #121619;
+@define-color error_color               #d0505a;
+@define-color error_bg_color            #d0505a;
+@define-color error_fg_color            #ffffff;
+@define-color window_bg_color           #121619;
+@define-color window_fg_color           #d5dbe0;
+@define-color view_bg_color             #181d22;
+@define-color view_fg_color             #d5dbe0;
+@define-color headerbar_bg_color        #181d22;
+@define-color headerbar_fg_color        #d5dbe0;
+@define-color headerbar_border_color    #2a323a;
+@define-color headerbar_backdrop_color  #121619;
+@define-color headerbar_shade_color     #2a323a;
+@define-color sidebar_bg_color          #121619;
+@define-color sidebar_fg_color          #d5dbe0;
+@define-color sidebar_backdrop_color    #121619;
+@define-color sidebar_shade_color       #2a323a;
+@define-color secondary_sidebar_bg_color #181d22;
+@define-color card_bg_color             #181d22;
+@define-color card_fg_color             #d5dbe0;
+@define-color card_shade_color          #2a323a;
+@define-color dialog_bg_color           #181d22;
+@define-color dialog_fg_color           #d5dbe0;
+@define-color popover_bg_color          #181d22;
+@define-color popover_fg_color          #d5dbe0;
+@define-color thumbnail_bg_color        #1e252b;
+@define-color thumbnail_fg_color        #d5dbe0;
+@define-color shade_color               rgba(0, 0, 0, 0.45);
+@define-color scrollbar_outline_color   rgba(0, 0, 0, 0.5);
+
+/* Geometria reta forçada */
+window, window.csd, window.solid-csd, window.background, window.maximized,
+decoration, .csd, .csd decoration, window.csd decoration,
+headerbar, .titlebar, .titlebar:backdrop, headerbar:backdrop,
+popover, popover.background, popover.menu, menu, .menu, .context-menu,
+button, button.titlebutton, entry, spinbutton, combobox,
+notebook, tab, frame, list, row, tooltip, tooltip.background,
+.osd, .app-notification, infobar, dialog, messagedialog,
+progressbar trough, progressbar progress, scale trough, scale highlight, scale slider,
+switch, switch slider, check, scrollbar slider {
+  border-radius: 0;
+}
+
+/* libadwaita / GTK 4 (seletores inexistentes no GTK 3 são ignorados) */
+windowcontrols button, popover > contents, popover > arrow, toast,
+.card, .boxed-list, .navigation-sidebar, banner, dropdown {
+  border-radius: 0;
+}
