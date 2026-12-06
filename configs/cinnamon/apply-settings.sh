@@ -33,7 +33,7 @@ for arg in "$@"; do
         --restore)      ACTION=restore ;;
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --no-terminal)  DO_TERMINAL=0 ;;
-        -h|--help)      sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $arg" ;;
     esac
 done
