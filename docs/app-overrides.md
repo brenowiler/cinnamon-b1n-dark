@@ -1,8 +1,14 @@
 # Ajustes por aplicativo (app overrides)
 
 O tema `b1n-dark` cobre automaticamente Cinnamon, Muffin, GTK 3, GTK 4/libadwaita e, via
-`QT_QPA_PLATFORMTHEME=gtk3`, os apps Qt. Apps baseados em **Chromium/Electron/CEF** desenham a própria
-interface e precisam de ajustes manuais, descritos abaixo.
+**qt5ct/qt6ct** (paleta e QSS b1n), os apps Qt. Apps baseados em **Chromium/Electron/CEF** desenham a
+própria interface.
+
+> **Automatizado:** o item **Perfis visuais dos apps** da Central (ou `scripts/apply-app-profiles.sh`)
+> já aplica, com backup e reversão (`--restore`): VS Code (barra nativa, JetBrains Mono, paleta b1n),
+> Chrome (barra de título do sistema), Flameshot (âmbar/vermelho), Wireshark (JetBrains Mono) e
+> DBeaver (fonte do editor). Os passos abaixo cobrem o que ainda é manual (Discord, Spotify, tema GTK
+> do Chrome) ou servem para conferir/ajustar à mão.
 
 **Regra geral:** sempre que o app oferecer uma opção de *barra de título do sistema/nativa*, ative-a.
 A janela passa a ser decorada pelo Muffin com o tema b1n (cantos retos, borda de 1px, botões

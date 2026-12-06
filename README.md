@@ -21,21 +21,55 @@ análise forense, monitoramento de feeds/CCTV, biometria, logs e geolocalizaçã
 
 ---
 
-## Instalação rápida
+## Central b1n: o instalador
+
+A **Central b1n** é uma loja no estilo Discover que instala ou remove o tema, os perfis visuais e
+cada aplicativo individualmente. O botão **Instalar tudo** faz a instalação completa. A parte de
+sistema roda em uma única autorização `pkexec`, com plano de execução e log ao vivo. A Central já
+abre com a aparência b1n, mesmo antes de o tema ser instalado.
+
+![Central b1n: início](docs/img/central-inicio.png)
+
+| Categoria e fila | Detalhe | Aplicando |
+|---|---|---|
+| ![Categoria](docs/img/central-categoria.png) | ![Detalhe](docs/img/central-detalhe.png) | ![Progresso](docs/img/central-progresso.png) |
+
+### Executáveis
+
+`scripts/build-dist.sh` gera dois executáveis em `dist/`:
+
+| Arquivo | Como usar |
+|---|---|
+| `b1n-dark-installer_VERSÃO_all.deb` | `sudo apt install ./b1n-dark-installer_*_all.deb`. Instala em `/opt/b1n-dark`, cria o comando `b1n-dark-installer` e o atalho **Central b1n** no menu do Cinnamon |
+| `b1n-dark-installer-VERSÃO.run` | `chmod +x` e dois cliques (ou `./b1n-dark-installer-*.run`). Não instala nada: extrai em um diretório temporário e abre a Central |
+
+```bash
+./scripts/build-dist.sh
+```
+
+```bash
+sudo apt install ./dist/b1n-dark-installer_1.0.0_all.deb
+```
+
+### Pelo repositório
 
 ```bash
 git clone https://github.com/brenowiler/debian-cinnamon-b1n-dark.git
 ```
 
 ```bash
-cd debian-cinnamon-b1n-dark && ./scripts/install.sh
+cd debian-cinnamon-b1n-dark && ./b1n-dark-installer
 ```
 
-Provisionamento completo (atualização do Debian, Flatpak + Flathub e os 10 aplicativos) mais o tema:
+O lançador também funciona sem interface gráfica:
 
-```bash
-./scripts/install.sh --with-apps
-```
+| Comando | Efeito |
+|---|---|
+| `./b1n-dark-installer` | abre a Central |
+| `./b1n-dark-installer --full` | instalação completa no terminal: Debian atualizado, apps, tema e perfis |
+| `./b1n-dark-installer --theme` | só o tema e os perfis |
+| `./b1n-dark-installer --uninstall` | remove o tema (os apps continuam instalados) |
+| `./b1n-dark-installer --dry-run` | abre a Central em modo simulação, sem executar nada |
 
 Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as variáveis de sessão
 (apps Qt, grupo `wireshark`, permissões do Flatpak).
@@ -55,6 +89,8 @@ Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as v
 | `--no-flatpak` | não aplica overrides do Flatpak |
 | `--no-gtk-env` | não define `GTK_THEME=b1n-dark` nos apps Flatpak |
 | `--no-wallpaper` | mantém o papel de parede atual |
+| `--no-profiles` | não aplica os perfis visuais dos apps |
+| `--no-root` | nunca pede privilégios (a Central faz a parte de sistema via `pkexec`) |
 
 ### `scripts/setup-apps.sh`
 
@@ -70,8 +106,26 @@ sudo ./scripts/setup-apps.sh --skip hoptodesk,spotify
 sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 ```
 
+```bash
+sudo ./scripts/setup-apps.sh --remove discord,spotify
+```
+
 Etapas: `system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify`.
-Uma etapa que falha não interrompe as demais, e um resumo é exibido no final.
+Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
+os apps indicados (os repositórios configurados são mantidos).
+
+### `scripts/apply-app-profiles.sh`
+
+```bash
+./scripts/apply-app-profiles.sh --only vscode,flameshot
+```
+
+```bash
+./scripts/apply-app-profiles.sh --restore
+```
+
+Mescla os ajustes b1n nas configurações de VS Code, Chrome, Flameshot, Wireshark e DBeaver sem apagar
+as suas. O original de cada arquivo é salvo uma vez e restaurado com `--restore`.
 
 ### `scripts/uninstall.sh`
 
@@ -83,13 +137,19 @@ Uma etapa que falha não interrompe as demais, e um resumo é exibido no final.
 ./scripts/uninstall.sh --system
 ```
 
-Restaura os gsettings originais, remove o tema e o fontconfig, limpa os blocos gerenciados
-em `~/.config/gtk-{3.0,4.0}/gtk.css` e `~/.xsessionrc` e restaura os overrides do Flatpak.
+Restaura os gsettings originais e os perfis dos apps, remove o tema e o fontconfig, limpa os blocos
+gerenciados em `~/.config/gtk-{3.0,4.0}/gtk.css` e `~/.xsessionrc`, restaura qt5ct/qt6ct e os
+overrides do Flatpak. Depois disso, o HOME volta byte a byte ao estado anterior (verificado em teste).
 **Os aplicativos instalados não são removidos.**
 
 ## O que é instalado
 
 ```
+b1n-dark-installer                   lançador (Central, --full, --theme, --uninstall)
+installer/
+├── b1n_installer.py                 Central b1n (Python + GTK 3)
+├── catalog.json                     itens, categorias, método, detecção e dependências
+└── installer.css                    estilo da Central (mesma escala do tema)
 themes/b1n-dark/
 ├── index.theme                      Name=b1n dark · ButtonLayout=menu:minimize,maximize,close
 ├── cinnamon/cinnamon.css            painel, menus, applets, calendário, alt-tab, OSD, notificações
@@ -102,10 +162,14 @@ configs/
 ├── fontconfig/99-b1n-typography.conf
 ├── gtk/sharp-corners.css            → ~/.config/gtk-3.0/gtk.css e ~/.config/gtk-4.0/gtk.css
 ├── gtk/libadwaita-vars.css          → ~/.config/gtk-4.0/gtk.css (libadwaita ≥ 1.6)
-└── session/xsessionrc.sh            → ~/.xsessionrc (Qt segue o GTK)
+├── qt/b1n-dark.conf · b1n-dark.qss  → qt5ct/qt6ct (paleta de 21 papéis + QSS Fusion quadrado)
+├── apps/                            perfis do VS Code e do Flameshot
+└── session/xsessionrc.sh            → ~/.xsessionrc (QT_QPA_PLATFORMTHEME=qt5ct)
 scripts/
-├── install.sh · setup-apps.sh · uninstall.sh
-└── lib/common.sh
+├── install.sh · setup-apps.sh · uninstall.sh · apply-app-profiles.sh
+├── build-dist.sh                    gera o .deb e o .run em dist/
+└── lib/common.sh · lib/profile_tools.py
+tools/                               geradores (decoração Muffin, botões, paleta Qt)
 docs/
 └── app-overrides.md                 Chrome, VS Code, Discord, Spotify, DBeaver…
 ```
@@ -139,15 +203,34 @@ docs/
   em terminal, relógio do painel, calendário, OSD, campos de busca e colunas numéricas. Algarismos
   tabulares (`tnum`) e zero cortado (`zero`) são ativados via fontconfig.
 
+### Consistência entre toolkits
+
+A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perfil e a própria Central:
+
+| Uso | Fonte | Tamanho | Peso |
+|---|---|---|---|
+| texto de interface | IBM Plex Sans | 10 pt | 400 |
+| títulos de janela e de seção | IBM Plex Sans | 10 pt | 500 / 600 |
+| texto secundário | IBM Plex Sans | 9 pt | 400 |
+| código, terminal, logs, relógio | JetBrains Mono | 10 / 9,5 pt | 400 |
+| rótulos técnicos (subtítulo, status, badges) | JetBrains Mono | 8,5 pt | 400 / 500 |
+| destaque (OSD, títulos grandes) | IBM Plex Sans | 20 pt | 600 |
+
+- **Botões de janela idênticos** em SSD (Muffin), CSD GTK 3, CSD GTK 4 e libadwaita: glifos SVG de 1px,
+  hover `#252d34` e fechar vermelho.
+- **Estados iguais em todos os toolkits:** ação sugerida e switches em ciano, destrutiva em vermelho,
+  seleção em âmbar. Janelas sem foco mantêm as superfícies e só esmaecem texto e seleção (`#8a6528`).
+- **Bordas:** janela com foco `#3a4550`, sem foco `#2a323a`, igual no Muffin e nas janelas CSD.
+
 ## Padronização `.deb` × Flatpak
 
 | Camada | Mecanismo |
 |---|---|
 | Apps GTK 3 (`.deb`) | tema `b1n-dark` via gsettings + `~/.config/gtk-3.0/gtk.css` |
 | Apps GTK 4 / libadwaita | `~/.config/gtk-4.0/gtk.css` (cores nomeadas + variáveis CSS) e `color-scheme=prefer-dark` |
-| Apps Qt (qBittorrent, Wireshark, Flameshot) | `QT_QPA_PLATFORMTHEME=gtk3` + `qt{5,6}-gtk-platformtheme` |
+| Apps Qt (qBittorrent, Wireshark, Flameshot) | `QT_QPA_PLATFORMTHEME=qt5ct` (vale para Qt 5 e Qt 6) + paleta e QSS b1n em `qt5ct`/`qt6ct`. O platformtheme `gtk3` não entrega paleta ao Qt 5, por isso não é usado |
 | Apps Flatpak | `flatpak override` com leitura de `~/.themes`, `~/.icons`, `xdg-data/{themes,icons}`, `xdg-config/gtk-{3.0,4.0}` e `xdg-config/fontconfig`, mais `GTK_THEME=b1n-dark` |
-| Electron/Chromium (Chrome, VS Code, Discord, Spotify) | ajustes por app em [`docs/app-overrides.md`](docs/app-overrides.md) |
+| Electron/Chromium (Chrome, VS Code, Discord, Spotify) | perfis automáticos (VS Code, Chrome) e ajustes manuais em [`docs/app-overrides.md`](docs/app-overrides.md) |
 
 > **Por que não `--filesystem=/usr/share/themes`?** O Flatpak reserva `/usr` para o runtime e não monta
 > esse caminho do host dentro do sandbox (o override é aceito, mas não tem efeito). Por isso o tema é sempre
@@ -175,7 +258,8 @@ docs/
 ## Requisitos
 
 - Debian 12 (bookworm) ou 13 (trixie) com Cinnamon (`task-cinnamon-desktop`)
-- `sudo` configurado para o seu usuário
+- `sudo` configurado para o seu usuário (modo terminal) ou `pkexec` (Central)
+- Central: `python3-gi` e `gir1.2-gtk-3.0` (dependências do `.deb`; o lançador oferece instalar)
 - Pacotes ausentes em uma versão (ex.: `software-properties-common` no trixie) são detectados e pulados com aviso.
 
 ## Licença
