@@ -12,7 +12,8 @@
 #   --icons TEMA    nordzy-teal (padrão: Nordzy escuro, pastas petróleo),
 #                   nordzy (pastas azul Nord) ou papirus (Papirus-Dark)
 #   --no-xfce       não aplica janelas, painéis, terminal e fundo do Xfce
-#   --no-wallpaper  mantém o papel de parede e a tela de bloqueio atuais
+#   --no-wallpaper  mantém o papel de parede atual
+#   --keep-power    não mexe na energia (suspensão, tampa, tela)
 #   --no-flatpak    não aplica overrides do Flatpak
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos apps Flatpak
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
@@ -49,6 +50,7 @@ while [[ $# -gt 0 ]]; do
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
         --no-xfce|--no-plasma) DO_XFCE=0 ;;
         --no-wallpaper) XFCE_ARGS+=(--no-wallpaper) ;;
+        --keep-power)   XFCE_ARGS+=(--keep-power) ;;
         --no-flatpak)   DO_FLATPAK=0 ;;
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-profiles)  DO_PROFILES=0 ;;

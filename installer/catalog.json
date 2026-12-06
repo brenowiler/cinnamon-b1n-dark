@@ -180,6 +180,20 @@
       "removable": true
     },
     {
+      "id": "power",
+      "kind": "root",
+      "category": "sistema",
+      "name": "Tampa e suspensão",
+      "monogram": "Pw",
+      "summary": "Fechar a tampa do notebook não suspende nem apaga a tela",
+      "description": "Configura o systemd-logind para ignorar a tampa (na tomada, na bateria e com monitor externo) e não suspender por inatividade. A parte da sessão (tela que não apaga nem bloqueia sozinha) vem com o tema. Suspender pelo menu continua funcionando. Sai ao remover.",
+      "method": "systemd-logind",
+      "check": {
+        "file": "/etc/systemd/logind.conf.d/90-b1n-lid.conf"
+      },
+      "removable": true
+    },
+    {
       "id": "chrome",
       "kind": "root",
       "category": "internet",

@@ -5,6 +5,7 @@
 #   apply-xfce.sh                 tema + layout macOS (padrão)
 #   apply-xfce.sh --layout keep   só o tema; painéis ficam como estão
 #   apply-xfce.sh --restore       volta tudo ao estado anterior
+#   apply-xfce.sh --keep-power    não mexe na energia (suspensão, tampa, tela)
 #
 # Tema: GTK b1n-dark, janelas b1n-dark (xfwm4: barra de 24 px, contorno de
 # 1 px, — □ × à direita), fontes IBM Plex Sans / JetBrains Mono, ícones,
@@ -18,6 +19,10 @@
 # Antes da primeira mudança, os canais tocados e ~/.config/xfce4/panel são
 # salvos em ~/.local/state/b1n-dark/backup/ e o --restore os devolve.
 #
+# Energia (notebook): nunca suspende por inatividade, a tela não apaga nem
+# bloqueia sozinha e fechar a tampa não faz nada (a parte do sistema, o
+# systemd-logind, fica na etapa "power" do setup-apps.sh).
+#
 # Variáveis: ICON_THEME (padrão: o instalado pelo install.sh, senão Papirus-Dark)
 # ==========================================================================
 set -euo pipefail
@@ -29,12 +34,14 @@ ACTION=apply
 B1N_ARGS=("$@")
 LAYOUT=mac
 DO_WALLPAPER=1
+DO_POWER=1
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --restore)      ACTION=restore ;;
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --no-wallpaper) DO_WALLPAPER=0 ;;
+        --keep-power)   DO_POWER=0 ;;
         -h|--help)      sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
@@ -53,7 +60,8 @@ WALL_DIR="$DATA/backgrounds/b1n-dark"
 STATE_LAYOUT="$B1N_STATE_DIR/xfce-layout"
 
 # canais do xfconf que este script altera (o XML de cada um é salvo uma vez)
-CHANNELS=(xsettings xfwm4 xfce4-panel xfce4-desktop xfce4-terminal thunar xfce4-notifyd)
+CHANNELS=(xsettings xfwm4 xfce4-panel xfce4-desktop xfce4-terminal thunar xfce4-notifyd
+          xfce4-power-manager xfce4-screensaver)
 
 # ------------------------------------------------------------ xfconf ---
 xq() { xfconf-query "$@" 2>/dev/null; }
@@ -161,6 +169,39 @@ apply_settings() {
     ok "notificações b1n · terminal JetBrains Mono 11 com a paleta b1n · Thunar em detalhes"
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi
+    if [[ $DO_POWER -eq 1 ]]; then apply_power; fi
+}
+
+# Energia: o notebook fica sempre ligado e com a tela acesa, inclusive com a
+# tampa fechada (monitor externo). Suspender continua possível pelo botão de
+# sair. Valores do xfce4-power-manager: lid-action 0 = nada (com
+# logind-handle-lid-switch, quem decide é o logind, configurado para ignorar);
+# inactivity 14 = nunca; dpms/blank 0 = nunca.
+apply_power() {
+    step "Energia (suspensão, tampa e tela)"
+    local pm=/xfce4-power-manager k
+    for k in on-ac on-battery; do
+        xfset xfce4-power-manager "$pm/lid-action-$k" uint 0
+        xfset xfce4-power-manager "$pm/inactivity-$k" uint 14
+        xfset xfce4-power-manager "$pm/blank-$k" int 0
+        xfset xfce4-power-manager "$pm/dpms-$k-sleep" uint 0
+        xfset xfce4-power-manager "$pm/dpms-$k-off" uint 0
+    done
+    xfset xfce4-power-manager "$pm/logind-handle-lid-switch" bool true
+    xfset xfce4-power-manager "$pm/dpms-enabled" bool false
+    xfset xfce4-power-manager "$pm/presentation-mode" bool false
+    # protetor de tela do Xfce: não escurece nem bloqueia por inatividade
+    xfset xfce4-screensaver /saver/enabled bool false
+    xfset xfce4-screensaver /saver/idle-activation/enabled bool false
+    xfset xfce4-screensaver /lock/enabled bool false
+    # protetor de tela do próprio X (usado quando não há gerenciador de energia)
+    if have xset && [[ -n "${DISPLAY:-}" ]]; then xset s off -dpms 2>/dev/null || true; fi
+    if [[ -f /etc/systemd/logind.conf.d/90-b1n-lid.conf ]]; then
+        ok "sem suspensão por inatividade · tela sempre acesa · tampa fechada não faz nada"
+    else
+        ok "sem suspensão por inatividade · tela sempre acesa · tampa: ação do Xfce desligada"
+        warn "falta a parte do sistema para a tampa: sudo scripts/setup-apps.sh --only power --no-upgrade"
+    fi
 }
 
 wallpaper_file() {

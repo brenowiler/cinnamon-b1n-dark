@@ -85,8 +85,20 @@ if [[ $XFCONF_OK -eq 1 ]]; then
     fi
     if xfconf-query -c xfce4-desktop -lv 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "mapa tático"
     else r_warn "papel de parede" "não é o mapa tático (opção --no-wallpaper ou alterado depois)"; fi
+    pm=/xfce4-power-manager
+    if [[ "$(xq xfce4-power-manager $pm/inactivity-on-ac)" == 14 && "$(xq xfce4-power-manager $pm/dpms-enabled)" == false \
+          && "$(xq xfce4-power-manager $pm/lid-action-on-battery)" == 0 ]]; then
+        r_ok "energia (sessão)" "sem suspensão por inatividade, tela sempre acesa"
+    else
+        r_warn "energia (sessão)" "suspensão/tela no padrão do Xfce · $fix_xfce"
+    fi
 else
     r_na "tema do Xfce" "xfconf indisponível nesta sessão"
+fi
+if grep -qs '^HandleLidSwitch=ignore' /etc/systemd/logind.conf.d/90-b1n-lid.conf; then
+    r_ok "tampa do notebook" "fechar não suspende nem desliga (logind)"
+else
+    r_warn "tampa do notebook" "padrão do sistema (suspende) · sudo scripts/setup-apps.sh --only power --no-upgrade"
 fi
 grep -qs 'QT_QPA_PLATFORMTHEME=qt5ct' "$HOME/.xsessionrc" && r_ok "apps Qt" "qt5ct/qt6ct pelo ~/.xsessionrc" \
     || r_fail "apps Qt" "bloco do ~/.xsessionrc ausente · $fix_theme"

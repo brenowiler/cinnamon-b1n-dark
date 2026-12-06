@@ -15,6 +15,7 @@
 #                              Telegram, OBS Studio
 #   4. Navegadores: Firefox e Chrome seguem o tema do sistema (políticas)
 #   5. Tela de login (LightDM GTK) com o tema e o papel de parede b1n
+#   6. Energia: fechar a tampa do notebook não suspende nem desliga a tela
 #
 # Cada etapa roda isolada: o primeiro comando que falha encerra só aquela
 # etapa (com o comando e a linha no log) e as demais continuam. Toda a saída
@@ -30,9 +31,10 @@
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
-#         claude browsers login
+#         claude browsers login power
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
-#         tema do sistema) · login (LightDM com o tema b1n e o mapa tático)
+#         tema do sistema) · login (LightDM com o tema b1n e o mapa tático) ·
+#         power (tampa fechada não suspende: systemd-logind)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
 # ==========================================================================
@@ -41,7 +43,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -532,6 +534,33 @@ browsers_restore() {
     b1n_json_restore_owned "$CHROME_INITIAL"
 }
 
+# Energia: quem age na tampa do notebook é o systemd-logind (também na tela
+# de login e sem sessão aberta). Aqui ele passa a ignorar a tampa, na tomada,
+# na bateria e com monitor externo; e não suspende por inatividade. Suspender
+# pelo menu continua funcionando. A parte da sessão (tela que não apaga,
+# Xfce sem ação na tampa) é do apply-xfce.sh. Remover: --remove power
+LOGIND_CONF=/etc/systemd/logind.conf.d/90-b1n-lid.conf
+step_power() {
+    install -d -m 0755 "$(dirname "$LOGIND_CONF")"
+    cat > "$LOGIND_CONF" <<'CONF'
+# b1n-dark (gerado por setup-apps.sh; remova com --remove power)
+# Fechar a tampa do notebook não suspende, não hiberna e não desliga.
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+IdleAction=ignore
+CONF
+    chmod 0644 "$LOGIND_CONF"
+    # o logind relê a configuração com SIGHUP, sem derrubar as sessões
+    systemctl kill -s HUP systemd-logind 2>/dev/null || true
+    ok "tampa fechada: nada acontece (na tomada, na bateria e com monitor externo) · vale por completo após reiniciar"
+}
+power_restore() {
+    rm -f "$LOGIND_CONF"
+    systemctl kill -s HUP systemd-logind 2>/dev/null || true
+}
+
 # Tela de login: LightDM GTK Greeter com o tema b1n-dark, ícones Papirus-Dark,
 # IBM Plex Sans e o mapa tático. O greeter roda como o usuário lightdm, então
 # tema e imagem vão para pastas do sistema. Remover: --remove login
@@ -605,6 +634,7 @@ remove_app() {
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
         login|sddm) login_restore ;;
         browsers)  browsers_restore ;;
+        power)     power_restore ;;
         contrib)   contrib_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac

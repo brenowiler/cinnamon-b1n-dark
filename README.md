@@ -153,6 +153,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--icons TEMA` | `nordzy-teal` *(padrão: Nordzy escuro, pastas petróleo)*, `nordzy` (pastas azul Nord) ou `papirus` |
 | `--no-xfce` | não mexe no Xfce (janelas, painéis, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
+| `--keep-power` | não mexe na energia (suspensão, tampa, tela) |
 | `--no-flatpak` | não aplica overrides do Flatpak |
 | `--no-gtk-env` | não define `GTK_THEME=b1n-dark` nos apps Flatpak |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
@@ -174,7 +175,9 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 
 Aplica só a parte do Xfce, toda pelo `xfconf` (o mesmo caminho das Configurações do Xfce): tema GTK,
 ícones e fontes (xsettings), janelas b1n-dark (xfwm4), notificações, xfce4-terminal com a paleta b1n,
-Thunar em detalhes, papel de parede em todos os monitores e áreas de trabalho, e o layout. O
+Thunar em detalhes, papel de parede em todos os monitores e áreas de trabalho, energia e o layout.
+Na energia, o notebook nunca suspende por inatividade, a tela não apaga nem bloqueia sozinha e o Xfce
+não age na tampa (quem decide é o logind, etapa `power`); `--keep-power` deixa a energia como está. O
 `install.sh` já o chama.
 
 **Layout macOS** (painéis nativos do Xfce):
@@ -207,7 +210,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove discord,spotify
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login`.
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power`.
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -225,6 +228,11 @@ A etapa `login` deixa a **tela de login** (LightDM GTK Greeter) no tema b1n: tem
 IBM Plex Sans e o mapa tático de fundo, por um arquivo próprio em
 `/usr/share/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf` (a configuração original fica intacta).
 `--remove login` desfaz.
+
+A etapa `power` é para notebook: **fechar a tampa não faz nada** (não suspende, não hiberna, não
+desliga), na tomada, na bateria e com monitor externo, e o sistema não suspende por inatividade. Fica em
+`/etc/systemd/logind.conf.d/90-b1n-lid.conf`, que vale também na tela de login. Suspender pelo menu de
+sair continua funcionando. `--remove power` desfaz.
 
 ### `scripts/apply-app-profiles.sh`
 
