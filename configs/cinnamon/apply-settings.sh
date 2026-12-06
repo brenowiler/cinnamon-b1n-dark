@@ -158,6 +158,9 @@ apply() {
     # datas na fonte da interface (algarismos tabulares já alinham as colunas)
     gset org.nemo.preferences date-font-choice      "'no-mono'"
     gset org.nemo.window-state sidebar-width        200
+    # barra lateral em árvore (pasta pessoal e sistema de arquivos expandidos)
+    gset org.nemo.window-state side-pane-view       "'tree'"
+    gset org.nemo.window-state start-with-sidebar   true
     # xed (editor do Mint): esquema b1n-dark e a fonte monoespaçada do sistema
     gset org.x.editor.preferences.editor scheme           "'b1n-dark'"
     gset org.x.editor.preferences.editor use-default-font true

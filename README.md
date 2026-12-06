@@ -210,6 +210,9 @@ docs/
   e abaixo em tabelas), como nos painéis de rastreamento. Texto selecionado continua com fundo âmbar.
 - **Filtros e alternâncias ligados:** "chip" com fundo petróleo e texto ciano (`filter.English`).
 - **Status:** verde para ok, amarelo para aviso e vermelho para erro, no GTK, no terminal e no VS Code.
+- **Barra de título fina:** 26 px nas janelas do Muffin e 28 px nas barras CSD. O Muffin do Cinnamon 6
+  desenha as decorações a partir do CSS do GTK 3 (`headerbar.titlebar.default-decoration`); o
+  `metacity-theme-3.xml` fica para versões antigas do Cinnamon.
 - **Botões de janela:** à direita, `menu:minimize,maximize,close`, com traço de 1px (— □ ×). O fechar fica
   vermelho no hover.
 - **Tipografia:** *IBM Plex Sans* (fallback: Inter) na interface e *JetBrains Mono* (fallback: IBM Plex Mono)
@@ -285,6 +288,8 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 
 - **Nemo** abre as pastas em **lista**, no tamanho 1:1 e igual em todas as pastas (ignora o zoom guardado
   por pasta), com datas na mesma fonte da interface e ícones Kora.
+  A barra lateral abre em **árvore** (pasta pessoal, favoritos e sistema de arquivos), expandindo o
+  caminho até a pasta atual.
 - **xed** (editor do Mint) usa o esquema `b1n-dark` e a fonte monoespaçada do sistema, sem minimapa.
   O esquema também é instalado para GtkSourceView 3, 4 e 5 (gedit, Mousepad e outros).
 - **Tela de login** (etapa `mint`): o slick-greeter do Mint passa a usar o tema b1n dark, os ícones,

@@ -118,7 +118,7 @@ headerbar, .titlebar:not(headerbar) {
   border: none;
   border-bottom: 1px solid @b1n_border;
   box-shadow: none;
-  min-height: 34px;
+  min-height: 28px;
   padding: 0 6px;
 }
 headerbar:backdrop, .titlebar:backdrop {
@@ -770,3 +770,20 @@ label.warning { color: @b1n_yellow; }
 label.error { color: @b1n_red; }
 levelbar block.high, levelbar block.full { background-color: @b1n_green; }
 levelbar block.low { background-color: @b1n_yellow; }
+
+/* --------------------------------------------------------------------------
+ * Barra de título fina (Muffin desenha as janelas SSD a partir destes nós:
+ * window.ssd decoration headerbar.titlebar.default-decoration button.titlebutton)
+ * -------------------------------------------------------------------------- */
+headerbar.default-decoration, .titlebar.default-decoration {
+  min-height: 0;
+  padding: 2px 4px 2px 10px;
+}
+headerbar.default-decoration button.titlebutton,
+.titlebar.default-decoration button.titlebutton {
+  min-height: 20px;
+  min-width: 26px;
+  margin: 0;
+  padding: 0;
+}
+headerbar.default-decoration .title { margin: 0; }

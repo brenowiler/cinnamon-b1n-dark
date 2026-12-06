@@ -121,7 +121,7 @@ headerbar {
   color: @b1n_fg;
   border-bottom: 1px solid @b1n_border;
   box-shadow: none;
-  min-height: 34px;
+  min-height: 28px;
 }
 headerbar:backdrop { background: @b1n_bg0; color: @b1n_fg_dim; }
 
