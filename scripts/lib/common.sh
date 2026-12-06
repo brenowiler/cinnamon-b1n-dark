@@ -131,6 +131,10 @@ b1n_flatpak_override_args() {
         --filesystem="xdg-config/gtk-3.0:ro"
         --filesystem="xdg-config/gtk-4.0:ro"
         --filesystem="xdg-config/fontconfig:ro"
+        # Qt em sandbox (OBS, Telegram…) segue a escala do Cinnamon, como no host
+        --env=QT_ENABLE_HIGHDPI_SCALING=1
+        --env=QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough
+        --env=QT_AUTO_SCREEN_SCALE_FACTOR=0
     )
     if [[ "${B1N_FLATPAK_GTK_THEME_ENV:-1}" == "1" ]]; then
         args+=(--env=GTK_THEME="$B1N_THEME_NAME")
