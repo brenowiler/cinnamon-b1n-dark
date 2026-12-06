@@ -2,12 +2,12 @@
 # ==========================================================================
 # b1n dark — instalação completa (aplicativos + tema), em fases.
 #
-#   Fase 0  Pré-verificação   Debian 13, sessão Plasma 6, sudo, internet,
+#   Fase 0  Pré-verificação   Debian 13, sessão Xfce, sudo, internet,
 #                             disco. Para aqui se algo impedir a instalação.
 #   Fase 1  Sistema e apps    apt update/full-upgrade, pacotes base, Flatpak,
-#                             aplicativos, políticas dos navegadores, SDDM
-#   Fase 2  Tema              GTK, fontes, ícones, Flatpak, KDE Plasma
-#                             (cores, estilo, decoração, layout macOS)
+#                             aplicativos, políticas dos navegadores, LightDM
+#   Fase 2  Tema              GTK, fontes, ícones, Qt, Flatpak, Xfce
+#                             (janelas, painéis, terminal, layout macOS)
 #   Fase 3  Perfis dos apps   Firefox, Chrome, VS Code, Flameshot…
 #   Fase 4  Conferência       verify.sh: cada item com OK / AVISO / FALHA
 #
@@ -75,20 +75,24 @@ preflight() {
     elif [[ "$id" == debian ]]; then pre_warn "Debian ${ver:-testing/sid}: o projeto é testado no 13"
     else pre_warn "sistema '${id:-?}': o projeto é feito para o Debian 13"; fi
 
-    if [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] && pgrep -u "$EUID" -x plasmashell >/dev/null 2>&1; then
-        pv="$(timeout 5 plasmashell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1)"
-        if [[ "${pv%%.*}" -ge 6 ]] 2>/dev/null; then pre_ok "sessão Plasma $pv (${XDG_SESSION_TYPE:-?})"
-        else pre_warn "Plasma ${pv:-?}: o tema foi feito para o Plasma 6"; fi
+    if [[ "${XDG_CURRENT_DESKTOP:-}" == *XFCE* ]] && xfconf-query -c xsettings -l >/dev/null 2>&1; then
+        pv="$(timeout 5 xfce4-session --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
+        case "$pv" in
+            4.18*|4.2*) pre_ok "sessão Xfce $pv (${XDG_SESSION_TYPE:-x11})" ;;
+            *) pre_warn "Xfce ${pv:-?}: o tema foi feito para o Xfce 4.18/4.20" ;;
+        esac
+        [[ "${XDG_SESSION_TYPE:-}" == wayland ]] && pre_warn "sessão Wayland do Xfce é experimental: use a sessão X11 (padrão)"
     else
-        pre_block "rode dentro de uma sessão KDE Plasma (agora: ${XDG_CURRENT_DESKTOP:-sem sessão gráfica}); o tema e o layout precisam do plasmashell em execução"
+        pre_block "rode dentro de uma sessão Xfce (agora: ${XDG_CURRENT_DESKTOP:-sem sessão gráfica}); painéis e janelas precisam do xfconf em execução"
     fi
 
     have python3 && pre_ok "python3" || pre_block "python3 ausente: sudo apt install python3"
     have curl && pre_ok "curl" || { [[ $DO_APPS -eq 1 ]] && pre_warn "curl ausente: será instalado na fase 1" || pre_block "curl ausente: sudo apt install curl"; }
-    if have kwriteconfig6; then pre_ok "kwriteconfig6"
-    elif have kwriteconfig5; then pre_warn "só o kwriteconfig5 (Plasma 5): usando ele"
-    elif [[ $DO_APPS -eq 1 ]]; then pre_warn "kwriteconfig6 ausente: será instalado na fase 1 (libkf6config-bin)"
-    else pre_block "kwriteconfig6 ausente: sudo apt install libkf6config-bin"; fi
+    if have xfconf-query; then pre_ok "xfconf-query"
+    else pre_block "xfconf-query ausente: sudo apt install xfconf"; fi
+    if compgen -G "/usr/lib/*/xfce4/panel/plugins/libdocklike.so" >/dev/null; then pre_ok "dock (xfce4-docklike-plugin)"
+    elif [[ $DO_APPS -eq 1 ]]; then pre_warn "xfce4-docklike-plugin ausente: será instalado na fase 1"
+    else pre_warn "xfce4-docklike-plugin ausente: a dock usa lançadores + lista de tarefas"; fi
 
     local avail
     avail="$(df -BG --output=avail / 2>/dev/null | tail -1 | tr -dc 0-9)"
@@ -121,11 +125,11 @@ preflight() {
 plan() {
     step "Plano"
     if [[ $DO_APPS -eq 1 ]]; then
-        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, SDDM${SKIP:+ (pulando: $SKIP)}"
+        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, LightDM${SKIP:+ (pulando: $SKIP)}"
     else
         echo "  1. Sistema e apps: pulada (--skip-apps)"
     fi
-    echo "  2. Tema: GTK, fontes, ícones ($ICONS), KDE Plasma, layout $LAYOUT"
+    echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, Xfce, layout $LAYOUT"
     echo "  3. Perfis: Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver"
     echo "  4. Conferência"
     echo "  Log completo: $B1N_LOG_FILE"

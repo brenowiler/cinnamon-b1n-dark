@@ -1,0 +1,19 @@
+/* b1n dark — notificações (xfce4-notifyd) */
+#XfceNotifyWindow {
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+  border-left: 3px solid #2ec4b6;
+  border-radius: 0;
+  box-shadow: none;
+  color: #d5dbe0;
+}
+#XfceNotifyWindow:hover { border-color: #3a4550; border-left-color: #e0a23a; }
+#XfceNotifyWindow label#summary { font-weight: 600; color: #d5dbe0; }
+#XfceNotifyWindow label#body { color: #8b97a2; }
+#XfceNotifyWindow button {
+  background: #1e252b; border: 1px solid #3a4550; border-radius: 0;
+  color: #d5dbe0; box-shadow: none; text-shadow: none;
+}
+#XfceNotifyWindow button:hover { background: #252d34; border-color: #e0a23a; }
+#XfceNotifyWindow progressbar trough { background: #252d34; border: none; border-radius: 0; min-height: 4px; }
+#XfceNotifyWindow progressbar progress { background: #2ec4b6; border: none; border-radius: 0; min-height: 4px; }

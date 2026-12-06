@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — desinstalador. Devolve o KDE Plasma ao estado anterior.
+# b1n dark — desinstalador. Devolve o Xfce ao estado anterior.
 #
-# Uso: scripts/uninstall.sh [--keep-plasma]
-#   --keep-plasma   mantém cores, estilo, decoração e layout do Plasma
+# Uso: scripts/uninstall.sh [--keep-xfce]
+#   --keep-xfce     mantém janelas, painéis, terminal e fundo do Xfce
 #
-# Restaura os arquivos de configuração salvos na instalação (KDE, GTK,
-# Flatpak, perfis de apps), remove o tema GTK, os ícones b1n e os arquivos
-# do tema KDE. Os aplicativos instalados não são removidos.
+# Restaura as configurações salvas na instalação (xfconf, painel, GTK, Qt,
+# Flatpak, perfis de apps), remove o tema GTK/xfwm4 e os ícones b1n.
+# Os aplicativos instalados não são removidos.
 # ==========================================================================
 set -euo pipefail
 
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-KEEP_PLASMA=0
+KEEP_XFCE=0
 for arg in "$@"; do
     case "$arg" in
-        --keep-plasma) KEEP_PLASMA=1 ;;
+        --keep-xfce|--keep-plasma) KEEP_XFCE=1 ;;
         -h|--help) sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $arg" ;;
     esac
@@ -29,9 +29,9 @@ ROOT="$B1N_PROJECT_ROOT"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 
-# ---------------------------------------------------------- 1. Plasma ---
-if [[ $KEEP_PLASMA -eq 0 ]]; then
-    bash "$ROOT/scripts/apply-plasma.sh" --restore
+# ------------------------------------------------------------ 1. Xfce ---
+if [[ $KEEP_XFCE -eq 0 ]]; then
+    bash "$ROOT/scripts/apply-xfce.sh" --restore
 fi
 
 # ------------------------------------------------- 2. perfis de apps ---
@@ -80,6 +80,16 @@ for v in gtksourceview-3.0 gtksourceview-4 gtksourceview-5; do
     rm -f "$DATA/$v/styles/b1n-dark.xml"
     rmdir "$DATA/$v/styles" "$DATA/$v" 2>/dev/null || true
 done
+
+step "Restaurando configuração Qt (qt5ct/qt6ct)"
+for q in qt5ct qt6ct; do
+    rm -f "$CFG/$q/colors/b1n-dark.conf" "$CFG/$q/qss/b1n-dark.qss" \
+          "$CFG/$q/assets/check.svg" "$CFG/$q/assets/radio.svg" "$CFG/$q/assets/arrow-down.svg"
+    rmdir "$CFG/$q/colors" "$CFG/$q/qss" "$CFG/$q/assets" 2>/dev/null || true
+    if restore_backup "$CFG/$q/$q.conf" "$q-conf"; then ok "$q restaurado"; fi
+    rmdir "$CFG/$q" 2>/dev/null || true
+done
+if [[ -f "$HOME/.xsessionrc" ]]; then strip_shell_block "$HOME/.xsessionrc"; ok "bloco b1n-dark removido de ~/.xsessionrc"; fi
 
 # ------------------------------------------------------- 6. Flatpak ---
 step "Restaurando overrides do Flatpak"

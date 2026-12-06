@@ -1,0 +1,80 @@
+/* ==========================================================================
+ * b1n dark — Xfce: painel (barra superior e dock), menu Whisker, docklike e
+ * Alt+Tab do xfwm4. Vai em ~/.config/gtk-3.0/gtk.css (prioridade de usuário):
+ * os plugins externos do painel recebem estilo do próprio painel com
+ * prioridade de aplicativo, que venceria as regras do tema GTK.
+ * O fundo de cada painel vem do xfconf (apply-xfce.sh).
+ * ========================================================================== */
+#XfcePanelWindow { border: 1px solid alpha(#3a4550, 0.85); }
+.xfce4-panel.background:not(#XfcePanelWindow) { border: none; border-bottom: 1px solid alpha(#3a4550, 0.85); }
+.xfce4-panel, .xfce4-panel label { color: #d5dbe0; text-shadow: none; }
+.xfce4-panel button, #XfcePanelWindow button, .xfce4-panel button.flat {
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 6px;
+  margin: 0;
+  min-height: 0;
+  color: #d5dbe0;
+}
+.xfce4-panel button:hover { background-color: #252d34; }
+.xfce4-panel button:active, .xfce4-panel button:checked {
+  background-color: #1e252b;
+  box-shadow: inset 0 -2px #e0a23a;
+  color: #d5dbe0;
+}
+.xfce4-panel button:checked:hover { background-color: #252d34; }
+#clock-button label, .xfce4-panel #clock-button { color: #d5dbe0; font-feature-settings: "tnum"; }
+
+/* menus e popups abertos pelo painel */
+.xfce4-panel menu, #whiskermenu-window {
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+  border-radius: 0;
+}
+#whiskermenu-window entry {
+  background-color: #121619;
+  border: 1px solid #3a4550;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 28px;
+}
+#whiskermenu-window entry:focus { border-color: #e0a23a; }
+#whiskermenu-window treeview, #whiskermenu-window iconview,
+#whiskermenu-window scrolledwindow, #whiskermenu-window viewport { background-color: #181d22; }
+#whiskermenu-window treeview:selected, #whiskermenu-window iconview:selected,
+#whiskermenu-window treeview:hover {
+  background-color: #2f3a42;
+  color: #d5dbe0;
+  box-shadow: inset 2px 0 #e0a23a;
+}
+#whiskermenu-window button {
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #8b97a2;
+  padding: 4px 8px;
+}
+#whiskermenu-window button:hover { background-color: #252d34; color: #d5dbe0; }
+#whiskermenu-window button:checked { background-color: #1e252b; color: #d5dbe0; box-shadow: inset 2px 0 #e0a23a; }
+
+/* dock (docklike e lista de tarefas) */
+.xfce4-panel .docklike-plugin button, .xfce4-panel .tasklist button { padding: 0 4px; }
+.xfce4-panel .tasklist button:checked { box-shadow: inset 0 -2px #e0a23a; }
+.xfce4-panel .docklike-plugin button:hover { background-color: alpha(#d5dbe0, 0.08); }
+
+/* janelas de diálogo do xfwm4 (alternar janelas com Alt+Tab) */
+#xfwm-tabwin, .xfwm-tabwin {
+  background-color: #181d22;
+  border: 1px solid #3a4550;
+  border-radius: 0;
+  padding: 12px;
+}
+#xfwm-tabwin button:checked, .xfwm-tabwin button:checked,
+#xfwm-tabwin button:hover, .xfwm-tabwin button:hover {
+  background-color: #2f3a42;
+  box-shadow: inset 0 -2px #e0a23a;
+  border-radius: 0;
+}

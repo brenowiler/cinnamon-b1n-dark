@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — instalador do tema para KDE Plasma 6 (Debian 13). Idempotente.
+# b1n dark — instalador do tema para Xfce (Debian 13). Idempotente.
 #
 # Uso: scripts/install.sh [opções]
 #
 #   --with-apps     antes do tema, roda scripts/setup-apps.sh (atualização do
 #                   sistema, Flatpak + Flathub, aplicativos e tela de login)
-#   --layout MODO   mac (padrão: barra fina no topo + dock flutuante embaixo)
-#                   ou keep (mantém os painéis do Plasma como estão)
+#   --layout MODO   mac (padrão: barra fina no topo + dock embaixo)
+#                   ou keep (mantém os painéis do Xfce como estão)
 #   --no-layout     o mesmo que --layout keep
 #   --icons TEMA    nordzy-teal (padrão: Nordzy escuro, pastas petróleo),
 #                   nordzy (pastas azul Nord) ou papirus (Papirus-Dark)
-#   --no-plasma     não aplica cores, estilo, decoração e layout do Plasma
+#   --no-xfce       não aplica janelas, painéis, terminal e fundo do Xfce
 #   --no-wallpaper  mantém o papel de parede e a tela de bloqueio atuais
 #   --no-flatpak    não aplica overrides do Flatpak
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos apps Flatpak
@@ -20,7 +20,7 @@
 #                   que executa a parte de sistema via pkexec)
 #   -h, --help      mostra esta ajuda
 #
-# Rode como seu usuário, dentro da sessão Plasma (o sudo é pedido só quando
+# Rode como seu usuário, dentro da sessão Xfce (o sudo é pedido só quando
 # necessário). Pode ser executado várias vezes: sempre converge para o mesmo
 # estado. Reverter: scripts/uninstall.sh
 # ==========================================================================
@@ -30,13 +30,13 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 WITH_APPS=0
-DO_PLASMA=1
+DO_XFCE=1
 DO_FLATPAK=1
 DO_PROFILES=1
 NO_ROOT=0
 LAYOUT="${LAYOUT:-mac}"
 ICONS="${ICONS:-nordzy-teal}"
-PLASMA_ARGS=()
+XFCE_ARGS=()
 B1N_ARGS=("$@")
 
 usage() { sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; }
@@ -47,8 +47,8 @@ while [[ $# -gt 0 ]]; do
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
-        --no-plasma)    DO_PLASMA=0 ;;
-        --no-wallpaper) PLASMA_ARGS+=(--no-wallpaper) ;;
+        --no-xfce|--no-plasma) DO_XFCE=0 ;;
+        --no-wallpaper) XFCE_ARGS+=(--no-wallpaper) ;;
         --no-flatpak)   DO_FLATPAK=0 ;;
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-profiles)  DO_PROFILES=0 ;;
@@ -72,8 +72,8 @@ run_part() { # nome comando...
     if "$@"; then PART[$name]=ok; else PART[$name]="FALHOU ($?)"; warn "$name falhou; seguindo com o resto"; fi
 }
 check_debian
-if [[ "${XDG_CURRENT_DESKTOP:-}" != *KDE* ]]; then
-    warn "Sessão atual não é KDE Plasma (${XDG_CURRENT_DESKTOP:-desconhecida}): o visual do Plasma vale quando você entrar nele."
+if [[ "${XDG_CURRENT_DESKTOP:-}" != *XFCE* ]]; then
+    warn "Sessão atual não é Xfce (${XDG_CURRENT_DESKTOP:-desconhecida}): painéis e janelas do Xfce valem quando você entrar nele."
 fi
 
 ROOT="$B1N_PROJECT_ROOT"
@@ -115,7 +115,7 @@ fi
 
 # ------------------------------------------------------- 3. tema GTK ---
 # Apps GTK (Firefox, Chrome, GIMP, apps GNOME e Flatpak) com o mesmo visual.
-step "Tema GTK 3/4 (apps não-KDE)"
+step "Tema GTK 3/4 e xfwm4"
 mkdir -p "$HOME/.themes"
 tmp="$(mktemp -d "$HOME/.themes/.b1n-XXXXXX")"
 cp -a "$SRC_THEME/." "$tmp/"
@@ -132,13 +132,35 @@ if have fc-cache; then fc-cache -f >/dev/null 2>&1 || true; fi
 
 # --------------------------------------------- 5. CSS de usuário GTK ---
 step "CSS de usuário GTK 3/4 (cantos retos + paleta)"
-write_block "$CFG/gtk-3.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css"
+write_block "$CFG/gtk-3.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css" "$ROOT/configs/gtk/xfce-panel.css"
 write_block "$CFG/gtk-4.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css" "$ROOT/configs/gtk/libadwaita-vars.css"
 for v in gtk-3.0 gtk-4.0; do
     rm -rf "${CFG:?}/${v:?}/b1n-assets"
     cp -r "$ROOT/configs/gtk/b1n-assets" "$CFG/$v/b1n-assets"
 done
-ok "$CFG/gtk-3.0/gtk.css · $CFG/gtk-4.0/gtk.css"
+ok "$CFG/gtk-3.0/gtk.css (inclui painel do Xfce) · $CFG/gtk-4.0/gtk.css"
+
+# -------------------------------------------- 5b. apps Qt 5 e Qt 6 ---
+# qt5ct/qt6ct com a paleta b1n (21 papéis), fontes explícitas e QSS reto.
+# Uma só variável serve aos dois: o qt6ct também responde pela chave "qt5ct".
+step "Apps Qt (qBittorrent, Wireshark, Flameshot…)"
+install_qtct() { # $1 qt5ct|qt6ct  $2 fonte geral  $3 fonte fixa
+    local d="$CFG/$1"
+    backup_once "$d/$1.conf" "$1-conf"
+    mkdir -p "$d/colors" "$d/qss" "$d/assets"
+    install -m 0644 "$ROOT/configs/qt/b1n-dark.conf" "$d/colors/b1n-dark.conf"
+    install -m 0644 "$ROOT"/configs/qt/assets/*.svg "$d/assets/"
+    sed "s|@ASSETS@|$d/assets|g" "$ROOT/configs/qt/b1n-dark.qss" > "$d/qss/b1n-dark.qss"
+    sed -e "s|@CONFDIR@|$d|g" -e "s|@ICONS@|Papirus-Dark|" \
+        -e "s|@GENERAL@|$2|" -e "s|@FIXED@|$3|" "$ROOT/configs/qt/qtct.conf.in" > "$d/$1.conf"
+    ok "$d/$1.conf"
+}
+# formatos de QFont::toString(): Qt 5 (peso 50) e Qt 6 (peso 400)
+install_qtct qt5ct "IBM Plex Sans,10,-1,5,50,0,0,0,0,0" "JetBrains Mono,10,-1,5,50,0,0,0,0,0"
+install_qtct qt6ct "IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+have qt5ct || have qt6ct || warn "qt5ct/qt6ct não instalados: rode a etapa 'base' (setup-apps.sh) para os apps Qt seguirem o tema."
+write_shell_block "$HOME/.xsessionrc" "$ROOT/configs/session/xsessionrc.sh"
+ok "QT_QPA_PLATFORMTHEME=qt5ct a partir do próximo login (~/.xsessionrc)"
 
 # ------------------------------------------------------ 6. ícones ---
 # Papirus-Dark derivado no HOME (alternativa ao Nordzy): só aponta os nomes
@@ -158,7 +180,7 @@ build_icon_theme() {
     tmp="$(mktemp -d "$base/.b1n-icons.XXXXXX")"
     sed -e "s/^Name=.*/Name=b1n Papirus Dark ($color)/" \
         -e "s/^Comment=.*/Comment=Papirus-Dark com pastas $color (b1n dark)/" \
-        -e "s/^Inherits=.*/Inherits=Papirus-Dark,breeze-dark,hicolor/" "$src/index.theme" > "$tmp/index.theme"
+        -e "s/^Inherits=.*/Inherits=Papirus-Dark,Adwaita,hicolor/" "$src/index.theme" > "$tmp/index.theme"
     local places link final new n=0
     for places in "$src"/*/places; do
         [[ -d "$places" ]] || continue
@@ -189,9 +211,9 @@ B1N_NORDZY=b1n-Nordzy
 build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord)
     local folders="$1" base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src="" tmp dst d stamp
     dst="$base/$B1N_NORDZY"
-    # o selo muda quando a montagem muda (kde2: Inherits com breeze-dark, para o
-    # ícone do menu e da bandeja), forçando refazer um Nordzy de versão anterior
-    stamp="$NORDZY_COMMIT $folders preenchido kde2"
+    # o selo muda quando a montagem muda (xfce1: Inherits sem breeze-dark),
+    # forçando refazer um Nordzy montado por uma versão anterior
+    stamp="$NORDZY_COMMIT $folders preenchido xfce1"
     if [[ -f "$dst/.b1n-installed" && "$(cat "$dst/.b1n-installed")" == "$stamp" ]]; then
         ok "Nordzy já instalado (${NORDZY_COMMIT:0:7}, pastas $folders)"; return 0
     fi
@@ -241,8 +263,8 @@ build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord
             ln -s "${a#*:}.svg" "$t/apps/scalable/${a%%:*}.svg"
         fi
     done
-    # Inherits com breeze-dark: ícones próprios do KDE (menu, bandeja) que o Nordzy não desenha
-    sed -e "s/^Name=.*/Name=b1n Nordzy/" -e "s/^Inherits=.*/Inherits=breeze-dark,Papirus-Dark,hicolor/" \
+    # Inherits: o que o Nordzy não desenha (ícones da bandeja e do painel) vem do Papirus
+    sed -e "s/^Name=.*/Name=b1n Nordzy/" -e "s/^Inherits=.*/Inherits=Papirus-Dark,Adwaita,hicolor/" \
         -e "s/^Comment=.*/Comment=Nordzy escuro, pastas $folders (b1n dark)/" "$src/src/index.theme" > "$t/index.theme"
     echo "$stamp" > "$t/.b1n-installed"
     chmod 0755 "$t"
@@ -268,18 +290,24 @@ case "$ICONS" in
         if build_icon_theme darkcyan; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
     *) warn "tema de ícones desconhecido: $ICONS (use nordzy-teal, nordzy ou papirus)" ;;
 esac
+# apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
+if [[ -n "${ICON_THEME:-}" ]]; then
+    for f in "$CFG/qt5ct/qt5ct.conf" "$CFG/qt6ct/qt6ct.conf"; do
+        if [[ -f "$f" ]]; then sed -i "s|^icon_theme=.*|icon_theme=$ICON_THEME|" "$f"; fi
+    done
+fi
 
 # ------------------------------------------ 7. padrão GTK (settings) ---
-# settings.ini: lido pelos apps GTK 3/4 no Plasma (X11 e Wayland) e pelos
-# Flatpak. O KDE (kde-gtk-config) sincroniza fontes, ícones e cursor, mas
-# lê o nome do tema GTK daqui, então ele não é sobrescrito no login.
-step "Padrão GTK no Plasma (settings.ini e GSettings)"
+# No Xfce os apps GTK seguem as xsettings (apply-xfce.sh); settings.ini e
+# GSettings cobrem o que não lê xsettings: GTK 4/libadwaita, Flatpak, apps
+# abertos fora da sessão e o portal de configurações.
+step "Padrão GTK (settings.ini e GSettings)"
 PT=(python3 "$ROOT/scripts/lib/profile_tools.py")
 for v in gtk-3.0 gtk-4.0; do
     ini="$CFG/$v/settings.ini"
     backup_once "$ini" "${v/./}-settings"
     "${PT[@]}" ini-set "$ini" Settings gtk-theme-name "$B1N_THEME_NAME"
-    "${PT[@]}" ini-set "$ini" Settings gtk-icon-theme-name "${ICON_THEME:-breeze-dark}"
+    "${PT[@]}" ini-set "$ini" Settings gtk-icon-theme-name "${ICON_THEME:-Papirus-Dark}"
     "${PT[@]}" ini-set "$ini" Settings gtk-font-name "IBM Plex Sans 10"
     "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "icon:minimize,maximize,close"
     "${PT[@]}" ini-set "$ini" Settings gtk-application-prefer-dark-theme 1
@@ -302,7 +330,7 @@ gs_set() { # chave valor   (schema org.gnome.desktop.interface)
     gsettings set "$sch" "$key" "$val"
 }
 gs_set gtk-theme "'$B1N_THEME_NAME'"
-gs_set icon-theme "'${ICON_THEME:-breeze-dark}'"
+gs_set icon-theme "'${ICON_THEME:-Papirus-Dark}'"
 gs_set font-name "'IBM Plex Sans 10'"
 gs_set monospace-font-name "'JetBrains Mono 10'"
 gs_set color-scheme "'prefer-dark'"
@@ -324,10 +352,10 @@ elif [[ $DO_FLATPAK -eq 1 ]]; then
     log "Flatpak não instalado; overrides ignorados (use --with-apps para instalar)."
 fi
 
-# -------------------------------------------------------- 9. Plasma ---
-if [[ $DO_PLASMA -eq 1 ]]; then
-    run_part "KDE Plasma (cores, estilo, decoração, layout)" \
-        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-plasma.sh" --layout "$LAYOUT" "${PLASMA_ARGS[@]}"
+# ---------------------------------------------------------- 9. Xfce ---
+if [[ $DO_XFCE -eq 1 ]]; then
+    run_part "Xfce (janelas, painéis, terminal, fundo)" \
+        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-xfce.sh" --layout "$LAYOUT" "${XFCE_ARGS[@]}"
 fi
 
 # ------------------------------------------------ 10. perfis de apps ---
@@ -344,7 +372,7 @@ STATE
 
 step "Resumo"
 FAILED_PARTS=()
-printf '  %s %s\n' "$(b1n_pad "tema GTK, fontes, ícones e Flatpak" 46)" ok
+printf '  %s %s\n' "$(b1n_pad "tema GTK, fontes, ícones, Qt e Flatpak" 46)" ok
 for n in "${PART_ORDER[@]}"; do
     printf '  %s %s\n' "$(b1n_pad "$n" 46)" "${PART[$n]}"
     [[ "${PART[$n]}" == ok ]] || FAILED_PARTS+=("$n")
@@ -352,9 +380,9 @@ done
 echo
 if [[ ${#FAILED_PARTS[@]} -eq 0 ]]; then
     cat <<MSG
-  Tema b1n dark instalado no KDE Plasma.
+  Tema b1n dark instalado no Xfce.
   • Saia e entre de novo na sessão (apps abertos, grupo wireshark e Flatpak).
-  • Layout: $( [[ $LAYOUT == mac ]] && printf 'barra no topo + dock embaixo' || printf 'painéis mantidos' ) · mudar: scripts/apply-plasma.sh --layout mac|keep
+  • Layout: $( [[ $LAYOUT == mac ]] && printf 'barra no topo + dock embaixo' || printf 'painéis mantidos' ) · mudar: scripts/apply-xfce.sh --layout mac|keep
   • Conferir tudo: ./b1n-dark-installer --check
   • Reverter tudo: scripts/uninstall.sh
 MSG

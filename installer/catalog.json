@@ -38,8 +38,8 @@
       "category": "aparencia",
       "name": "b1n dark",
       "monogram": "b1",
-      "summary": "KDE Plasma, KWin, GTK 3/4, libadwaita, Flatpak, ícones Nordzy e layout macOS",
-      "description": "Esquema de cores, estilo do Plasma, decoração de janelas KWin com borda de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no Qt e no GTK. Barra superior fina (menu, relógio no centro, bandeja) e dock flutuante embaixo com os seus apps, ícones Nordzy, papel de parede de mapa tático, Konsole e Dolphin no estilo b1n. Tudo é salvo antes e volta ao remover.",
+      "summary": "Xfce, xfwm4, GTK 3/4, libadwaita, Qt, Flatpak, ícones Nordzy e layout macOS",
+      "description": "Tema GTK e de janelas (xfwm4) com contorno de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no GTK e no Qt. Barra superior fina (menu, relógio no centro, bandeja) e dock embaixo com os seus apps, ícones Nordzy, papel de parede de mapa tático, notificações, terminal e Thunar no estilo b1n. Tudo é salvo antes e volta ao remover.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"
@@ -56,7 +56,7 @@
       "name": "Perfis visuais dos apps",
       "monogram": "Pf",
       "summary": "Fontes, cores e moldura b1n no Firefox, Chrome, VS Code, Flameshot, Wireshark e DBeaver",
-      "description": "Mescla ajustes nas configurações de cada aplicativo sem apagar as suas: Firefox com o tema do sistema, cantos retos e fontes b1n; Chrome com o tema Qt (cores do Plasma) e moldura do KWin; VS Code, Flameshot, Wireshark e DBeaver com a paleta e as fontes b1n. Tudo é salvo antes e pode ser revertido.",
+      "description": "Mescla ajustes nas configurações de cada aplicativo sem apagar as suas: Firefox com o tema do sistema, cantos retos e fontes b1n; Chrome com o tema GTK b1n-dark e a moldura do sistema; VS Code, Flameshot, Wireshark e DBeaver com a paleta e as fontes b1n. Tudo é salvo antes e pode ser revertido.",
       "method": "perfil",
       "check": {
         "state": "backup/profile-*"
@@ -73,7 +73,7 @@
       "name": "Navegadores no tema",
       "monogram": "Nv",
       "summary": "Firefox e Chrome seguem o tema do sistema sozinhos, inclusive em perfis novos",
-      "description": "Políticas do sistema para o Firefox (tema do sistema com as cores do GTK b1n-dark, barra de título do KWin, diálogos de arquivo do KDE) e preferências iniciais do Chrome (tema Qt com as cores do esquema B1nDark e moldura do KWin). São valores padrão: você ainda pode mudar nos navegadores. Arquivos que já existiam são mesclados e voltam ao original ao remover.",
+      "description": "Políticas do sistema para o Firefox (tema do sistema com as cores do GTK b1n-dark, barra de título do xfwm4, diálogos de arquivo GTK) e preferências iniciais do Chrome (tema GTK b1n-dark e moldura do sistema). São valores padrão: você ainda pode mudar nos navegadores. Arquivos que já existiam são mesclados e voltam ao original ao remover.",
       "method": "políticas do sistema",
       "check": {
         "any": [
@@ -120,8 +120,8 @@
       "category": "sistema",
       "name": "Pacotes base e fontes",
       "monogram": "Fx",
-      "summary": "IBM Plex, JetBrains Mono, Inter, Papirus e integração GTK do KDE",
-      "description": "Fontes do tema, ícones Papirus/Breeze, integração GTK do Plasma (kde-config-gtk-style) e utilitários (curl, gpg, dconf) usados pelas outras etapas.",
+      "summary": "IBM Plex, JetBrains Mono, Papirus, plugins do Xfce e qt5ct/qt6ct",
+      "description": "Fontes do tema (habilita a seção contrib do Debian para a IBM Plex), ícones Papirus, plugins do painel (menu Whisker, dock docklike, som, energia), qt5ct/qt6ct para os apps Qt seguirem o tema e utilitários (curl, gpg, dconf) usados pelas outras etapas.",
       "method": "APT",
       "check": {
         "deb_all": [
@@ -166,16 +166,16 @@
       "removable": false
     },
     {
-      "id": "sddm",
+      "id": "login",
       "kind": "root",
       "category": "sistema",
-      "name": "Tela de login (SDDM)",
+      "name": "Tela de login (LightDM)",
       "monogram": "Lg",
-      "summary": "Papel de parede b1n na tela de login do KDE",
-      "description": "Copia o mapa tático para /usr/share/wallpapers e aplica no tema atual do SDDM por um theme.conf.user (o tema e a configuração originais ficam intactos). Vale no próximo login e volta ao original ao remover.",
-      "method": "SDDM",
+      "summary": "Tema b1n e mapa tático na tela de login",
+      "description": "Configura o LightDM GTK Greeter com o tema b1n-dark, ícones Papirus-Dark, IBM Plex Sans e o mapa tático de fundo, por um arquivo próprio em /usr/share/lightdm/lightdm-gtk-greeter.conf.d (a configuração original fica intacta). Vale no próximo login e sai ao remover.",
+      "method": "LightDM",
       "check": {
-        "file": "/usr/share/wallpapers/b1n-dark/metadata.json"
+        "file": "/usr/share/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf"
       },
       "removable": true
     },
@@ -278,7 +278,7 @@
       "name": "qBittorrent",
       "monogram": "qB",
       "summary": "Cliente BitTorrent",
-      "description": "Pacote oficial do Debian. Segue o esquema de cores b1n do Plasma.",
+      "description": "Pacote oficial do Debian. Segue a paleta b1n pelo qt5ct/qt6ct.",
       "method": "APT",
       "check": {
         "deb": "qbittorrent"

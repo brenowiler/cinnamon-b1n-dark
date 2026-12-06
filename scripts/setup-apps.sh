@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — provisionamento pós-instalação do Debian 13 KDE (idempotente).
+# b1n dark — provisionamento pós-instalação do Debian 13 Xfce (idempotente).
 #
-#   1. apt update && apt full-upgrade + pacotes base e fontes
+#   1. apt update && apt full-upgrade + pacotes base, fontes e plugins do Xfce
 #   2. Flatpak + Flathub + overrides de tema (system)
 #   3. Aplicativos:
 #        APT (Debian)          qbittorrent, wireshark, flameshot
@@ -14,7 +14,7 @@
 #        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
 #                              Telegram, OBS Studio
 #   4. Navegadores: Firefox e Chrome seguem o tema do sistema (políticas)
-#   5. Tela de login (SDDM) com o papel de parede b1n
+#   5. Tela de login (LightDM GTK) com o tema e o papel de parede b1n
 #
 # Cada etapa roda isolada: o primeiro comando que falha encerra só aquela
 # etapa (com o comando e a linha no log) e as demais continuam. Toda a saída
@@ -30,9 +30,9 @@
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
-#         claude browsers sddm
+#         claude browsers login
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
-#         tema do sistema) · sddm (tela de login com o mapa tático)
+#         tema do sistema) · login (LightDM com o tema b1n e o mapa tático)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
 # ==========================================================================
@@ -41,7 +41,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers sddm)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -288,7 +288,11 @@ step_base() {
         curl wget gpg ca-certificates apt-transport-https \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
-        papirus-icon-theme breeze-icon-theme kde-config-gtk-style libkf6config-bin dbus-bin
+        papirus-icon-theme adwaita-icon-theme dbus-bin x11-xserver-utils xdotool \
+        xfconf xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-notifyd xfce4-terminal thunar \
+        xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin \
+        xfce4-power-manager xfce4-power-manager-plugins xfce4-screenshooter \
+        qt5ct qt6ct lightdm-gtk-greeter
     local missing=() p
     for p in fonts-ibm-plex fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
     if [[ ${#missing[@]} -gt 0 ]]; then
@@ -296,7 +300,7 @@ step_base() {
         return 1
     fi
     fc-cache -f >/dev/null 2>&1 || true
-    ok "pacotes base, fontes e integração GTK do KDE"
+    ok "pacotes base, fontes, plugins do Xfce (menu Whisker, docklike) e qt5ct/qt6ct"
 }
 
 step_cli() {
@@ -310,7 +314,7 @@ step_cli() {
 
 step_flatpak() {
     apt_updated || apt_update
-    apt_install_available flatpak xdg-desktop-portal xdg-desktop-portal-kde xdg-desktop-portal-gtk
+    apt_install_available flatpak xdg-desktop-portal xdg-desktop-portal-gtk
     flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     ok "Flathub configurado"
     local -a fp_args
@@ -468,12 +472,12 @@ step_claude() {
 # Navegadores: Firefox e Chrome seguem o tema do sistema sozinhos, inclusive
 # em perfis novos.
 #   Firefox: políticas do sistema (valores padrão, que o usuário ainda pode
-#     mudar): tema do sistema (GTK b1n-dark), barra de título do KWin,
-#     diálogos do KDE e userChrome liberado. O Debian empacota o firefox-esr,
+#     mudar): tema do sistema (GTK b1n-dark), barra de título do xfwm4,
+#     diálogos GTK e userChrome liberado. O Debian empacota o firefox-esr,
 #     que lê /etc/firefox-esr/policies; o Firefox da Mozilla lê
 #     /etc/firefox/policies. Grava nos dois.
-#   Chrome: initial_preferences (vale para perfis novos): tema Qt, isto é, as
-#     cores do esquema B1nDark do Plasma, e moldura do KWin. Perfis existentes
+#   Chrome: initial_preferences (vale para perfis novos): tema GTK (b1n-dark)
+#     e moldura do xfwm4. Perfis existentes
 #     são ajustados pelo apply-app-profiles.sh.
 # Um arquivo que já existia é mesclado e o original volta no --remove.
 FF_POLICY_DIRS=(/etc/firefox-esr/policies /etc/firefox/policies)
@@ -508,14 +512,14 @@ step_browsers() {
         for d in "${FF_POLICY_DIRS[@]}"; do
             b1n_json_merge_owned "$d/policies.json" "$B1N_PROJECT_ROOT/configs/apps/firefox-policies.json"
         done
-        ok "Firefox: tema do sistema, barra do KWin e diálogos do KDE (${FF_POLICY_DIRS[*]})"
+        ok "Firefox: tema do sistema, barra do xfwm4 e diálogos GTK (${FF_POLICY_DIRS[*]})"
         done_any=1
     else
         log "Firefox não instalado"
     fi
     if pkg_installed google-chrome-stable; then
         b1n_json_merge_owned "$CHROME_INITIAL" "$B1N_PROJECT_ROOT/configs/apps/chrome-initial-preferences.json"
-        ok "Chrome: perfis novos com tema Qt (cores B1nDark) e moldura do KWin"
+        ok "Chrome: perfis novos com tema GTK (b1n-dark) e moldura do xfwm4"
         done_any=1
     else
         log "Google Chrome não instalado"
@@ -528,51 +532,53 @@ browsers_restore() {
     b1n_json_restore_owned "$CHROME_INITIAL"
 }
 
-# Tela de login (SDDM): papel de parede b1n no tema Breeze do Debian. O
-# tema e a configuração originais ficam intactos; só um theme.conf.user é
-# acrescentado (o SDDM o lê por cima do theme.conf) e removido no --remove.
-SDDM_WALL_DIR=/usr/share/wallpapers/b1n-dark
-sddm_theme_dir() {
-    local cur="" f
-    for f in /etc/sddm.conf /etc/sddm.conf.d/*.conf /usr/lib/sddm/sddm.conf.d/*.conf; do
-        [[ -f "$f" ]] || continue
-        local v; v="$(awk -F= '/^\[Theme\]/{t=1;next} /^\[/{t=0} t && $1=="Current"{print $2}' "$f" | tail -1)"
-        [[ -n "$v" ]] && cur="$v"
-    done
-    for f in "$cur" debian-breeze breeze; do
-        [[ -n "$f" && -d "/usr/share/sddm/themes/$f" ]] && { printf '%s' "/usr/share/sddm/themes/$f"; return 0; }
-    done
-    return 1
-}
-step_sddm() {
-    local dir
-    if ! dir="$(sddm_theme_dir)"; then
-        log "SDDM com tema Breeze não encontrado; tela de login mantida"; set_result "n/a"; return 0
+# Tela de login: LightDM GTK Greeter com o tema b1n-dark, ícones Papirus-Dark,
+# IBM Plex Sans e o mapa tático. O greeter roda como o usuário lightdm, então
+# tema e imagem vão para pastas do sistema. Remover: --remove login
+LOGIN_WALL_DIR=/usr/share/backgrounds/b1n-dark
+LOGIN_THEME_DIR=/usr/share/themes/b1n-dark
+LOGIN_CONF=/usr/share/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf
+step_login() {
+    if ! pkg_installed lightdm-gtk-greeter; then
+        apt_updated || apt_update
+        apt_install_available lightdm-gtk-greeter
     fi
-    rm -rf "$SDDM_WALL_DIR"
-    cp -r "$B1N_PROJECT_ROOT/kde/wallpaper/b1n-dark" "$SDDM_WALL_DIR"
-    chmod -R a+rX "$SDDM_WALL_DIR"
-    if [[ -f "$dir/theme.conf.user" && ! -f "$dir/theme.conf.user.b1n-orig" ]] \
-       && ! grep -q "b1n-dark" "$dir/theme.conf.user"; then
-        cp -a "$dir/theme.conf.user" "$dir/theme.conf.user.b1n-orig"
+    if ! pkg_installed lightdm-gtk-greeter; then
+        log "LightDM GTK Greeter indisponível; tela de login mantida"; set_result "n/a"; return 0
     fi
-    cat > "$dir/theme.conf.user" <<CONF
-# b1n-dark (gerado por setup-apps.sh; remova com --remove sddm)
-[General]
-type=image
-background=$SDDM_WALL_DIR/contents/images/3840x2160.jpg
+    install -d -m 0755 "$LOGIN_WALL_DIR"
+    install -m 0644 "$B1N_PROJECT_ROOT"/xfce/wallpaper/*.jpg "$LOGIN_WALL_DIR/"
+    rm -rf "$LOGIN_THEME_DIR"
+    cp -r "$B1N_PROJECT_ROOT/themes/b1n-dark" "$LOGIN_THEME_DIR"
+    chmod -R u=rwX,go=rX "$LOGIN_THEME_DIR"
+    install -d -m 0755 "$(dirname "$LOGIN_CONF")"
+    cat > "$LOGIN_CONF" <<CONF
+# b1n-dark (gerado por setup-apps.sh; remova com --remove login)
+[greeter]
+background=$LOGIN_WALL_DIR/b1n-dark-3840x2160.jpg
+user-background=false
+theme-name=b1n-dark
+icon-theme-name=Papirus-Dark
+font-name=IBM Plex Sans 11
+xft-antialias=true
+xft-hintstyle=hintslight
+xft-rgba=rgb
+clock-format=%a %-d %b   %H:%M
+indicators=~host;~spacer;~clock;~spacer;~session;~language;~a11y;~power
+position=50%,center 50%,center
 CONF
-    ok "tela de login com o mapa tático ($(basename "$dir"); vale no próximo login)"
-}
-sddm_restore() {
-    local dir
-    dir="$(sddm_theme_dir)" || return 0
-    if [[ -f "$dir/theme.conf.user.b1n-orig" ]]; then
-        mv -f "$dir/theme.conf.user.b1n-orig" "$dir/theme.conf.user"
-    elif [[ -f "$dir/theme.conf.user" ]] && grep -q "b1n-dark" "$dir/theme.conf.user"; then
-        rm -f "$dir/theme.conf.user"
+    chmod 0644 "$LOGIN_CONF"
+    if grep -qsE '^[[:space:]]*(theme-name|background)[[:space:]]*=' /etc/lightdm/lightdm-gtk-greeter.conf; then
+        warn "/etc/lightdm/lightdm-gtk-greeter.conf define tema/fundo e vence este arquivo; comente essas linhas para usar o b1n"
     fi
-    rm -rf "$SDDM_WALL_DIR"
+    if [[ -f /etc/X11/default-display-manager ]] && ! grep -q lightdm /etc/X11/default-display-manager; then
+        warn "o gerenciador de login padrão é $(cat /etc/X11/default-display-manager); o tema vale quando o LightDM estiver em uso (sudo dpkg-reconfigure lightdm)"
+    fi
+    ok "tela de login LightDM com o tema b1n e o mapa tático (vale no próximo login)"
+}
+login_restore() {
+    rm -f "$LOGIN_CONF"
+    rm -rf "$LOGIN_WALL_DIR" "$LOGIN_THEME_DIR"
 }
 
 # ------------------------------------------------------------- remoção ---
@@ -597,7 +603,7 @@ remove_app() {
         obs)       flatpak uninstall --system -y --noninteractive com.obsproject.Studio ;;
         chatgpt)   apt-get remove -y chatgpt ;;
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
-        sddm)      sddm_restore ;;
+        login|sddm) login_restore ;;
         browsers)  browsers_restore ;;
         contrib)   contrib_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;

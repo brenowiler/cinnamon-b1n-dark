@@ -7,9 +7,9 @@
 #   apply-app-profiles.sh --only vscode,flameshot
 #
 # Perfis: vscode chrome firefox flameshot wireshark dbeaver
-#   chrome   Chrome e Chromium: tema Qt (cores do esquema B1nDark do Plasma),
-#            esquema de cores do sistema e moldura do KWin, em todos os perfis
-#   firefox  tema do sistema (GTK b1n-dark), barra do KWin, diálogos do KDE,
+#   chrome   Chrome e Chromium: tema GTK (b1n-dark), esquema de cores do
+#            sistema e moldura do xfwm4, em todos os perfis
+#   firefox  tema do sistema (GTK b1n-dark), barra do xfwm4, diálogos GTK,
 #            fontes b1n e userChrome com cantos retos, em todos os perfis
 #            (cria o perfil padrão se o Firefox nunca foi aberto)
 # Cada arquivo é salvo uma única vez antes da 1ª alteração (uninstall restaura).
@@ -103,7 +103,7 @@ p_chrome() {
         "${PT[@]}" json-set "$f" browser.custom_chrome_frame false
         n=$((n + 1))
     done <<<"$files"
-    ok "Chrome: tema $([[ $sys == 2 ]] && echo 'Qt (cores B1nDark)' || echo GTK), modo do sistema e moldura do KWin ($n perfil(is))"
+    ok "Chrome: tema $([[ $sys == 2 ]] && echo 'Qt' || echo 'GTK (b1n-dark)'), modo do sistema e moldura do sistema ($n perfil(is))"
 }
 
 # ------------------------------------------------------------- Firefox ---
@@ -160,7 +160,7 @@ p_firefox() {
         write_block "$d/chrome/userChrome.css" "$ROOT/configs/apps/firefox-userChrome.css"
         n=$((n + 1))
     done <<<"$profiles"
-    ok "Firefox: tema do sistema, barra do KWin, diálogos do KDE, IBM Plex/JetBrains Mono e cantos retos ($n perfil(is))"
+    ok "Firefox: tema do sistema, barra do xfwm4, diálogos GTK, IBM Plex/JetBrains Mono e cantos retos ($n perfil(is))"
     if firefox_running; then log "  o Firefox está aberto: vale ao reiniciá-lo"; fi
 }
 
@@ -210,89 +210,53 @@ p_flameshot() {
 }
 
 # ---------------------------------------------- Print Screen → Flameshot ---
-# (No KDE Plasma esse esquema não existe: a etapa é pulada sem alterar nada.)
-# No Cinnamon, Print fica com o capturador próprio (media-keys). O perfil libera
-# essas teclas e cria atalhos personalizados para o Flameshot. Os valores
-# originais ficam em $B1N_STATE_DIR/flameshot-keys.backup (restore desfaz).
-FS_MEDIA=org.cinnamon.desktop.keybindings.media-keys
-FS_KB=org.cinnamon.desktop.keybindings
-FS_CUSTOM=org.cinnamon.desktop.keybindings.custom-keybinding
-FS_PATH=/org/cinnamon/desktop/keybindings/custom-keybindings
+# No Xfce, Print abre o xfce4-screenshooter (atalhos do teclado, xfconf).
+# O perfil põe o Flameshot nas teclas; os valores anteriores ficam em
+# $B1N_STATE_DIR/flameshot-keys.backup e o --restore os devolve.
+FS_CH=xfce4-keyboard-shortcuts
 FS_BACKUP="$B1N_STATE_DIR/flameshot-keys.backup"
-# nome|comando|tecla
-FS_BINDINGS=(
-    "b1n-flameshot-gui|flameshot gui|Print"
-    "b1n-flameshot-full|flameshot full --clipboard|<Shift>Print"
-)
-
-fs_schema_ok() { gsettings list-keys "$FS_MEDIA" >/dev/null 2>&1 && gsettings list-keys "$FS_KB" >/dev/null 2>&1; }
-
-# custom-list com nomes acrescentados/removidos (python: lida com "@as []")
-fs_list_edit() { # fs_list_edit add|del NOME...
-    local cur
-    cur="$(gsettings get "$FS_KB" custom-list)"
-    python3 - "$cur" "$@" <<'PY'
-import ast, sys
-cur, op, names = sys.argv[1], sys.argv[2], sys.argv[3:]
-lst = ast.literal_eval(cur.replace("@as ", "", 1))
-for n in names:
-    if op == "add" and n not in lst:
-        lst.append(n)
-    elif op == "del":
-        lst = [x for x in lst if x != n]
-print("[" + ", ".join("'%s'" % x for x in lst) + "]")
-PY
-}
+# tecla|comando
+FS_BINDINGS=("Print|flameshot gui" "<Shift>Print|flameshot full --clipboard")
 
 flameshot_keys() {
-    have gsettings || return 0
-    if ! fs_schema_ok; then log "  Print Screen: no KDE, associe o Flameshot em Configurações do Sistema → Atalhos"; return 0; fi
+    have xfconf-query || return 0
+    xfconf-query -c "$FS_CH" -l >/dev/null 2>&1 || { log "  Print Screen: xfconf indisponível (rode dentro do Xfce)"; return 0; }
     mkdir -p "$B1N_STATE_DIR"
+    local b key cmd cur
     if [[ ! -f "$FS_BACKUP" ]]; then
-        local k
-        for k in screenshot area-screenshot; do
-            gsettings list-keys "$FS_MEDIA" | grep -qx "$k" && \
-                printf '%s\t%s\n' "$k" "$(gsettings get "$FS_MEDIA" "$k")" >> "$FS_BACKUP"
+        : > "$FS_BACKUP"
+        for b in "${FS_BINDINGS[@]}"; do
+            key="${b%%|*}"
+            if cur="$(xfconf-query -c "$FS_CH" -p "/commands/custom/$key" 2>/dev/null)"; then
+                printf '%s\t%s\n' "$key" "$cur" >> "$FS_BACKUP"
+            else
+                printf '%s\t@ausente\n' "$key" >> "$FS_BACKUP"
+            fi
         done
-        [[ -f "$FS_BACKUP" ]] || : > "$FS_BACKUP"
     fi
-    # libera Print e Shift+Print do capturador do Cinnamon
-    gsettings set "$FS_MEDIA" screenshot "[]"
-    gsettings list-keys "$FS_MEDIA" | grep -qx area-screenshot && gsettings set "$FS_MEDIA" area-screenshot "[]"
-    local b name cmd key names=()
     for b in "${FS_BINDINGS[@]}"; do
-        IFS='|' read -r name cmd key <<< "$b"
-        gsettings set "$FS_CUSTOM:$FS_PATH/$name/" name "Flameshot (${cmd#flameshot })"
-        gsettings set "$FS_CUSTOM:$FS_PATH/$name/" command "$cmd"
-        gsettings set "$FS_CUSTOM:$FS_PATH/$name/" binding "['$key']"
-        names+=("$name")
+        IFS='|' read -r key cmd <<< "$b"
+        xfconf-query -c "$FS_CH" -p "/commands/custom/$key" -n -t string -s "$cmd" 2>/dev/null \
+            || xfconf-query -c "$FS_CH" -p "/commands/custom/$key" -s "$cmd"
     done
-    gsettings set "$FS_KB" custom-list "$(fs_list_edit add "${names[@]}")"
+    xfconf-query -c "$FS_CH" -p /commands/custom/override -n -t bool -s true 2>/dev/null \
+        || xfconf-query -c "$FS_CH" -p /commands/custom/override -s true 2>/dev/null || true
     ok "Print Screen → Flameshot (selecionar área) · Shift+Print → tela inteira"
 }
 
 flameshot_keys_restore() {
-    have gsettings && fs_schema_ok || return 0
-    local b name names=()
-    for b in "${FS_BINDINGS[@]}"; do
-        name="${b%%|*}"; names+=("$name")
-        gsettings reset-recursively "$FS_CUSTOM:$FS_PATH/$name/" 2>/dev/null || true
-    done
-    local rest
-    rest="$(fs_list_edit del "${names[@]}")"
-    if [[ "$rest" == "@as []" || "$rest" == "[]" ]]; then
-        gsettings reset "$FS_KB" custom-list      # lista vazia: volta ao padrão, sem gravar
-    else
-        gsettings set "$FS_KB" custom-list "$rest"
-    fi
-    if [[ -f "$FS_BACKUP" ]]; then
-        local k v
-        while IFS=$'\t' read -r k v; do
-            [[ -n "$k" ]] && gsettings set "$FS_MEDIA" "$k" "$v"
-        done < "$FS_BACKUP"
-        rm -f "$FS_BACKUP"
-        ok "Print Screen devolvido ao capturador do Cinnamon"
-    fi
+    [[ -f "$FS_BACKUP" ]] && have xfconf-query || return 0
+    local k v
+    while IFS=$'\t' read -r k v; do
+        [[ -n "$k" ]] || continue
+        if [[ "$v" == "@ausente" ]]; then
+            xfconf-query -c "$FS_CH" -p "/commands/custom/$k" -r 2>/dev/null || true
+        else
+            xfconf-query -c "$FS_CH" -p "/commands/custom/$k" -s "$v" 2>/dev/null || true
+        fi
+    done < "$FS_BACKUP"
+    rm -f "$FS_BACKUP"
+    ok "Print Screen devolvido ao capturador do Xfce"
 }
 
 p_wireshark() {

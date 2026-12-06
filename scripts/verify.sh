@@ -20,7 +20,6 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 ROOT="$B1N_PROJECT_ROOT"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
-KRC="$(command -v kreadconfig6 || command -v kreadconfig5 || true)"
 N_OK=0 N_WARN=0 N_FAIL=0
 
 r_ok()   { printf '  %sOK%s     %s %s\n' "$_c_green" "$_c_off" "$(b1n_pad "$1" 30)" "${2:-}"; N_OK=$((N_OK + 1)); }
@@ -29,65 +28,75 @@ r_fail() { printf '  %sFALHA%s  %s %s\n' "$_c_red" "$_c_off" "$(b1n_pad "$1" 30)
 r_na()   { printf '  %s--%s     %s %s\n' "$_c_dim" "$_c_off" "$(b1n_pad "$1" 30)" "${2:-}"; }
 section(){ printf '\n%s%s%s\n' "$_c_bold" "$1" "$_c_off"; }
 
-kread() { # arquivo grupo chave
-    [[ -n "$KRC" ]] || return 1
-    "$KRC" --file "$1" --group "$2" --key "$3" 2>/dev/null
-}
+xq() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
 installed_env() { grep -s "^$1=" "$B1N_STATE_DIR/install.env" | cut -d= -f2-; }
 fix_theme="rode: scripts/install.sh"
-fix_plasma="rode: scripts/apply-plasma.sh"
+fix_xfce="rode: scripts/apply-xfce.sh"
 
 # ---------------------------------------------------------------- sessão ---
 section "Sessão"
-pv="$(timeout 5 plasmashell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1)"
-if [[ -z "$pv" ]]; then r_fail "KDE Plasma" "plasmashell não encontrado"
-elif [[ "${pv%%.*}" -ge 6 ]]; then r_ok "KDE Plasma" "$pv"
-else r_warn "KDE Plasma" "$pv (o tema foi feito para o Plasma 6)"; fi
-if [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]]; then r_ok "sessão" "${XDG_SESSION_TYPE:-?} · ${XDG_CURRENT_DESKTOP}"
-else r_warn "sessão" "fora do Plasma (${XDG_CURRENT_DESKTOP:-?}): rode o --check dentro dele"; fi
-if [[ -n "$KRC" ]]; then r_ok "kreadconfig" "$KRC"
-else r_fail "kreadconfig6" "ausente: sudo apt install libkf6config-bin"; fi
+xv="$(timeout 5 xfce4-session --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
+if [[ -z "$xv" ]]; then r_fail "Xfce" "xfce4-session não encontrado (sudo apt install task-xfce-desktop)"
+elif [[ "${xv%%.*}" -ge 4 && "$(cut -d. -f2 <<<"$xv")" -ge 18 ]]; then r_ok "Xfce" "$xv"
+else r_warn "Xfce" "$xv (o tema foi feito para o Xfce 4.18/4.20)"; fi
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *XFCE* ]]; then r_ok "sessão" "${XDG_SESSION_TYPE:-x11} · ${XDG_CURRENT_DESKTOP}"
+else r_warn "sessão" "fora do Xfce (${XDG_CURRENT_DESKTOP:-?}): rode o --check dentro dele"; fi
+XFCONF_OK=0
+if have xfconf-query && xfconf-query -c xsettings -l >/dev/null 2>&1; then r_ok "xfconf" "respondendo"; XFCONF_OK=1
+else r_fail "xfconf" "não respondeu (rode dentro da sessão Xfce; pacote xfconf)"; fi
 if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$(installed_env B1N_INSTALLED_AT)"
 else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
 
-# ------------------------------------------------------------- tema KDE ---
-section "Tema do KDE Plasma"
-v="$(kread kdeglobals General ColorScheme)"
-[[ "$v" == B1nDark ]] && r_ok "esquema de cores" "$v" || r_fail "esquema de cores" "atual: ${v:-padrão} · $fix_plasma"
-v="$(kread plasmarc Theme name)"
-[[ "$v" == b1n-dark ]] && r_ok "Plasma Style" "$v" || r_fail "Plasma Style" "atual: ${v:-padrão} · $fix_plasma"
-[[ -f "$DATA/plasma/desktoptheme/b1n-dark/metadata.json" ]] && r_ok "arquivos do Plasma Style" "" \
-    || r_fail "arquivos do Plasma Style" "ausentes · $fix_plasma"
-v="$(kread kwinrc org.kde.kdecoration2 theme)"
-[[ "$v" == __aurorae__svg__b1n-dark ]] && r_ok "decoração de janelas" "Aurorae b1n-dark" \
-    || r_fail "decoração de janelas" "atual: ${v:-Breeze} · $fix_plasma"
-[[ -f "$DATA/aurorae/themes/b1n-dark/metadata.desktop" ]] && r_ok "arquivos da decoração" "" \
-    || r_fail "arquivos da decoração" "ausentes · $fix_plasma"
-v="$(kread kdeglobals General font)"
-[[ "$v" == "IBM Plex Sans,"* ]] && r_ok "fonte da interface" "IBM Plex Sans" || r_fail "fonte da interface" "atual: ${v:-padrão}"
-v="$(kread kdeglobals Icons Theme)"
-case "$v" in
-    b1n-*|Papirus*) r_ok "ícones" "$v" ;;
-    "") r_fail "ícones" "padrão do sistema · $fix_theme" ;;
-    *) r_warn "ícones" "$v (não é um tema b1n)" ;;
-esac
-[[ -n "$v" && ! -f "$DATA/icons/$v/index.theme" && ! -f "/usr/share/icons/$v/index.theme" ]] \
-    && r_fail "tema de ícones instalado" "$v não encontrado"
-v="$(kread konsolerc "Desktop Entry" DefaultProfile)"
-[[ "$v" == b1n.profile ]] && r_ok "Konsole" "perfil b1n" || r_warn "Konsole" "perfil atual: ${v:-padrão}"
-APPLETS="$CFG/plasma-org.kde.plasma.desktop-appletsrc"
-layout="$(installed_env B1N_LAYOUT)"
-if [[ "$layout" == mac || -f "$B1N_STATE_DIR/plasma-layout/applied" ]]; then
-    if [[ -f "$B1N_STATE_DIR/plasma-layout/applied" ]] && grep -qs 'org.kde.plasma.icontasks' "$APPLETS"; then
-        r_ok "layout macOS" "barra no topo + dock"
+# ------------------------------------------------------------ tema Xfce ---
+section "Tema do Xfce"
+if [[ $XFCONF_OK -eq 1 ]]; then
+    v="$(xq xsettings /Net/ThemeName)"
+    [[ "$v" == b1n-dark ]] && r_ok "tema GTK (xsettings)" "$v" || r_fail "tema GTK (xsettings)" "atual: ${v:-padrão} · $fix_xfce"
+    v="$(xq xfwm4 /general/theme)"
+    [[ "$v" == b1n-dark ]] && r_ok "janelas (xfwm4)" "$v" || r_fail "janelas (xfwm4)" "atual: ${v:-Default} · $fix_xfce"
+    [[ -f "$HOME/.themes/b1n-dark/xfwm4/themerc" ]] && r_ok "arquivos do xfwm4" "" || r_fail "arquivos do xfwm4" "ausentes · $fix_theme"
+    v="$(xq xsettings /Gtk/FontName)"
+    [[ "$v" == "IBM Plex Sans"* ]] && r_ok "fonte da interface" "$v" || r_fail "fonte da interface" "atual: ${v:-padrão} · $fix_xfce"
+    v="$(xq xsettings /Net/IconThemeName)"
+    case "$v" in
+        b1n-*|Papirus*) r_ok "ícones" "$v" ;;
+        "") r_fail "ícones" "padrão do sistema · $fix_theme" ;;
+        *) r_warn "ícones" "$v (não é um tema b1n)" ;;
+    esac
+    [[ -n "$v" && ! -f "$DATA/icons/$v/index.theme" && ! -f "/usr/share/icons/$v/index.theme" ]] \
+        && r_fail "tema de ícones instalado" "$v não encontrado"
+    v="$(xq xfce4-terminal /font-name)"
+    [[ "$v" == "JetBrains Mono"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão}"
+    v="$(xq xfce4-notifyd /theme)"
+    [[ "$v" == b1n-dark ]] && r_ok "notificações" "$v" || r_warn "notificações" "tema atual: ${v:-Default}"
+    layout="$(installed_env B1N_LAYOUT)"
+    if [[ "$layout" == mac || -f "$B1N_STATE_DIR/xfce-layout/applied" ]]; then
+        pos="$(xq xfce4-panel /panels/panel-2/position)"
+        if [[ -f "$B1N_STATE_DIR/xfce-layout/applied" && "$(xq xfce4-panel /panels/panel-1/position)" == "p=6;"* && "$pos" == "p=10;"* ]]; then
+            if xfconf-query -c xfce4-panel -lv 2>/dev/null | grep -q ' docklike$'; then r_ok "layout macOS" "barra no topo + dock (docklike)"
+            else r_warn "layout macOS" "barra no topo + dock sem docklike (sudo apt install xfce4-docklike-plugin; depois $fix_xfce)"; fi
+        else
+            r_fail "layout macOS" "não aplicado · rode dentro da sessão: scripts/apply-xfce.sh"
+        fi
+        pgrep -u "$EUID" -x xfce4-panel >/dev/null 2>&1 && r_ok "painel em execução" "" \
+            || r_warn "painel em execução" "xfce4-panel parado: rode 'xfce4-panel &'"
     else
-        r_fail "layout macOS" "não aplicado · rode dentro da sessão: scripts/apply-plasma.sh"
+        r_na "layout macOS" "painéis mantidos (--layout keep)"
     fi
+    if xfconf-query -c xfce4-desktop -lv 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "mapa tático"
+    else r_warn "papel de parede" "não é o mapa tático (opção --no-wallpaper ou alterado depois)"; fi
 else
-    r_na "layout macOS" "painéis mantidos (--layout keep)"
+    r_na "tema do Xfce" "xfconf indisponível nesta sessão"
 fi
-if grep -qs 'wallpapers/b1n-dark' "$APPLETS"; then r_ok "papel de parede" "mapa tático"
-else r_warn "papel de parede" "não é o mapa tático (opção --no-wallpaper ou alterado depois)"; fi
+grep -qs 'QT_QPA_PLATFORMTHEME=qt5ct' "$HOME/.xsessionrc" && r_ok "apps Qt" "qt5ct/qt6ct pelo ~/.xsessionrc" \
+    || r_fail "apps Qt" "bloco do ~/.xsessionrc ausente · $fix_theme"
+if have qt6ct || have qt5ct; then
+    [[ "${QT_QPA_PLATFORMTHEME:-}" == qt5ct || "${QT_QPA_PLATFORMTHEME:-}" == qt6ct ]] \
+        && r_ok "apps Qt nesta sessão" "QT_QPA_PLATFORMTHEME=$QT_QPA_PLATFORMTHEME" \
+        || r_warn "apps Qt nesta sessão" "vale depois de sair e entrar de novo"
+else
+    r_warn "qt5ct/qt6ct" "não instalados · sudo scripts/setup-apps.sh --only base --no-upgrade"
+fi
 
 # --------------------------------------------------------- fontes e GTK ---
 section "Fontes e GTK"
@@ -101,7 +110,7 @@ v="$(sed -n 's/^gtk-theme-name *= *//p' "$CFG/gtk-3.0/settings.ini" 2>/dev/null)
 if have gsettings; then
     v="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null)"
     [[ "$v" == "'b1n-dark'" ]] && r_ok "GSettings (GTK 4, portal)" "$v" \
-        || r_warn "GSettings (GTK 4, portal)" "atual: ${v:-?} (o KDE pode ter regravado; $fix_theme)"
+        || r_warn "GSettings (GTK 4, portal)" "atual: ${v:-?} ($fix_theme)"
     v="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)"
     [[ "$v" == "'prefer-dark'" ]] && r_ok "modo escuro (portal)" "$v" || r_warn "modo escuro (portal)" "atual: ${v:-?}"
 fi
@@ -142,16 +151,16 @@ else
 fi
 if have google-chrome-stable; then
     grep -qs '"system_theme"' /opt/google/chrome/initial_preferences \
-        && r_ok "Chrome: perfis novos" "tema Qt + moldura do KWin" \
+        && r_ok "Chrome: perfis novos" "tema GTK + moldura do sistema" \
         || r_warn "Chrome: perfis novos" "sem initial_preferences · sudo scripts/setup-apps.sh --only browsers --no-upgrade"
     n=0 m=0
     for f in "$CFG"/google-chrome/*/Preferences; do
         [[ -f "$f" ]] || continue
         n=$((n + 1))
-        grep -q '"system_theme":2' "$f" && grep -q '"custom_chrome_frame":false' "$f" && m=$((m + 1))
+        grep -q '"system_theme":1' "$f" && grep -q '"custom_chrome_frame":false' "$f" && m=$((m + 1))
     done
     if [[ $n -eq 0 ]]; then r_na "Chrome: perfis" "nunca aberto (o perfil novo já nasce com o tema)"
-    elif [[ $m -eq $n ]]; then r_ok "Chrome: perfis" "$m de $n com tema Qt e moldura do KWin"
+    elif [[ $m -eq $n ]]; then r_ok "Chrome: perfis" "$m de $n com tema GTK e moldura do sistema"
     else r_warn "Chrome: perfis" "$m de $n · feche o Chrome e rode scripts/apply-app-profiles.sh --only chrome"; fi
 else
     r_na "Google Chrome" "não instalado"

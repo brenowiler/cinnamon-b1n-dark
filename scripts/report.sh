@@ -6,7 +6,7 @@
 #
 # Junta: dados do sistema e da sessão, a conferência (verify.sh), os logs
 # das últimas execuções (seus e os da parte root), o log da Central e as
-# mensagens recentes do plasmashell. Grava em ~/b1n-dark-relatorio-*.txt.
+# configuração do Xfce (painéis, xsettings, xfwm4) e erros da sessão X. Grava em ~/b1n-dark-relatorio-*.txt.
 # Não envia nada: confira o arquivo e mande-o por onde preferir.
 # ==========================================================================
 set -uo pipefail
@@ -58,23 +58,29 @@ dump_log() { # arquivo
     title "Estado do b1n"
     cat "$B1N_STATE_DIR/install.env" 2>/dev/null || echo "install.env ausente"
     ls -la "$B1N_STATE_DIR" "$B1N_STATE_DIR/backup" 2>/dev/null
-    echo; echo "script do layout:"; cat "$B1N_STATE_DIR/plasma-layout/last-layout.js" 2>/dev/null || echo "(não gerado)"
 
-    title "Painéis do Plasma (appletsrc, trecho)"
-    grep -E '^\[|^plugin=|^formfactor=|^location=' "${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null | head -n 80
-
-    title "plasmashell e kwin (journal desta sessão, últimas linhas)"
-    if have journalctl; then
-        journalctl --user -b --no-pager -o short-monotonic -n 150 \
-            -u plasma-plasmashell.service -u plasma-kwin_wayland.service -u plasma-kwin_x11.service 2>/dev/null \
-            || echo "(journal indisponível)"
+    title "Xfce: painéis, aparência e janelas (xfconf)"
+    if have xfconf-query; then
+        for ch in xfce4-panel xsettings xfwm4 xfce4-notifyd; do
+            echo "--- $ch"; xfconf-query -c "$ch" -lv 2>/dev/null | head -n 150 || echo "(indisponível)"
+        done
+        echo "--- xfce4-desktop (fundo)"; xfconf-query -c xfce4-desktop -lv 2>/dev/null | grep -E 'last-image|image-style|desktop-icons' | head -n 30
+    else
+        echo "(xfconf-query ausente)"
     fi
+    echo; echo "arquivos dos plugins do painel:"; ls -la "${XDG_CONFIG_HOME:-$HOME/.config}/xfce4/panel" 2>/dev/null
+    for f in "${XDG_CONFIG_HOME:-$HOME/.config}"/xfce4/panel/docklike-*.rc; do [[ -f "$f" ]] && { echo "--- $f"; cat "$f"; }; done
+    echo; echo "processos da sessão:"; pgrep -a -u "$EUID" -x 'xfce4-session|xfwm4|xfce4-panel|xfdesktop|xfsettingsd|xfconfd|xfce4-notifyd' 2>/dev/null
+
+    title "Erros da sessão X (~/.xsession-errors, últimas linhas)"
+    tail -n 150 "$HOME/.xsession-errors" 2>/dev/null || echo "(sem ~/.xsession-errors)"
 
     title "Repositórios APT configurados"
     ls -1 /etc/apt/sources.list.d/ 2>/dev/null
     title "Pacotes relevantes"
-    dpkg-query -W -f='${Package} ${Version} ${Status}\n' plasma-desktop plasma-workspace kwin-wayland \
-        libkf6config-bin kde-config-gtk-style firefox-esr google-chrome-stable flatpak \
+    dpkg-query -W -f='${Package} ${Version} ${Status}\n' xfce4-session xfce4-panel xfwm4 xfdesktop4 xfconf \
+        xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin lightdm lightdm-gtk-greeter \
+        qt5ct qt6ct firefox-esr google-chrome-stable flatpak \
         fonts-ibm-plex fonts-jetbrains-mono papirus-icon-theme python3-gi 2>/dev/null
 } > "$OUT" 2>&1
 
