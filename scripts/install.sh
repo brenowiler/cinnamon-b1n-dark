@@ -16,9 +16,9 @@
 #   --no-wallpaper  repassado ao apply-settings.sh
 #   --solid-wallpaper  fundo sólido grafite em vez do mapa tático
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
-#   --icons TEMA    kora-teal (padrão: Kora com pastas azul-petróleo),
-#                   kora-pgrey (pastas cinza), kora (pastas azuis) ou papirus
-#                   (Papirus-Dark, ver --icon-folders)
+#   --icons TEMA    nordzy-teal (padrão: Nordzy escuro, pastas petróleo),
+#                   nordzy (pastas azul Nord), kora-teal, kora-pgrey, kora
+#                   ou papirus (Papirus-Dark, ver --icon-folders)
 #   --icon-folders COR  com --icons papirus: grey (padrão), darkcyan,
 #                   paleorange, bluegrey ou blue (Papirus original)
 #   --no-root       nunca pede privilégios (usado pela Central de Instalação,
@@ -41,7 +41,7 @@ DO_PROFILES=1
 NO_ROOT=0
 SETTINGS_ARGS=()
 ICON_FOLDERS="${ICON_FOLDERS:-grey}"
-ICONS="${ICONS:-kora-teal}"
+ICONS="${ICONS:-nordzy-teal}"
 
 usage() { sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
@@ -310,7 +310,84 @@ build_kora_teal() {
     ok "ícones: $B1N_KORA (Kora, pastas azul-petróleo, $n ícones)"
 }
 
+# Nordzy (github.com/alvatip/Nordzy-icon, GPL-3.0): traço limpo e paleta Nord
+# dessaturada, inclusive nos ícones de apps. Versão fixa por commit; o tema é
+# montado no HOME como faz o install.sh do projeto (variante escura + cor das
+# pastas), sem executar código baixado.
+NORDZY_COMMIT="${NORDZY_COMMIT:-53d70e632bad6fbbfba4b70f690be1cf1391359c}"
+B1N_NORDZY=b1n-Nordzy
+build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord)
+    local folders="$1" base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src="" tmp dst d stamp
+    dst="$base/$B1N_NORDZY"
+    stamp="$NORDZY_COMMIT $folders"
+    if [[ -f "$dst/.b1n-installed" && "$(cat "$dst/.b1n-installed")" == "$stamp" ]]; then
+        ok "Nordzy já instalado (${NORDZY_COMMIT:0:7}, pastas $folders)"; return 0
+    fi
+    mkdir -p "$base"
+    tmp="$(mktemp -d "$base/.b1n-nordzy.XXXXXX")"
+    if [[ -f "$HOME/Nordzy-icon/src/index.theme" ]]; then
+        src="$HOME/Nordzy-icon"; log "usando o clone do Nordzy em ~/Nordzy-icon"
+    elif have curl && curl -fsSL --retry 3 -o "$tmp/nordzy.tgz" \
+            "https://github.com/alvatip/Nordzy-icon/archive/$NORDZY_COMMIT.tar.gz" \
+         && tar -xzf "$tmp/nordzy.tgz" -C "$tmp"; then
+        src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'Nordzy-icon-*' | head -1)"
+    fi
+    if [[ -z "$src" || ! -f "$src/src/index.theme" ]]; then
+        rm -rf "$tmp"; warn "não foi possível obter o Nordzy (${NORDZY_COMMIT:0:7})"; return 1
+    fi
+    local t="$tmp/theme"
+    mkdir -p "$t/status"
+    cp -a "$src"/src/{actions,animations,apps,categories,devices,emblems,mimes,places} "$t/"
+    for d in 16 22 24 32 scalable symbolic; do
+        [[ -d "$src/src/status/$d" ]] && cp -a "$src/src/status/$d" "$t/status/"
+    done
+    cp -a "$src"/links/. "$t/"
+    cp -a "$src"/COPYING "$src"/AUTHORS "$t/" 2>/dev/null || true
+    # variante escura: glifos #2e3440 viram #d8dee9 nos tamanhos de painel/menu
+    {
+        for d in actions devices places status; do
+            for z in 16 22 24; do [[ -d "$t/$d/$z" ]] && echo "$t/$d/$z"; done
+        done
+        [[ -d "$t/actions/32" ]] && echo "$t/actions/32"
+        for d in actions apps categories emblems devices mimes places status; do
+            [[ -d "$t/$d/symbolic" ]] && echo "$t/$d/symbolic"
+        done
+    } | while read -r d; do
+        find "$d" -maxdepth 1 -type f -name '*.svg' -exec sed -i 's/#2e3440/#d8dee9/g' {} +
+    done
+    if [[ "$folders" != default && -d "$src/colors/color-$folders" ]]; then
+        cp -a "$src/colors/color-$folders"/*.svg "$t/places/scalable/"
+    fi
+    # apelidos para apps do Mint e IDs de Flatpak que o Nordzy desenha com outro nome
+    local a
+    for a in xed:accessories-text-editor cinnamon-settings:preferences-system \
+             whatsie:whatsapp com.ktechpit.whatsie:whatsapp \
+             com.github.IsmaelMartinez.teams_for_linux:teams-for-linux; do
+        if [[ -e "$t/apps/scalable/${a#*:}.svg" && ! -e "$t/apps/scalable/${a%%:*}.svg" ]]; then
+            ln -s "${a#*:}.svg" "$t/apps/scalable/${a%%:*}.svg"
+        fi
+    done
+    sed -e "s/^Name=.*/Name=b1n Nordzy/" \
+        -e "s/^Comment=.*/Comment=Nordzy escuro, pastas $folders (b1n dark)/" "$src/src/index.theme" > "$t/index.theme"
+    echo "$stamp" > "$t/.b1n-installed"
+    chmod 0755 "$t"
+    rm -rf "$dst"
+    mv "$t" "$dst"
+    rm -rf "$tmp"
+    have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$dst" 2>/dev/null || true
+    ok "ícones: $B1N_NORDZY (Nordzy ${NORDZY_COMMIT:0:7}, escuro, pastas $folders)"
+}
+
 case "$ICONS" in
+    nordzy-teal|nordzy)
+        if [[ "$ICONS" == nordzy ]]; then f=default; else f=turquoise; fi
+        step "Ícones (Nordzy · pastas $([[ $f == default ]] && echo 'azul Nord' || echo 'petróleo'))"
+        if build_nordzy "$f"; then
+            export ICON_THEME="$B1N_NORDZY"
+        elif build_icon_theme darkcyan; then
+            warn "usando Papirus-Dark com pastas azul-petróleo no lugar do Nordzy"
+            export ICON_THEME="$B1N_ICON_THEME"
+        fi ;;
     kora-teal)
         step "Ícones (Kora · pastas azul-petróleo)"
         if install_kora && build_kora_teal; then
@@ -335,7 +412,7 @@ case "$ICONS" in
             blue) rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$B1N_ICON_THEME"; export ICON_THEME=Papirus-Dark ;;
             *) warn "cor de pastas desconhecida: $ICON_FOLDERS (use grey, darkcyan, paleorange, bluegrey ou blue)" ;;
         esac ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use kora-teal, kora-pgrey, kora ou papirus)" ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use nordzy-teal, nordzy, kora-teal, kora-pgrey, kora ou papirus)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then

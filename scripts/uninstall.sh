@@ -53,7 +53,8 @@ bash "$ROOT/scripts/apply-app-profiles.sh" --restore
 step "Removendo tema"
 # Kora só sai se foi instalado por este projeto (marcador .b1n-installed)
 for d in "${XDG_DATA_HOME:-$HOME/.local/share}/icons/kora" "${XDG_DATA_HOME:-$HOME/.local/share}/icons/kora-pgrey" \
-         "${XDG_DATA_HOME:-$HOME/.local/share}/icons/b1n-Kora"; do
+         "${XDG_DATA_HOME:-$HOME/.local/share}/icons/b1n-Kora" \
+         "${XDG_DATA_HOME:-$HOME/.local/share}/icons/b1n-Nordzy"; do
     if [[ -f "$d/.b1n-installed" ]]; then rm -rf "$d"; ok "removido $d"; fi
 done
 for d in "$HOME/.themes/$B1N_THEME_NAME" "$HOME/.local/share/themes/$B1N_THEME_NAME" \
