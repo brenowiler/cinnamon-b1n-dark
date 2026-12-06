@@ -1,0 +1,219 @@
+# Ajustes por aplicativo (app overrides)
+
+O tema `b1n-dark` cobre automaticamente Cinnamon, Muffin, GTK 3, GTK 4/libadwaita e, via
+`QT_QPA_PLATFORMTHEME=gtk3`, os apps Qt. Apps baseados em **Chromium/Electron/CEF** desenham a própria
+interface e precisam de ajustes manuais, descritos abaixo.
+
+**Regra geral:** sempre que o app oferecer uma opção de *barra de título do sistema/nativa*, ative-a.
+A janela passa a ser decorada pelo Muffin com o tema b1n (cantos retos, borda de 1px, botões
+`— □ ×` à direita). Cantos arredondados **dentro** do conteúdo de apps Electron (abas, cartões, campos)
+não podem ser removidos por tema do sistema.
+
+> Os menus de apps proprietários mudam com frequência. Se uma opção não estiver no lugar indicado,
+> procure-a pelo nome na busca de configurações do próprio app.
+
+---
+
+## Google Chrome (`.deb` oficial)
+
+1. Em `chrome://settings/appearance`:
+   - **Tema/Modo:** escolha **GTK** (usa as cores do tema b1n) ou **Clássico** com modo **Escuro**.
+   - Ative **Usar barra de título e bordas do sistema**. Com isso, a moldura passa a ser do Muffin e fica reta.
+2. Opcional: interface e páginas internas sempre escuras. Crie um lançador local com flags (sobrevive às
+   atualizações do pacote):
+
+```bash
+mkdir -p ~/.local/share/applications
+```
+
+```bash
+sed 's|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --force-dark-mode --enable-features=WebUIDarkMode|' /usr/share/applications/google-chrome.desktop > ~/.local/share/applications/google-chrome.desktop
+```
+
+3. Fontes: em `chrome://settings/fonts`, defina *Sans-serif*: **IBM Plex Sans** e *Largura fixa*:
+   **JetBrains Mono**. O fontconfig já mapeia Arial/Helvetica/Courier para essas fontes.
+
+## Visual Studio Code (repositório Microsoft)
+
+Abra **Preferences: Open User Settings (JSON)** e acrescente:
+
+```jsonc
+{
+  // moldura do sistema (Muffin) → cantos retos e botões b1n
+  "window.titleBarStyle": "native",
+  "window.customTitleBarVisibility": "never",
+  "window.menuBarVisibility": "classic",
+  "window.dialogStyle": "native",
+
+  // tipografia técnica
+  "editor.fontFamily": "'JetBrains Mono', 'IBM Plex Mono', monospace",
+  "editor.fontSize": 13,
+  "editor.fontLigatures": false,
+  "editor.fontVariations": false,
+  "terminal.integrated.fontFamily": "'JetBrains Mono'",
+  "terminal.integrated.cursorStyle": "block",
+
+  // paleta b1n sobre o Default Dark Modern
+  "workbench.colorTheme": "Default Dark Modern",
+  "workbench.colorCustomizations": {
+    "[Default Dark Modern]": {
+      "editor.background": "#121619",
+      "editorGutter.background": "#121619",
+      "sideBar.background": "#121619",
+      "sideBar.border": "#2a323a",
+      "activityBar.background": "#121619",
+      "activityBar.border": "#2a323a",
+      "activityBar.activeBorder": "#e0a23a",
+      "activityBarBadge.background": "#e0a23a",
+      "activityBarBadge.foreground": "#121619",
+      "titleBar.activeBackground": "#181d22",
+      "titleBar.border": "#2a323a",
+      "statusBar.background": "#121619",
+      "statusBar.border": "#2a323a",
+      "statusBar.foreground": "#8b97a2",
+      "statusBarItem.remoteBackground": "#2ec4b6",
+      "statusBarItem.remoteForeground": "#121619",
+      "tab.activeBackground": "#181d22",
+      "tab.inactiveBackground": "#121619",
+      "tab.activeBorderTop": "#e0a23a",
+      "tab.border": "#2a323a",
+      "editorGroupHeader.tabsBackground": "#121619",
+      "panel.background": "#121619",
+      "panel.border": "#2a323a",
+      "terminal.background": "#121619",
+      "focusBorder": "#e0a23a",
+      "list.activeSelectionBackground": "#252d34",
+      "list.inactiveSelectionBackground": "#1e252b",
+      "list.hoverBackground": "#1e252b",
+      "editor.selectionBackground": "#e0a23a44",
+      "editor.lineHighlightBackground": "#181d22",
+      "editorCursor.foreground": "#e0a23a",
+      "button.background": "#2ec4b622",
+      "button.foreground": "#2ec4b6",
+      "button.border": "#2ec4b6",
+      "input.background": "#181d22",
+      "input.border": "#3a4550",
+      "errorForeground": "#d0505a",
+      "editorError.foreground": "#d0505a",
+      "editorWarning.foreground": "#e0a23a",
+      "gitDecoration.addedResourceForeground": "#2ec4b6",
+      "gitDecoration.modifiedResourceForeground": "#e0a23a",
+      "gitDecoration.deletedResourceForeground": "#d0505a"
+    }
+  }
+}
+```
+
+Reinicie o VS Code depois de mudar `window.titleBarStyle`.
+
+## Discord (Flathub: `com.discordapp.Discord`)
+
+- O Discord é um app Electron que, no Linux, normalmente desenha a própria barra de título. Se a sua versão
+  oferecer a opção de **barra de título nativa/do sistema** (procure por "title bar" ou "barra de título" nas
+  configurações), ative-a e reinicie o app para usar a moldura reta do Muffin.
+- Tema: **Configurações de Usuário → Aparência → Escuro** (ou o tom mais escuro disponível, como
+  *Midnight*), que fica mais próximo de `#121619`.
+- Fontes e escala: **Aparência → Escala da fonte** ou **Acessibilidade**.
+- O override global do Flatpak já dá ao app acesso a `~/.themes`, `~/.config/gtk-3.0` e às fontes,
+  então diálogos nativos (abrir/salvar arquivo, via portal) seguem o b1n dark.
+- **Não recomendado:** clientes modificados (BetterDiscord, Vencord etc.) permitem CSS com
+  `border-radius: 0`, mas violam os Termos de Serviço do Discord.
+
+Para conferir ou ajustar as permissões do Flatpak:
+
+```bash
+flatpak override --user --show com.discordapp.Discord
+```
+
+## Spotify (Flathub: `com.spotify.Client`)
+
+- O cliente Linux é baseado em CEF. Dependendo da versão, a janela usa a decoração do sistema (e então
+  já fica reta, com os botões b1n) ou uma barra própria. Se houver opção de barra de título nativa nas
+  configurações, prefira-a.
+- O Spotify não segue o tema GTK no conteúdo, e o modo escuro é o padrão.
+- Escala de interface em telas HiDPI: crie um lançador local e acrescente a flag ao `Exec=`:
+
+```bash
+cp /var/lib/flatpak/exports/share/applications/com.spotify.Client.desktop ~/.local/share/applications/
+```
+
+```bash
+sed -i 's|com.spotify.Client |com.spotify.Client --force-device-scale-factor=1.25 |' ~/.local/share/applications/com.spotify.Client.desktop
+```
+
+- Personalização de cores (opcional, de terceiros): o *Spicetify* aceita uma paleta customizada. Use as
+  cores da tabela do README.
+
+## DBeaver CE (repositório `dbeaver.io`)
+
+O DBeaver é Eclipse/SWT sobre **GTK 3**, então herda o tema `b1n-dark` e os cantos retos diretamente.
+
+1. **Window → Preferences → User Interface → Appearance**
+   - **Theme:** *Classic*, que usa o GTK e portanto a paleta b1n. O tema *Dark* interno aplica um CSS
+     próprio e ignora parte do tema do sistema.
+2. **Appearance → Colors and Fonts**
+   - *Basic → Text Font*: **JetBrains Mono 10**
+   - *DBeaver Fonts → Result Sets/Grid font*: **JetBrains Mono 10**, com algarismos tabulares nas colunas
+     numéricas
+3. Se a interface parecer clara, verifique se o DBeaver não foi iniciado com outro `GTK_THEME`:
+
+```bash
+GTK_THEME=b1n-dark dbeaver-ce
+```
+
+## Apps Qt (qBittorrent, Wireshark, Flameshot)
+
+O `install.sh` adiciona ao `~/.xsessionrc` a linha `QT_QPA_PLATFORMTHEME=gtk3`, e o `setup-apps.sh`
+instala `qt5-gtk-platformtheme`/`qt6-gtk-platformtheme`. Depois de um novo login, a paleta GTK
+passa a valer nos apps Qt.
+
+- **qBittorrent:** *Ferramentas → Opções → Comportamento → Interface*, com o esquema de cores
+  **Escuro** ou **Sistema**.
+- **Wireshark:** *Editar → Preferências → Aparência → Fonte e Cores*, com a fonte principal
+  **JetBrains Mono 10** e o painel de bytes em monoespaçada. Sem root, a captura funciona após novo login
+  (grupo `wireshark`).
+- **Flameshot:** cores alinhadas ao b1n em `~/.config/flameshot/flameshot.ini`:
+
+```ini
+[General]
+uiColor=#e0a23a
+contrastUiColor=#121619
+drawColor=#d0505a
+```
+
+## Whatsie e HopToDesk
+
+- **Whatsie (Flathub):** *Settings → Appearance → Theme: Dark*. A janela usa a decoração do sistema.
+- **HopToDesk:** usa a decoração do sistema. Em *Configurações → Tema*, escolha **Escuro**.
+
+## Apps GTK com CSD (headerbar)
+
+Apps GTK com headerbar (CSD) recebem `border-radius: 0` pelo tema e por `~/.config/gtk-3.0/gtk.css`.
+Para um app GTK 3 que você prefere com a barra do Muffin, o pacote `gtk3-nocsd` (se disponível na sua
+versão do Debian) remove a CSD:
+
+```bash
+gtk3-nocsd nome-do-app
+```
+
+---
+
+### Diagnóstico rápido
+
+Verificar qual tema GTK um app recebe:
+
+```bash
+GTK_DEBUG=interactive gnome-calculator
+```
+
+Conferir o override global do Flatpak:
+
+```bash
+flatpak override --user --show
+```
+
+Ver a fonte resolvida para monospace:
+
+```bash
+fc-match monospace
+```
