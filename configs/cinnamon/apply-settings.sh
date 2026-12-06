@@ -85,7 +85,14 @@ gset() {
         return 0
     fi
     if [[ -z "${SAVED["$schema|$key"]:-}" ]]; then
-        printf '%s\t%s\t%s\n' "$schema" "$key" "$(gsettings get "$schema" "$key")" >> "$BACKUP_FILE"
+        # valor no padrão do sistema vira "@padrao": a restauração usa reset e
+        # não grava nada no dconf (o reset é momentâneo; o set logo abaixo vale)
+        local cur def
+        cur="$(gsettings get "$schema" "$key")"
+        gsettings reset "$schema" "$key"
+        def="$(gsettings get "$schema" "$key")"
+        [[ "$cur" == "$def" ]] && cur="@padrao"
+        printf '%s\t%s\t%s\n' "$schema" "$key" "$cur" >> "$BACKUP_FILE"
         SAVED["$schema|$key"]=1
     fi
     gsettings set "$schema" "$key" "$value"
@@ -96,7 +103,10 @@ restore() {
     step "Restaurando gsettings originais"
     while IFS=$'\t' read -r schema key value; do
         [[ -n "$schema" ]] || continue
-        if key_exists "$schema" "$key"; then
+        if ! key_exists "$schema" "$key"; then continue; fi
+        if [[ "$value" == "@padrao" ]]; then
+            gsettings reset "$schema" "$key" && ok "$schema $key"
+        else
             gsettings set "$schema" "$key" "$value" && ok "$schema $key"
         fi
     done < "$BACKUP_FILE"

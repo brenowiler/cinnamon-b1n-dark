@@ -168,7 +168,13 @@ flameshot_keys_restore() {
         name="${b%%|*}"; names+=("$name")
         gsettings reset-recursively "$FS_CUSTOM:$FS_PATH/$name/" 2>/dev/null || true
     done
-    gsettings set "$FS_KB" custom-list "$(fs_list_edit del "${names[@]}")"
+    local rest
+    rest="$(fs_list_edit del "${names[@]}")"
+    if [[ "$rest" == "@as []" || "$rest" == "[]" ]]; then
+        gsettings reset "$FS_KB" custom-list      # lista vazia: volta ao padrão, sem gravar
+    else
+        gsettings set "$FS_KB" custom-list "$rest"
+    fi
     if [[ -f "$FS_BACKUP" ]]; then
         local k v
         while IFS=$'\t' read -r k v; do

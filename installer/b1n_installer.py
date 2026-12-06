@@ -160,7 +160,7 @@ class Plan:
         elif "profiles" in rem:
             user_cmd("apply-app-profiles.sh", ["--restore"], "rm:profiles", "Reverter perfis dos apps")
         if "theme" in inst:
-            user_cmd("install.sh", ["--no-root", "--no-profiles"], "step:theme",
+            user_cmd("install.sh", ["--no-root", "--no-profiles", "--no-layout"], "step:theme",
                      "Instalar o tema b1n dark")
         profiles_on = "profiles" in inst or (status.get("profiles") and "profiles" not in rem
                                              and "theme" not in rem and root_inst)
@@ -697,8 +697,6 @@ class Installer(Gtk.Application):
         self.queue.clear()
         for iid, item in self.items.items():
             # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam
-            if iid in ("dock", "layout"):
-                continue  # mudança de layout é opcional, nunca entra no pacote completo
             if iid in ("system", "theme", "profiles") or not self.status.get(iid):
                 if iid == "mint" and not os.path.exists("/usr/share/xgreeters/slick-greeter.desktop"):
                     continue

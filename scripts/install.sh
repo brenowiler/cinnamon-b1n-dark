@@ -16,6 +16,9 @@
 #   --no-wallpaper  repassado ao apply-settings.sh
 #   --solid-wallpaper  fundo sólido grafite em vez do mapa tático
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
+#   --layout MODO   mac (padrão: barra superior + dock Plank, estilo macOS)
+#                   ou classic (mantém o painel do Cinnamon como está)
+#   --no-layout     o mesmo que --layout classic
 #   --icons TEMA    nordzy-teal (padrão: Nordzy escuro, pastas petróleo),
 #                   nordzy (pastas azul Nord), kora-teal, kora-pgrey, kora
 #                   ou papirus (Papirus-Dark, ver --icon-folders)
@@ -38,12 +41,13 @@ WITH_APPS=0
 DO_SETTINGS=1
 DO_FLATPAK=1
 DO_PROFILES=1
+LAYOUT="${LAYOUT:-mac}"
 NO_ROOT=0
 SETTINGS_ARGS=()
 ICON_FOLDERS="${ICON_FOLDERS:-grey}"
 ICONS="${ICONS:-nordzy-teal}"
 
-usage() { sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -58,6 +62,8 @@ while [[ $# -gt 0 ]]; do
         --no-profiles)  DO_PROFILES=0 ;;
         --icon-folders) ICON_FOLDERS="${2:?informe a cor}"; ICONS=papirus; shift ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
+        --layout)       LAYOUT="${2:?informe mac ou classic}"; shift ;;
+        --no-layout)    LAYOUT=classic ;;
         --no-root)      NO_ROOT=1 ;;
         -h|--help)      usage; exit 0 ;;
         *) usage; die "Opção desconhecida: $1" ;;
@@ -67,6 +73,7 @@ done
 
 [[ $EUID -ne 0 ]] || die "Não rode como root. Execute como seu usuário: o sudo será pedido quando preciso."
 check_debian
+[[ $LAYOUT == mac || $LAYOUT == classic ]] || die "--layout aceita mac ou classic."
 [[ $MODE == system && $NO_ROOT -eq 1 ]] && die "--system exige privilégios; não combine com --no-root."
 
 ROOT="$B1N_PROJECT_ROOT"
@@ -463,6 +470,24 @@ if [[ $DO_PROFILES -eq 1 ]]; then
     bash "$ROOT/scripts/apply-app-profiles.sh"
 fi
 
+# ------------------------------------------- 9b. layout (barra + dock) ---
+if [[ $LAYOUT == mac && $DO_SETTINGS -eq 1 ]]; then
+    if ! have plank && [[ $NO_ROOT -eq 0 ]] && have apt-get; then
+        step "Instalando o dock (plank)"
+        if [[ -t 0 ]]; then
+            as_root apt-get install -y plank || warn "Falha ao instalar o plank."
+        else
+            sudo -n apt-get install -y plank 2>/dev/null \
+                || warn "Sem terminal para o sudo; instale: sudo apt install plank"
+        fi
+    fi
+    if gsettings list-schemas 2>/dev/null | grep -qx org.cinnamon; then
+        bash "$ROOT/scripts/apply-layout.sh" --mac || warn "Layout macOS não aplicado; tente: scripts/apply-layout.sh --mac"
+    else
+        warn "Fora do Cinnamon: layout macOS não aplicado (rode scripts/apply-layout.sh --mac na sessão)."
+    fi
+fi
+
 # ------------------------------------------------------- 9. estado ---
 cat > "$B1N_STATE_DIR/install.env" <<STATE
 B1N_MODE=$MODE
@@ -476,5 +501,6 @@ cat <<MSG
   • Recarregue o Cinnamon: Ctrl+Alt+Esc (ou encerre a sessão e entre de novo).
   • Apps abertos precisam ser reiniciados para ler o novo CSS.
   • Ajustes por aplicativo: docs/app-overrides.md
+  • Layout: $( [[ $LAYOUT == mac ]] && printf 'barra superior + dock (voltar ao painel clássico: scripts/apply-layout.sh --restore)' || printf 'painel clássico (macOS: scripts/apply-layout.sh --mac)' )
   • Reverter: scripts/uninstall.sh$( [[ $MODE == system ]] && printf ' --system' )
 MSG

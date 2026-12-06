@@ -24,7 +24,7 @@ análise forense, monitoramento de feeds/CCTV, biometria, logs e geolocalizaçã
 ## Central b1n: o instalador
 
 A **Central b1n** é uma loja no estilo Discover que instala ou remove o tema, os perfis visuais e
-cada aplicativo individualmente. O botão **Instalar tudo** faz a instalação completa (o layout macOS fica de fora e é opcional). A parte de
+cada aplicativo individualmente. O botão **Instalar tudo** faz a instalação completa, incluindo o layout macOS (barra superior + dock). A parte de
 sistema roda em uma única autorização `pkexec`, com plano de execução e log ao vivo. A Central já
 abre com a aparência b1n, mesmo antes de o tema ser instalado.
 
@@ -66,8 +66,8 @@ O lançador também funciona sem interface gráfica:
 | Comando | Efeito |
 |---|---|
 | `./b1n-dark-installer` | abre a Central |
-| `./b1n-dark-installer --full` | instalação completa no terminal: Debian atualizado, apps, tema e perfis |
-| `./b1n-dark-installer --theme` | só o tema e os perfis |
+| `./b1n-dark-installer --full` | instalação completa no terminal: Debian atualizado, apps, tema, perfis e layout macOS (barra superior + dock) |
+| `./b1n-dark-installer --theme` | só o tema, os perfis e o layout macOS (sem apps) |
 | `./b1n-dark-installer --uninstall` | remove o tema (os apps continuam instalados) |
 | `./b1n-dark-installer --dry-run` | abre a Central em modo simulação, sem executar nada |
 
@@ -91,6 +91,8 @@ Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as v
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--solid-wallpaper` | fundo sólido grafite em vez do mapa tático |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
+| `--layout MODO` | `mac` *(padrão: painel no topo + dock Plank, instala o `plank` se faltar)* ou `classic` (não mexe no painel) |
+| `--no-layout` | o mesmo que `--layout classic` |
 | `--no-root` | nunca pede privilégios (a Central faz a parte de sistema via `pkexec`) |
 | `--icons TEMA` | `nordzy-teal` *(padrão: Nordzy escuro, pastas petróleo)*, `nordzy` (pastas azul Nord), `kora-teal`, `kora-pgrey`, `kora` ou `papirus` |
 | `--icon-folders COR` | com `--icons papirus`: `grey` *(padrão)*, `darkcyan`, `paleorange`, `bluegrey` ou `blue` (Papirus original) |
@@ -134,7 +136,8 @@ as suas. O original de cada arquivo é salvo uma vez e restaurado com `--restore
 
 ![Layout macOS](docs/img/preview-layout-mac.png)
 
-Opcional, nunca é aplicado sem você pedir. Instale o Plank e aplique o layout:
+Faz parte da instalação do zero (`--full`, `install.sh` e **Instalar tudo** na Central). Para ficar
+com o painel clássico, use `--layout classic`. Para aplicar ou reaplicar só o layout:
 
 ```bash
 sudo ./scripts/setup-apps.sh --only dock --no-upgrade
