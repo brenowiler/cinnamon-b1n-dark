@@ -1,4 +1,4 @@
-# debian-cinnamon-b1n-dark
+# cinnamon-b1n-dark
 
 Tema **b1n dark** (`b1n-dark`) para o desktop **Cinnamon no Debian**, com provisionamento
 pós-instalação automatizado. Não gera ISO: roda sobre um Debian já instalado.
@@ -54,11 +54,11 @@ sudo apt install ./dist/b1n-dark-installer_1.0.0_all.deb
 ### Pelo repositório
 
 ```bash
-git clone https://github.com/brenowiler/debian-cinnamon-b1n-dark.git
+git clone https://github.com/brenowiler/cinnamon-b1n-dark.git
 ```
 
 ```bash
-cd debian-cinnamon-b1n-dark && ./b1n-dark-installer
+cd cinnamon-b1n-dark && ./b1n-dark-installer
 ```
 
 O lançador também funciona sem interface gráfica:
