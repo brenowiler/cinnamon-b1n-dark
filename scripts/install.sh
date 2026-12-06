@@ -14,9 +14,11 @@
 #   --no-flatpak    não aplica overrides do Flatpak
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos overrides do Flatpak
 #   --no-wallpaper  repassado ao apply-settings.sh
+#   --solid-wallpaper  fundo sólido grafite em vez do mapa tático
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
-#   --icons TEMA    kora-pgrey (padrão: Kora com pastas cinza), kora (pastas
-#                   azuis) ou papirus (Papirus-Dark, ver --icon-folders)
+#   --icons TEMA    kora-teal (padrão: Kora com pastas azul-petróleo),
+#                   kora-pgrey (pastas cinza), kora (pastas azuis) ou papirus
+#                   (Papirus-Dark, ver --icon-folders)
 #   --icon-folders COR  com --icons papirus: grey (padrão), darkcyan,
 #                   paleorange, bluegrey ou blue (Papirus original)
 #   --no-root       nunca pede privilégios (usado pela Central de Instalação,
@@ -39,7 +41,7 @@ DO_PROFILES=1
 NO_ROOT=0
 SETTINGS_ARGS=()
 ICON_FOLDERS="${ICON_FOLDERS:-grey}"
-ICONS="${ICONS:-kora-pgrey}"
+ICONS="${ICONS:-kora-teal}"
 
 usage() { sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
@@ -52,6 +54,7 @@ while [[ $# -gt 0 ]]; do
         --no-flatpak)   DO_FLATPAK=0 ;;
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-wallpaper) SETTINGS_ARGS+=(--no-wallpaper) ;;
+        --solid-wallpaper) SETTINGS_ARGS+=(--solid-wallpaper) ;;
         --no-profiles)  DO_PROFILES=0 ;;
         --icon-folders) ICON_FOLDERS="${2:?informe a cor}"; ICONS=papirus; shift ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
@@ -285,7 +288,37 @@ install_kora() {
     ok "Kora $KORA_VERSION em ${base/#$HOME/\~} (kora, kora-pgrey)"
 }
 
+# b1n-Kora: Kora Grey com as pastas em azul-petróleo (como nas referências).
+# Só as pastas são recoloridas; o resto é herdado do kora-pgrey.
+B1N_KORA=b1n-Kora
+build_kora_teal() {
+    local base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" d src="" tmp n
+    for d in "$base" "$HOME/.icons" /usr/share/icons; do
+        [[ -f "$d/kora-pgrey/index.theme" ]] && { src="$d/kora-pgrey"; break; }
+    done
+    [[ -n "$src" ]] || return 1
+    have python3 || { warn "python3 ausente: sem recolorir as pastas"; return 1; }
+    tmp="$(mktemp -d "$base/.b1n-kora-teal.XXXXXX")"
+    if ! n="$(python3 -I "$ROOT/scripts/lib/recolor_icons.py" "$src" "$tmp" "b1n Kora")"; then
+        rm -rf "$tmp"; return 1
+    fi
+    echo "$KORA_VERSION" > "$tmp/.b1n-installed"
+    chmod 0755 "$tmp"
+    rm -rf "${base:?}/$B1N_KORA"
+    mv "$tmp" "$base/$B1N_KORA"
+    have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$base/$B1N_KORA" 2>/dev/null || true
+    ok "ícones: $B1N_KORA (Kora, pastas azul-petróleo, $n ícones)"
+}
+
 case "$ICONS" in
+    kora-teal)
+        step "Ícones (Kora · pastas azul-petróleo)"
+        if install_kora && build_kora_teal; then
+            export ICON_THEME="$B1N_KORA"
+        elif build_icon_theme darkcyan; then
+            warn "usando Papirus-Dark com pastas azul-petróleo no lugar do Kora"
+            export ICON_THEME="$B1N_ICON_THEME"
+        fi ;;
     kora|kora-pgrey)
         step "Ícones (Kora · $ICONS)"
         if install_kora; then
@@ -302,7 +335,7 @@ case "$ICONS" in
             blue) rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$B1N_ICON_THEME"; export ICON_THEME=Papirus-Dark ;;
             *) warn "cor de pastas desconhecida: $ICON_FOLDERS (use grey, darkcyan, paleorange, bluegrey ou blue)" ;;
         esac ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use kora-pgrey, kora ou papirus)" ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use kora-teal, kora-pgrey, kora ou papirus)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then
