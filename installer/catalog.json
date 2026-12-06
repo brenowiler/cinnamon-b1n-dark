@@ -38,8 +38,8 @@
       "category": "aparencia",
       "name": "b1n dark",
       "monogram": "b1",
-      "summary": "Tema Cinnamon, Muffin, GTK 3/4, libadwaita, Qt, Flatpak e ícones Kora",
-      "description": "Painel, menus, decoração de janelas com borda de 1px, cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono em todos os toolkits. Ícones Kora com pastas azul-petróleo, papel de parede de mapa tático vetorial, Nemo em lista, esquema b1n-dark no editor xed e escala HiDPI igual para GTK, Qt e Electron.",
+      "summary": "Tema Cinnamon, Muffin, GTK 3/4, libadwaita, Qt, Flatpak e ícones Nordzy",
+      "description": "Painel, menus, decoração de janelas com borda de 1px, cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono em todos os toolkits. Ícones Nordzy (traço limpo, cores Nord suaves, pastas petróleo), papel de parede de mapa tático vetorial, Nemo em lista, esquema b1n-dark no editor xed e escala HiDPI igual para GTK, Qt e Electron.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"

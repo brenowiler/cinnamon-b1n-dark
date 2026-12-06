@@ -92,7 +92,7 @@ Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as v
 | `--solid-wallpaper` | fundo sólido grafite em vez do mapa tático |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
 | `--no-root` | nunca pede privilégios (a Central faz a parte de sistema via `pkexec`) |
-| `--icons TEMA` | `kora-teal` *(padrão: Kora com pastas azul-petróleo)*, `kora-pgrey` (pastas grafite), `kora` (pastas azuis) ou `papirus` |
+| `--icons TEMA` | `nordzy-teal` *(padrão: Nordzy escuro, pastas petróleo)*, `nordzy` (pastas azul Nord), `kora-teal`, `kora-pgrey`, `kora` ou `papirus` |
 | `--icon-folders COR` | com `--icons papirus`: `grey` *(padrão)*, `darkcyan`, `paleorange`, `bluegrey` ou `blue` (Papirus original) |
 
 ### `scripts/setup-apps.sh`
@@ -172,7 +172,7 @@ configs/
 └── session/xsessionrc.sh            → ~/.xsessionrc (QT_QPA_PLATFORMTHEME=qt5ct + escala HiDPI do Qt)
 scripts/
 ├── install.sh · setup-apps.sh · uninstall.sh · apply-app-profiles.sh
-├── lib/recolor_icons.py             gera o b1n-Kora (pastas azul-petróleo)
+├── lib/recolor_icons.py             gera o b1n-Kora (opção --icons kora-teal)
 ├── build-dist.sh                    gera o .deb e o .run em dist/
 └── lib/common.sh · lib/profile_tools.py
 tools/                               geradores (decoração Muffin, botões, paleta Qt, papel de parede)
@@ -221,25 +221,27 @@ docs/
 
 ### Ícones
 
-**[Kora](https://github.com/bikass/kora) com pastas azul-petróleo** (`b1n-Kora`, padrão). Ícones
-vetoriais com traço limpo, incluindo os simbólicos do painel (rede, som, bateria) em 16/22/24 px. O tema
-`b1n-Kora` é gerado no seu HOME a partir do Kora Grey: só as pastas são recoloridas
-(`scripts/lib/recolor_icons.py`) e todo o resto é herdado. O Kora (GPL-3.0, versão fixa `v2.0.6`) é
-baixado para `~/.local/share/icons`, sem root, e removido pelo `uninstall.sh`. O que ele não cobre cai no
-Breeze e no hicolor (o `breeze-icon-theme` vem na etapa `base`). O mesmo tema vale para os apps GTK, Qt
-(qt5ct/qt6ct) e Flatpak.
+**[Nordzy](https://github.com/alvatip/Nordzy-icon) escuro com pastas petróleo** (`b1n-Nordzy`, padrão).
+Traço limpo e a paleta Nord dessaturada, inclusive nos ícones de apps (Discord, Telegram, Spotify e VS Code
+ficam em tons suaves, sem as cores fortes das marcas). Nos tamanhos pequenos (lista do Nemo, menus,
+painel) os ícones são de traço monocromático; as pastas em petróleo (`#8fbcbb`) aparecem nos tamanhos
+maiores.
 
-![Pastas](docs/img/pastas.png)
+- Versão fixa (commit `53d70e6`, GPL-3.0), baixada e montada no seu HOME, sem root. O instalador refaz
+  os passos do `install.sh` do projeto (variante escura e cor das pastas) sem executar código baixado.
+- Apelidos para o que o Nordzy desenha com outro nome: xed, Configurações do Cinnamon, Whatsie e o
+  Teams do Flathub. Wireshark, DBeaver, ChatGPT e Claude não têm ícone no Nordzy e usam o original.
+- O mesmo tema vale para os apps GTK, Qt (qt5ct/qt6ct) e Flatpak. Removido pelo `uninstall.sh`.
 
 ```bash
-./scripts/install.sh --icons kora-pgrey
+./scripts/install.sh --icons nordzy
 ```
 
 ```bash
-./scripts/install.sh --icons papirus --icon-folders darkcyan
+./scripts/install.sh --icons kora-teal
 ```
 
-Outras opções: `K` é o `kora-pgrey`, `k` é o `kora` com pastas azuis e `A`–`D` são as variantes Papirus:
+Comparação com as alternativas avaliadas (Kora, Papirus, Colloid, Qogir e MoreWaita):
 
 ![Opções de ícones](docs/img/icones.png)
 
@@ -286,8 +288,8 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 
 ### Integração com o Cinnamon e o Linux Mint
 
-- **Nemo** abre as pastas em **lista**, no tamanho 1:1 e igual em todas as pastas (ignora o zoom guardado
-  por pasta), com datas na mesma fonte da interface e ícones Kora.
+- **Nemo** abre as pastas em **lista** ([prévia](docs/img/preview-nemo.png)), no tamanho 1:1 e igual em todas as pastas (ignora o zoom guardado
+  por pasta), com datas na mesma fonte da interface e ícones Nordzy.
   A barra lateral abre em **árvore** (pasta pessoal, favoritos e sistema de arquivos), expandindo o
   caminho até a pasta atual.
 - **xed** (editor do Mint) usa o esquema `b1n-dark` e a fonte monoespaçada do sistema, sem minimapa.
