@@ -182,6 +182,23 @@
       "removable": true
     },
     {
+      "id": "teams",
+      "kind": "root",
+      "category": "internet",
+      "name": "Teams for Linux",
+      "monogram": "Tm",
+      "summary": "Microsoft Teams: reuniões, chat e chamadas",
+      "description": "Cliente não oficial do Microsoft Teams para Linux (projeto de código aberto, sem vínculo com a Microsoft), pelo Flathub. Atualiza sozinho.",
+      "method": "Flathub",
+      "check": {
+        "flatpak": "com.github.IsmaelMartinez.teams_for_linux"
+      },
+      "requires": [
+        "flatpak"
+      ],
+      "removable": true
+    },
+    {
       "id": "whatsie",
       "kind": "root",
       "category": "internet",

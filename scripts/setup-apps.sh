@@ -11,7 +11,8 @@
 #        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io),
 #                              claude-desktop (Anthropic)
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
-#        Flathub               Discord, Whatsie, Spotify, Telegram, OBS Studio
+#        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
+#                              Telegram, OBS Studio
 #
 # Uso: sudo scripts/setup-apps.sh [opções]
 #   --target-user NOME   usuário que entra no grupo wireshark (padrão: $SUDO_USER)
@@ -22,7 +23,8 @@
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
-#         dbeaver hoptodesk discord whatsie spotify telegram obs chatgpt claude
+#         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
+#         claude
 #         cli (git, curl, wget, gh, whois) · mint (tela de login do Linux Mint)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
@@ -32,7 +34,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs chatgpt claude mint)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude mint)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -274,6 +276,7 @@ step_hoptodesk() {
 }
 
 step_discord() { flatpak_app com.discordapp.Discord; }
+step_teams()   { flatpak_app com.github.IsmaelMartinez.teams_for_linux; }
 step_whatsie() { flatpak_app com.ktechpit.whatsie; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
@@ -379,6 +382,7 @@ remove_app() {
                 flatpak uninstall --system -y --noninteractive com.hoptodesk.HopToDesk
             fi ;;
         discord)   flatpak uninstall --system -y --noninteractive com.discordapp.Discord ;;
+        teams)     flatpak uninstall --system -y --noninteractive com.github.IsmaelMartinez.teams_for_linux ;;
         whatsie)   flatpak uninstall --system -y --noninteractive com.ktechpit.whatsie ;;
         spotify)   flatpak uninstall --system -y --noninteractive com.spotify.Client ;;
         telegram)  flatpak uninstall --system -y --noninteractive org.telegram.desktop ;;

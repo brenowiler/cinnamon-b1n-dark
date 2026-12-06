@@ -113,7 +113,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove discord,spotify
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs chatgpt claude mint`.
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude mint`.
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -303,7 +303,7 @@ Botões de janela e fonte iguais em qualquer formato de pacote:
 | GTK 3/4 `.deb` (Nemo, xed, Mint) | `button-layout` do Cinnamon + `gtk-decoration-layout` | xsettings (IBM Plex Sans 10) |
 | GTK/libadwaita Flatpak | `settings.ini` + `GTK_THEME` montados no sandbox | `xdg-config/fontconfig` montado no sandbox |
 | Qt `.deb` e Flatpak (qBittorrent, Wireshark, Flameshot, OBS, Telegram) | decoração do Muffin (SSD) | qt5ct/qt6ct com fontes explícitas |
-| Electron (Chrome, VS Code, Discord, ChatGPT, Claude) | Muffin quando o app usa barra de título do sistema (perfis do VS Code e do Chrome já ativam) | fontconfig |
+| Electron (Chrome, VS Code, Discord, Teams, ChatGPT, Claude) | Muffin quando o app usa barra de título do sistema (perfis do VS Code e do Chrome já ativam) | fontconfig |
 
 > Apps Electron que desenham a própria barra de título (Discord, Spotify, ChatGPT, Claude) mantêm os
 > botões deles: o sistema não consegue trocá-los.
@@ -336,6 +336,7 @@ Botões de janela e fonte iguais em qualquer formato de pacote:
 | DBeaver CE | repositório oficial `dbeaver.io` | atualiza pelo `apt`. O JRE vem embutido no pacote |
 | HopToDesk | `.deb` oficial, com fallback para o Flathub | URL configurável em `HOPTODESK_DEB_URL`. O arquivo é validado com `dpkg-deb` antes da instalação e, se falhar, usa `com.hoptodesk.HopToDesk` |
 | Discord | Flathub (`com.discordapp.Discord`) | o `.deb` oficial não tem repositório e não se atualiza sozinho |
+| [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) | Flathub (`com.github.IsmaelMartinez.teams_for_linux`) | cliente não oficial do Microsoft Teams, de código aberto (a Microsoft encerrou o app oficial para Linux); atualiza pelo Flathub |
 | Whatsie | Flathub (`com.ktechpit.whatsie`) | distribuição oficial do projeto |
 | Spotify | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
 | Telegram | Flathub (`org.telegram.desktop`) | atualiza sozinho. Se o Telegram oficial (tarball) ou o `telegram-desktop` já existirem, são mantidos |
