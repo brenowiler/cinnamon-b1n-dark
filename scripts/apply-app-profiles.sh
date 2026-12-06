@@ -6,7 +6,12 @@
 #   apply-app-profiles.sh --restore    restaura os arquivos originais
 #   apply-app-profiles.sh --only vscode,flameshot
 #
-# Perfis: vscode chrome flameshot (inclui Print Screen) wireshark dbeaver
+# Perfis: vscode chrome firefox flameshot wireshark dbeaver
+#   chrome   Chrome e Chromium: tema Qt (cores do esquema B1nDark do Plasma),
+#            esquema de cores do sistema e moldura do KWin, em todos os perfis
+#   firefox  tema do sistema (GTK b1n-dark), barra do KWin, diálogos do KDE,
+#            fontes b1n e userChrome com cantos retos, em todos os perfis
+#            (cria o perfil padrão se o Firefox nunca foi aberto)
 # Cada arquivo é salvo uma única vez antes da 1ª alteração (uninstall restaura).
 # Rode como seu usuário. Reexecute depois de instalar novos apps.
 # ==========================================================================
@@ -18,8 +23,9 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 ROOT="$B1N_PROJECT_ROOT"
 PT=(python3 "$ROOT/scripts/lib/profile_tools.py")
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-ALL=(vscode chrome flameshot wireshark dbeaver)
+ALL=(vscode chrome firefox flameshot wireshark dbeaver)
 ACTION=apply
+B1N_ARGS=("$@")
 ONLY=""
 
 while [[ $# -gt 0 ]]; do
@@ -32,6 +38,7 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 [[ $EUID -ne 0 ]] || die "Execute como seu usuário, não como root."
+b1n_log_start app-profiles "${B1N_ARGS[@]}"
 have python3 || die "python3 é necessário para os perfis de aplicativos."
 
 want() { [[ -z "$ONLY" || "$ONLY" == *",$1,"* ]]; }
@@ -41,7 +48,14 @@ flatpak_has() { have flatpak && flatpak info "$1" >/dev/null 2>&1; }
 files_for() {
     case "$1" in
         vscode)    echo "profile-vscode|$CFG/Code/User/settings.json" ;;
-        chrome)    echo "profile-chrome|$CFG/google-chrome/Default/Preferences" ;;
+        chrome)
+            local pf n
+            for pf in "$CFG"/google-chrome/*/Preferences "$CFG"/chromium/*/Preferences; do
+                [[ -f "$pf" ]] || continue
+                n="${pf#"$CFG"/}"; n="${n%/Preferences}"; n="${n//[^A-Za-z0-9]/-}"
+                if [[ "$n" == google-chrome-Default ]]; then n=""; else n="-$n"; fi
+                echo "profile-chrome$n|$pf"
+            done ;;
         flameshot) echo "profile-flameshot|$CFG/flameshot/flameshot.ini" ;;
         wireshark) echo "profile-wireshark|$CFG/wireshark/preferences" ;;
         dbeaver)
@@ -66,19 +80,114 @@ p_vscode() {
     fi
 }
 
+chrome_running() { pgrep -x chrome >/dev/null 2>&1 || pgrep -x chromium >/dev/null 2>&1; }
+
 p_chrome() {
-    have google-chrome-stable || { log "  Google Chrome não instalado"; return 0; }
-    local f; f="$(files_for chrome)"; f="${f#*|}"
-    if [[ ! -f "$f" ]]; then
-        log "  Chrome ainda não foi aberto; rode este perfil depois do 1º uso"; return 0
+    if ! have google-chrome-stable && ! have chromium; then log "  Chrome/Chromium não instalado"; return 0; fi
+    local files; files="$(files_for chrome)"
+    if [[ -z "$files" ]]; then
+        log "  Chrome ainda não foi aberto: o perfil novo já nasce com o tema (etapa browsers da instalação)"
+        return 0
     fi
-    if pgrep -x chrome >/dev/null 2>&1; then
+    if chrome_running; then
         warn "Chrome está aberto; feche-o e rode: scripts/apply-app-profiles.sh --only chrome"; return 0
     fi
+    # 2 = Qt (cores do Plasma) no KDE; 1 = GTK nos demais desktops
+    local sys=1 spec f n=0
+    [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] && sys=2
     guard chrome
-    # "Usar barra de título e bordas do sistema" → moldura do KWin (reta)
-    "${PT[@]}" json-set "$f" browser.custom_chrome_frame false
-    ok "Chrome: barra de título e bordas do sistema"
+    while IFS= read -r spec; do
+        f="${spec#*|}"
+        "${PT[@]}" json-set "$f" extensions.theme.system_theme "$sys"
+        "${PT[@]}" json-set "$f" browser.theme.color_scheme2 0
+        "${PT[@]}" json-set "$f" browser.custom_chrome_frame false
+        n=$((n + 1))
+    done <<<"$files"
+    ok "Chrome: tema $([[ $sys == 2 ]] && echo 'Qt (cores B1nDark)' || echo GTK), modo do sistema e moldura do KWin ($n perfil(is))"
+}
+
+# ------------------------------------------------------------- Firefox ---
+FF_JS_BEGIN="// >>> b1n-dark (gerenciado por b1n dark) >>>"
+FF_JS_END="// <<< b1n-dark <<<"
+firefox_bin() {
+    local b
+    for b in firefox-esr firefox; do have "$b" && { echo "$b"; return 0; }; done
+    return 1
+}
+firefox_running() { pgrep -x firefox-esr >/dev/null 2>&1 || pgrep -x firefox >/dev/null 2>&1 || pgrep -x firefox-bin >/dev/null 2>&1; }
+firefox_roots() {
+    printf '%s\n' "$HOME/.mozilla/firefox" "$CFG/mozilla/firefox" \
+        "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox" \
+        "$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox"
+}
+firefox_profiles() { # um diretório de perfil por linha (lidos do profiles.ini)
+    local root ini line rel=1 path=""
+    while IFS= read -r root; do
+        ini="$root/profiles.ini"
+        [[ -f "$ini" ]] || continue
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            case "$line" in
+                \[*) path=""; rel=1 ;;
+                IsRelative=*) rel="${line#IsRelative=}" ;;
+                Path=*) path="${line#Path=}" ;;
+            esac
+            if [[ -n "$path" && "$line" == Path=* ]]; then
+                if [[ "$rel" == 1 ]]; then echo "$root/$path"; else echo "$path"; fi
+            fi
+        done < "$ini"
+    done < <(firefox_roots) | sort -u | while IFS= read -r d; do [[ -d "$d" ]] && echo "$d"; done
+}
+firefox_keys() { sed -n 's/^user_pref("\([^"]*\)".*/\1/p' "$ROOT/configs/apps/firefox-user.js"; }
+
+p_firefox() {
+    local bin
+    if ! bin="$(firefox_bin)" && ! flatpak_has org.mozilla.firefox; then log "  Firefox não instalado"; return 0; fi
+    local profiles; profiles="$(firefox_profiles)"
+    if [[ -z "$profiles" && -n "${bin:-}" ]] && ! firefox_running; then
+        # nunca aberto: cria o perfil padrão (abre e fecha sozinho, sem janela)
+        log "  criando o perfil padrão do Firefox"
+        timeout 40 "$bin" --headless --screenshot "$(mktemp -u /tmp/b1n-ff-XXXXXX.png)" about:blank >/dev/null 2>&1 || true
+        rm -f /tmp/b1n-ff-*.png
+        profiles="$(firefox_profiles)"
+    fi
+    if [[ -z "$profiles" ]]; then
+        log "  nenhum perfil do Firefox; as políticas do sistema (etapa browsers) já valem para o perfil novo"
+        return 0
+    fi
+    local d n=0
+    while IFS= read -r d; do
+        _write_block "$d/user.js" "$FF_JS_BEGIN" "$FF_JS_END" "$ROOT/configs/apps/firefox-user.js"
+        write_block "$d/chrome/userChrome.css" "$ROOT/configs/apps/firefox-userChrome.css"
+        n=$((n + 1))
+    done <<<"$profiles"
+    ok "Firefox: tema do sistema, barra do KWin, diálogos do KDE, IBM Plex/JetBrains Mono e cantos retos ($n perfil(is))"
+    if firefox_running; then log "  o Firefox está aberto: vale ao reiniciá-lo"; fi
+}
+
+firefox_restore() {
+    local d keys k changed=0
+    keys="$(firefox_keys)"
+    while IFS= read -r d; do
+        [[ -n "$d" ]] || continue
+        if grep -qsF "$FF_JS_BEGIN" "$d/user.js"; then
+            strip_block "$d/user.js" "$FF_JS_BEGIN" "$FF_JS_END"; changed=1
+            # os valores ficam gravados no prefs.js: tira só as chaves do b1n
+            if [[ -f "$d/prefs.js" ]] && ! firefox_running; then
+                while IFS= read -r k; do
+                    sed -i "/^user_pref(\"${k//./\\.}\",/d" "$d/prefs.js"
+                done <<<"$keys"
+            fi
+        fi
+        if grep -qsF "$B1N_MARK_BEGIN" "$d/chrome/userChrome.css"; then
+            strip_block "$d/chrome/userChrome.css"; changed=1
+            rmdir "$d/chrome" 2>/dev/null || true
+        fi
+    done < <(firefox_profiles)
+    if [[ $changed -eq 1 ]]; then
+        ok "Firefox restaurado"
+        firefox_running && warn "o Firefox está aberto: feche-o e rode --restore de novo para limpar o prefs.js"
+    fi
+    return 0
 }
 
 p_flameshot() {
@@ -212,6 +321,7 @@ restore_all() {
         done < <(files_for "$p")
     done
     want flameshot && flameshot_keys_restore
+    if want firefox; then firefox_restore; fi
 }
 
 if [[ $ACTION == restore ]]; then

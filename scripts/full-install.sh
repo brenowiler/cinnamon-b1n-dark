@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# b1n dark — instalação completa (aplicativos + tema), em fases.
+#
+#   Fase 0  Pré-verificação   Debian 13, sessão Plasma 6, sudo, internet,
+#                             disco. Para aqui se algo impedir a instalação.
+#   Fase 1  Sistema e apps    apt update/full-upgrade, pacotes base, Flatpak,
+#                             aplicativos, políticas dos navegadores, SDDM
+#   Fase 2  Tema              GTK, fontes, ícones, Flatpak, KDE Plasma
+#                             (cores, estilo, decoração, layout macOS)
+#   Fase 3  Perfis dos apps   Firefox, Chrome, VS Code, Flameshot…
+#   Fase 4  Conferência       verify.sh: cada item com OK / AVISO / FALHA
+#
+# Uma fase que falha não impede as seguintes (exceto a 0). No fim aparece o
+# resumo por fase e o caminho do log com toda a saída.
+#
+# Uso: scripts/full-install.sh [opções]   (ou: ./b1n-dark-installer --full)
+#   --skip-apps        pula a fase 1 (só tema e perfis)
+#   --skip LISTA       pula estas etapas da fase 1 (ex.: spotify,hoptodesk)
+#   --no-upgrade       não roda apt full-upgrade
+#   --layout MODO      mac (padrão) ou keep
+#   --icons TEMA       nordzy-teal (padrão), nordzy ou papirus
+#   --yes              não pede confirmação
+#   --force            continua mesmo com bloqueios na pré-verificação
+# ==========================================================================
+set -euo pipefail
+
+# shellcheck source=lib/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
+
+ROOT="$B1N_PROJECT_ROOT"
+B1N_ARGS=("$@")
+DO_APPS=1 SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=nordzy-teal YES=0 FORCE=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --skip-apps)  DO_APPS=0 ;;
+        --skip)       SKIP="${2:?informe a lista}"; shift ;;
+        --no-upgrade) NO_UPGRADE=1 ;;
+        --layout)     LAYOUT="${2:?informe mac ou keep}"; shift ;;
+        --icons)      ICONS="${2:?informe o tema}"; shift ;;
+        --yes|-y)     YES=1 ;;
+        --force)      FORCE=1 ;;
+        -h|--help)    sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) die "Opção desconhecida: $1 (veja --help)" ;;
+    esac
+    shift
+done
+[[ $EUID -ne 0 ]] || die "Execute como seu usuário (sem sudo): a senha é pedida uma vez, no início."
+
+b1n_log_start full-install "${B1N_ARGS[@]}"
+
+declare -A PH=() PT=()
+PH_ORDER=()
+phase() { # número título comando...
+    local n="$1" title="$2" t0=$SECONDS rc=0; shift 2
+    PH_ORDER+=("$title")
+    printf '\n%s%s════ Fase %s · %s ════%s\n' "$_c_bold" "$_c_cyan" "$n" "$title" "$_c_off"
+    "$@" || rc=$?
+    PT[$title]=$((SECONDS - t0))
+    if [[ $rc -eq 0 ]]; then PH[$title]=ok; else PH[$title]="FALHOU ($rc)"; fi
+    return 0
+}
+
+# ------------------------------------------------- fase 0: pré-verificação ---
+BLOCKERS=()
+pre_ok()    { ok "$1"; }
+pre_warn()  { warn "$1"; }
+pre_block() { printf '%s  ✗%s %s\n' "$_c_red" "$_c_off" "$1" >&2; BLOCKERS+=("$1"); }
+
+preflight() {
+    local id="" ver="" pv
+    if [[ -r /etc/os-release ]]; then id="$(. /etc/os-release; echo "${ID:-}")"; ver="$(. /etc/os-release; echo "${VERSION_ID:-}")"; fi
+    if [[ "$id" == debian && "$ver" == 13 ]]; then pre_ok "Debian 13 (trixie)"
+    elif [[ "$id" == debian ]]; then pre_warn "Debian ${ver:-testing/sid}: o projeto é testado no 13"
+    else pre_warn "sistema '${id:-?}': o projeto é feito para o Debian 13"; fi
+
+    if [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] && pgrep -u "$EUID" -x plasmashell >/dev/null 2>&1; then
+        pv="$(timeout 5 plasmashell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1)"
+        if [[ "${pv%%.*}" -ge 6 ]] 2>/dev/null; then pre_ok "sessão Plasma $pv (${XDG_SESSION_TYPE:-?})"
+        else pre_warn "Plasma ${pv:-?}: o tema foi feito para o Plasma 6"; fi
+    else
+        pre_block "rode dentro de uma sessão KDE Plasma (agora: ${XDG_CURRENT_DESKTOP:-sem sessão gráfica}); o tema e o layout precisam do plasmashell em execução"
+    fi
+
+    have python3 && pre_ok "python3" || pre_block "python3 ausente: sudo apt install python3"
+    have curl && pre_ok "curl" || { [[ $DO_APPS -eq 1 ]] && pre_warn "curl ausente: será instalado na fase 1" || pre_block "curl ausente: sudo apt install curl"; }
+    if have kwriteconfig6; then pre_ok "kwriteconfig6"
+    elif have kwriteconfig5; then pre_warn "só o kwriteconfig5 (Plasma 5): usando ele"
+    elif [[ $DO_APPS -eq 1 ]]; then pre_warn "kwriteconfig6 ausente: será instalado na fase 1 (libkf6config-bin)"
+    else pre_block "kwriteconfig6 ausente: sudo apt install libkf6config-bin"; fi
+
+    local avail
+    avail="$(df -BG --output=avail / 2>/dev/null | tail -1 | tr -dc 0-9)"
+    if [[ -n "$avail" && "$avail" -lt 4 && $DO_APPS -eq 1 ]]; then pre_warn "só ${avail} GB livres em /: os aplicativos ocupam ~3 GB"
+    else pre_ok "espaço em disco (${avail:-?} GB livres em /)"; fi
+
+    if [[ $DO_APPS -eq 1 ]]; then
+        if curl -fsS --max-time 15 -o /dev/null https://deb.debian.org/debian/dists/ 2>/dev/null; then pre_ok "internet (deb.debian.org)"
+        else pre_block "sem acesso a deb.debian.org: confira a rede"; fi
+        if curl -fsS --max-time 15 -o /dev/null https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null; then pre_ok "Flathub acessível"
+        else pre_warn "dl.flathub.org inacessível: os apps do Flathub vão falhar"; fi
+        log "a senha de administrador é pedida agora, uma vez só"
+        if sudo -v; then
+            pre_ok "sudo"
+            # mantém o sudo válido durante a instalação (sem prender a saída do log)
+            ( while sleep 50; do sudo -n true 2>/dev/null || exit 0; kill -0 "$$" 2>/dev/null || exit 0; done ) >/dev/null 2>&1 &
+            local keep=$!
+            b1n_on_exit "kill $keep 2>/dev/null"
+        else
+            pre_block "sudo indisponível: seu usuário precisa estar no grupo sudo (su -c 'usermod -aG sudo ${USER:-$(id -un)}')"
+        fi
+    fi
+
+    if [[ ${#BLOCKERS[@]} -gt 0 ]]; then
+        if [[ $FORCE -eq 1 ]]; then warn "seguindo apesar dos bloqueios (--force)"; return 0; fi
+        return 1
+    fi
+}
+
+plan() {
+    step "Plano"
+    if [[ $DO_APPS -eq 1 ]]; then
+        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, SDDM${SKIP:+ (pulando: $SKIP)}"
+    else
+        echo "  1. Sistema e apps: pulada (--skip-apps)"
+    fi
+    echo "  2. Tema: GTK, fontes, ícones ($ICONS), KDE Plasma, layout $LAYOUT"
+    echo "  3. Perfis: Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver"
+    echo "  4. Conferência"
+    echo "  Log completo: $B1N_LOG_FILE"
+    if [[ $YES -eq 0 && -t 0 ]]; then
+        local ans
+        read -r -p "  Continuar? [S/n] " ans
+        [[ "${ans:-s}" =~ ^[SsYy]$ ]] || { log "cancelado"; exit 0; }
+    fi
+}
+
+printf '\n%s%s════ Fase 0 · Pré-verificação ════%s\n' "$_c_bold" "$_c_cyan" "$_c_off"
+if ! preflight; then
+    echo
+    warn "a instalação não começou: resolva o que está marcado com ✗ e rode de novo"
+    warn "(ou use --force para tentar mesmo assim)"
+    exit 2
+fi
+plan
+
+# ------------------------------------------------------------- fases 1–4 ---
+apps_args=(--target-user "${USER:-$(id -un)}")
+[[ $NO_UPGRADE -eq 1 ]] && apps_args+=(--no-upgrade)
+[[ -n "$SKIP" ]] && apps_args+=(--skip "$SKIP")
+
+if [[ $DO_APPS -eq 1 ]]; then
+    phase 1 "Sistema e aplicativos" sudo env B1N_LOG_FILE="$B1N_LOG_FILE" B1N_COLOR="${B1N_COLOR:-}" \
+        bash "$ROOT/scripts/setup-apps.sh" "${apps_args[@]}"
+    hash -r   # comandos recém-instalados (kwriteconfig6, flatpak…)
+fi
+phase 2 "Tema" bash "$ROOT/scripts/install.sh" --no-root --no-profiles --layout "$LAYOUT" --icons "$ICONS"
+phase 3 "Perfis dos apps" bash "$ROOT/scripts/apply-app-profiles.sh"
+phase 4 "Conferência" bash "$ROOT/scripts/verify.sh"
+
+# ----------------------------------------------------------------- resumo ---
+printf '\n%s%s════ Resumo da instalação completa ════%s\n' "$_c_bold" "$_c_cyan" "$_c_off"
+failed=()
+for t in "${PH_ORDER[@]}"; do
+    if [[ "${PH[$t]}" == ok ]]; then c="$_c_green"; else c="$_c_red"; failed+=("$t"); fi
+    printf '  %s %s%-12s%s %5ss\n' "$(b1n_pad "$t" 24)" "$c" "${PH[$t]}" "$_c_off" "${PT[$t]}"
+done
+echo
+if [[ ${#failed[@]} -eq 0 ]]; then
+    ok "tudo instalado. Saia e entre de novo na sessão para concluir (grupos, Flatpak, apps abertos)."
+    exit 0
+fi
+warn "fases com problema: ${failed[*]}"
+echo "  • o motivo de cada falha está no log (procure por '✗ falhou'): $B1N_LOG_FILE"
+echo "  • gere o relatório para enviar: ./b1n-dark-installer --report"
+echo "  • dá para repetir: o instalador é idempotente (refaz só o que falta)"
+exit 1

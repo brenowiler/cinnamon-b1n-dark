@@ -18,7 +18,10 @@ B1N_SH_MARK_BEGIN="# >>> b1n-dark (gerenciado por debian-cinnamon-b1n-dark) >>>"
 B1N_SH_MARK_END="# <<< b1n-dark <<<"
 
 # ---------------------------------------------------------------- saída ---
-if [[ -t 1 ]]; then
+# B1N_COLOR=1: scripts chamados por outro script (com a saída indo para o log)
+# continuam coloridos no terminal; o arquivo de log recebe o texto sem cores.
+if [[ -t 1 || "${B1N_COLOR:-}" == 1 ]]; then
+    export B1N_COLOR=1
     _c_dim=$'\e[2m'; _c_cyan=$'\e[36m'; _c_amber=$'\e[33m'; _c_red=$'\e[31m'
     _c_green=$'\e[32m'; _c_bold=$'\e[1m'; _c_off=$'\e[0m'
 else
@@ -32,6 +35,108 @@ warn()  { printf '%s  !%s %s\n' "$_c_amber" "$_c_off" "$*" >&2; }
 die()   { printf '%s  ✗%s %s\n' "$_c_red" "$_c_off" "$*" >&2; exit 1; }
 
 have()  { command -v "$1" >/dev/null 2>&1; }
+
+# ------------------------------------------------------------------ log ---
+# Cada execução grava um log completo (com a saída de apt, flatpak, curl…):
+#   usuário: ~/.local/state/b1n-dark/logs/AAAAMMDD-HHMMSS-NOME.log
+#   root sem log herdado (Central via pkexec): /var/log/b1n-dark/
+# O link "ultimo.log" aponta para o mais recente. Um script chamado por outro
+# (B1N_LOG_FILE já definido) escreve no mesmo arquivo, só com um cabeçalho.
+B1N_EXIT_HOOKS=()
+B1N_LOG_PID=""
+
+b1n_on_exit() { B1N_EXIT_HOOKS+=("$1"); trap '_b1n_exit $?' EXIT; }
+
+_b1n_exit() {
+    local rc="$1" h
+    for h in "${B1N_EXIT_HOOKS[@]}"; do eval "$h" || true; done
+    if [[ -n "$B1N_LOG_PID" ]]; then
+        printf '\n[%s] fim de %s · código de saída %s\n' "$(date '+%F %T')" "${B1N_LOG_NAME:-}" "$rc"
+        printf 'log: %s\n' "$B1N_LOG_FILE"
+        exec 1>&- 2>&-
+        local _   # espera o tee gravar o fim, sem travar se algo segurar a saída
+        for _ in $(seq 1 50); do kill -0 "$B1N_LOG_PID" 2>/dev/null || break; sleep 0.1; done
+    fi
+    return "$rc"
+}
+
+# Informações do sistema para o cabeçalho do log e para o relatório.
+# Texto com largura fixa contando caracteres (o printf %-Ns conta bytes e
+# desalinha rótulos com acento).
+b1n_pad() { printf '%s%*s' "$1" $(( $2 > ${#1} ? $2 - ${#1} : 0 )) ''; }
+
+_b1n_kv() { # rótulo formato args… (alinha rótulos com acento)
+    local l="$1"; shift
+    # shellcheck disable=SC2059
+    printf '%s%*s ' "$l" $((14 - ${#l})) ''; printf "$@"
+}
+b1n_sysinfo() {
+    local t v
+    printf 'b1n dark %s' "$(cat "$B1N_PROJECT_ROOT/VERSION" 2>/dev/null || echo '?')"
+    v="$(git -C "$B1N_PROJECT_ROOT" rev-parse --short HEAD 2>/dev/null || true)"
+    [[ -n "$v" ]] && printf ' (git %s)' "$v"
+    printf '\n'
+    _b1n_kv "data" '%s\n' "$(date '+%F %T %z')"
+    if [[ -r /etc/os-release ]]; then
+        _b1n_kv "sistema" '%s (debian_version %s)\n' \
+            "$(. /etc/os-release; echo "${PRETTY_NAME:-?}")" "$(cat /etc/debian_version 2>/dev/null || echo -)"
+    fi
+    _b1n_kv "kernel/arq" '%s · %s\n' "$(uname -r)" "$(dpkg --print-architecture 2>/dev/null || uname -m)"
+    _b1n_kv "usuário" '%s (uid %s)\n' "$(id -un)" "$EUID"
+    _b1n_kv "sessão" 'tipo=%s desktop=%s wayland=%s display=%s\n' "${XDG_SESSION_TYPE:--}" \
+        "${XDG_CURRENT_DESKTOP:--}" "${WAYLAND_DISPLAY:--}" "${DISPLAY:--}"
+    _b1n_kv "idioma" '%s\n' "${LANG:--}"
+    v="$(timeout 5 plasmashell --version 2>/dev/null | head -1 || true)"
+    _b1n_kv "plasma" '%s\n' "${v:-ausente}"
+    v="$( (timeout 5 kwin_wayland --version || timeout 5 kwin_x11 --version) 2>/dev/null | head -1 || true)"
+    _b1n_kv "kwin" '%s\n' "${v:-ausente}"
+    v="$( (timeout 5 qtpaths6 --qt-version || timeout 5 qtpaths --qt-version) 2>/dev/null | head -1 || true)"
+    _b1n_kv "qt" '%s\n' "${v:-?}"
+    for t in firefox-esr firefox google-chrome-stable; do
+        if have "$t"; then _b1n_kv "$t" '%s\n' "$(timeout 10 "$t" --version 2>/dev/null | head -1 || echo '?')"; fi
+    done
+    local miss=()
+    for t in kwriteconfig6 kreadconfig6 plasma-apply-colorscheme plasma-apply-desktoptheme \
+             plasma-apply-wallpaperimage dbus-send gsettings flatpak python3 curl fc-cache; do
+        have "$t" || miss+=("$t")
+    done
+    _b1n_kv "ferramentas" '%s\n' "${miss[*]:+ausentes: }${miss[*]:-todas presentes}"
+    _b1n_kv "disco" '%s livres no HOME · %s livres em /\n' \
+        "$(df -h --output=avail "$HOME" 2>/dev/null | tail -1 | tr -d ' ')" \
+        "$(df -h --output=avail / 2>/dev/null | tail -1 | tr -d ' ')"
+}
+
+# b1n_log_start NOME [args do script] — passa a gravar toda a saída no log.
+b1n_log_start() {
+    B1N_LOG_NAME="$1"; shift
+    # registra no log qual comando derrubou o script, e em que linha
+    trap 'printf "%s  ✗ falhou: %s (código %s, %s linha %s)%s\n" "$_c_red" "$BASH_COMMAND" "$?" "${BASH_SOURCE[0]##*/}" "$LINENO" "$_c_off" >&2' ERR
+    if [[ -n "${B1N_LOG_FILE:-}" && -w "${B1N_LOG_FILE}" ]]; then
+        printf '\n========== %s · %s ==========\n' "$B1N_LOG_NAME" "$(date '+%F %T')"
+        printf 'comando: %s %s\n' "$0" "$*"
+        return 0
+    fi
+    local dir
+    if [[ $EUID -eq 0 ]]; then dir=/var/log/b1n-dark; else dir="$B1N_STATE_DIR/logs"; fi
+    mkdir -p "$dir" 2>/dev/null || return 0
+    B1N_LOG_FILE="$dir/$(date +%Y%m%d-%H%M%S)-$B1N_LOG_NAME.log"
+    export B1N_LOG_FILE
+    {
+        printf '========== %s ==========\n' "$B1N_LOG_NAME"
+        printf 'comando: %s %s\n' "$0" "$*"
+        b1n_sysinfo
+        printf '==========================================\n'
+    } > "$B1N_LOG_FILE" 2>&1
+    ln -sfn "$(basename "$B1N_LOG_FILE")" "$dir/ultimo.log"
+    # mantém os 40 logs mais recentes
+    find "$dir" -maxdepth 1 -name '*.log' -type f -printf '%T@ %p\n' 2>/dev/null \
+        | sort -rn | tail -n +41 | cut -d' ' -f2- | xargs -r rm -f
+    # terminal: saída normal · arquivo: sem códigos de cor e sem barras de progresso
+    exec > >(tee >(sed -u -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' -e 's/.*\r\(.\)/\1/' -e 's/\r$//' >> "$B1N_LOG_FILE")) 2>&1
+    B1N_LOG_PID=$!
+    trap '_b1n_exit $?' EXIT
+    log "log desta execução: $B1N_LOG_FILE"
+}
 
 # Executa como root (direto se já for root, senão via sudo).
 as_root() {

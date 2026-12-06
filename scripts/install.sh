@@ -37,6 +37,7 @@ NO_ROOT=0
 LAYOUT="${LAYOUT:-mac}"
 ICONS="${ICONS:-nordzy-teal}"
 PLASMA_ARGS=()
+B1N_ARGS=("$@")
 
 usage() { sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; }
 
@@ -60,6 +61,16 @@ done
 
 [[ $EUID -ne 0 ]] || die "Não rode como root. Execute como seu usuário: o sudo será pedido quando preciso."
 [[ $LAYOUT == mac || $LAYOUT == keep ]] || die "--layout aceita mac ou keep."
+b1n_log_start install "${B1N_ARGS[@]}"
+
+# Partes que podem falhar sem impedir as seguintes (resumo no final).
+declare -A PART=()
+PART_ORDER=()
+run_part() { # nome comando...
+    local name="$1"; shift
+    PART_ORDER+=("$name")
+    if "$@"; then PART[$name]=ok; else PART[$name]="FALHOU ($?)"; warn "$name falhou; seguindo com o resto"; fi
+}
 check_debian
 if [[ "${XDG_CURRENT_DESKTOP:-}" != *KDE* ]]; then
     warn "Sessão atual não é KDE Plasma (${XDG_CURRENT_DESKTOP:-desconhecida}): o visual do Plasma vale quando você entrar nele."
@@ -75,7 +86,8 @@ mkdir -p "$B1N_STATE_DIR"
 # ------------------------------------------------------------ 1. apps ---
 if [[ $WITH_APPS -eq 1 ]]; then
     step "Provisionando sistema e aplicativos (setup-apps.sh)"
-    as_root bash "$ROOT/scripts/setup-apps.sh" --target-user "$USER"
+    run_part "sistema e aplicativos" as_root env B1N_LOG_FILE="${B1N_LOG_FILE:-}" B1N_COLOR="${B1N_COLOR:-}" \
+        bash "$ROOT/scripts/setup-apps.sh" --target-user "${USER:-$(id -un)}"
 fi
 
 # ---------------------------------------------------------- 2. fontes ---
@@ -312,12 +324,13 @@ fi
 
 # -------------------------------------------------------- 9. Plasma ---
 if [[ $DO_PLASMA -eq 1 ]]; then
-    ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-plasma.sh" --layout "$LAYOUT" "${PLASMA_ARGS[@]}"
+    run_part "KDE Plasma (cores, estilo, decoração, layout)" \
+        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-plasma.sh" --layout "$LAYOUT" "${PLASMA_ARGS[@]}"
 fi
 
 # ------------------------------------------------ 10. perfis de apps ---
 if [[ $DO_PROFILES -eq 1 ]]; then
-    bash "$ROOT/scripts/apply-app-profiles.sh"
+    run_part "perfis dos apps (Firefox, Chrome, VS Code…)" bash "$ROOT/scripts/apply-app-profiles.sh"
 fi
 
 # ------------------------------------------------------- 11. estado ---
@@ -327,11 +340,25 @@ B1N_SOURCE=$ROOT
 B1N_LAYOUT=$LAYOUT
 STATE
 
-step "Concluído"
-cat <<MSG
+step "Resumo"
+FAILED_PARTS=()
+printf '  %s %s\n' "$(b1n_pad "tema GTK, fontes, ícones e Flatpak" 46)" ok
+for n in "${PART_ORDER[@]}"; do
+    printf '  %s %s\n' "$(b1n_pad "$n" 46)" "${PART[$n]}"
+    [[ "${PART[$n]}" == ok ]] || FAILED_PARTS+=("$n")
+done
+echo
+if [[ ${#FAILED_PARTS[@]} -eq 0 ]]; then
+    cat <<MSG
   Tema b1n dark instalado no KDE Plasma.
-  • Apps abertos precisam ser reiniciados para ler fontes e cores novas.
+  • Saia e entre de novo na sessão (apps abertos, grupo wireshark e Flatpak).
   • Layout: $( [[ $LAYOUT == mac ]] && printf 'barra no topo + dock embaixo' || printf 'painéis mantidos' ) · mudar: scripts/apply-plasma.sh --layout mac|keep
-  • Ajustes por aplicativo: docs/app-overrides.md
+  • Conferir tudo: ./b1n-dark-installer --check
   • Reverter tudo: scripts/uninstall.sh
 MSG
+else
+    warn "terminou com falhas em: ${FAILED_PARTS[*]}"
+    warn "detalhes no log (procure por '✗ falhou'): ${B1N_LOG_FILE:-saída acima}"
+    echo "  Gere o relatório para enviar: ./b1n-dark-installer --report"
+    exit 1
+fi

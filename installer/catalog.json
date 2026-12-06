@@ -55,8 +55,8 @@
       "category": "aparencia",
       "name": "Perfis visuais dos apps",
       "monogram": "Pf",
-      "summary": "Fontes e cores b1n no VS Code, Chrome, Flameshot, Wireshark e DBeaver",
-      "description": "Mescla ajustes nas configurações de cada aplicativo sem apagar as suas. Tudo é salvo antes e pode ser revertido.",
+      "summary": "Fontes, cores e moldura b1n no Firefox, Chrome, VS Code, Flameshot, Wireshark e DBeaver",
+      "description": "Mescla ajustes nas configurações de cada aplicativo sem apagar as suas: Firefox com o tema do sistema, cantos retos e fontes b1n; Chrome com o tema Qt (cores do Plasma) e moldura do KWin; VS Code, Flameshot, Wireshark e DBeaver com a paleta e as fontes b1n. Tudo é salvo antes e pode ser revertido.",
       "method": "perfil",
       "check": {
         "state": "backup/profile-*"
@@ -64,6 +64,39 @@
       "requires": [
         "theme"
       ],
+      "removable": true
+    },
+    {
+      "id": "browsers",
+      "kind": "root",
+      "category": "aparencia",
+      "name": "Navegadores no tema",
+      "monogram": "Nv",
+      "summary": "Firefox e Chrome seguem o tema do sistema sozinhos, inclusive em perfis novos",
+      "description": "Políticas do sistema para o Firefox (tema do sistema com as cores do GTK b1n-dark, barra de título do KWin, diálogos de arquivo do KDE) e preferências iniciais do Chrome (tema Qt com as cores do esquema B1nDark e moldura do KWin). São valores padrão: você ainda pode mudar nos navegadores. Arquivos que já existiam são mesclados e voltam ao original ao remover.",
+      "method": "políticas do sistema",
+      "check": {
+        "any": [
+          {
+            "grep": [
+              "/etc/firefox-esr/policies/policies.json",
+              "legacyUserProfileCustomizations"
+            ]
+          },
+          {
+            "grep": [
+              "/etc/firefox/policies/policies.json",
+              "legacyUserProfileCustomizations"
+            ]
+          },
+          {
+            "grep": [
+              "/opt/google/chrome/initial_preferences",
+              "system_theme"
+            ]
+          }
+        ]
+      },
       "removable": true
     },
     {

@@ -32,12 +32,23 @@ git clone https://github.com/brenowiler/cinnamon-b1n-dark.git
 cd cinnamon-b1n-dark && ./b1n-dark-installer --full
 ```
 
-O `--full` atualiza o Debian, instala os aplicativos, o tema, os perfis visuais e o layout. Para só o
-tema, use `./b1n-dark-installer --theme` (ou `./scripts/install.sh`). Sem argumentos, o lançador abre a
-**Central b1n** (loja gráfica).
+O `--full` roda a instalação completa em **fases** (detalhes em
+[Instalação completa](#instalação-completa-em-fases)): pré-verificação, sistema e aplicativos, tema,
+perfis dos apps e uma conferência final com OK / AVISO / FALHA por item. A senha é pedida uma vez, no
+começo. Para só o tema, use `./b1n-dark-installer --theme` (ou `./scripts/install.sh`). Sem argumentos,
+o lançador abre a **Central b1n** (loja gráfica).
 
 Ao final, saia e entre de novo na sessão para que os apps já abertos, o grupo `wireshark` e as
 permissões do Flatpak passem a valer.
+
+**Se algo der errado:**
+
+```bash
+./b1n-dark-installer --report
+```
+
+O comando gera `~/b1n-dark-relatorio-*.txt` com os dados do sistema, a conferência e os logs. Veja
+[Logs e diagnóstico](#logs-e-diagnóstico).
 
 > Rode como **seu usuário**, dentro da sessão Plasma. O `sudo` é pedido só quando necessário.
 
@@ -46,6 +57,57 @@ permissões do Flatpak passem a valer.
 ```bash
 ./scripts/uninstall.sh
 ```
+
+## Instalação completa em fases
+
+`./b1n-dark-installer --full` (o mesmo que `scripts/full-install.sh`):
+
+| Fase | O que faz | Se falhar |
+|---|---|---|
+| 0 · Pré-verificação | Debian 13, sessão Plasma 6 rodando, `python3`, `kwriteconfig6`, espaço em disco, acesso a deb.debian.org e ao Flathub, `sudo` (pede a senha aqui, uma vez) | **para antes de mudar qualquer coisa** e diz o que resolver |
+| 1 · Sistema e aplicativos | conserta instalações interrompidas do dpkg, `apt update` + `full-upgrade`, pacotes base e fontes, Flatpak + Flathub, aplicativos, políticas dos navegadores, tela de login | cada etapa é isolada: a que falha para no primeiro erro (o comando e a linha vão para o log) e as outras continuam |
+| 2 · Tema | GTK, fontes, ícones, Flatpak e o KDE Plasma (cores, estilo, decoração, layout) | um erro no Plasma não impede o resto |
+| 3 · Perfis dos apps | Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver | apps não instalados são pulados |
+| 4 · Conferência | `verify.sh`: cada item com OK / AVISO / FALHA e o comando para corrigir | — |
+
+No fim aparece o resumo por fase, com o tempo de cada uma e o caminho do log. Rodar de novo é seguro:
+o instalador refaz só o que falta.
+
+| Opção | Efeito |
+|---|---|
+| `--skip-apps` | pula a fase 1 (só tema e perfis) |
+| `--skip LISTA` | pula etapas da fase 1, ex.: `--skip spotify,hoptodesk` |
+| `--no-upgrade` | não roda o `apt full-upgrade` |
+| `--layout mac\|keep` · `--icons TEMA` | repassadas ao tema |
+| `--yes` | não pede confirmação do plano |
+| `--force` | segue mesmo com bloqueios na pré-verificação |
+
+Outras robustezes da fase 1:
+
+- **Repositório de terceiros recusado:** se o apt do Debian 13 recusar a chave de um repositório
+  adicionado (VS Code, DBeaver, Claude), esse repositório é removido na hora e só aquele app falha.
+  Assim um repositório quebrado não derruba o `apt update` das outras etapas. Os repositórios com erro
+  aparecem no resumo.
+- **apt ocupado:** se o Discover ou a atualização automática estiverem usando o apt, o instalador
+  espera até 10 minutos em vez de falhar.
+
+## Logs e diagnóstico
+
+| Comando | Para quê |
+|---|---|
+| `./b1n-dark-installer --check` | confere a instalação item por item (tema KDE, GTK, fontes, Flatpak, navegadores, apps), sem alterar nada |
+| `./b1n-dark-installer --report` | gera `~/b1n-dark-relatorio-AAAAMMDD-HHMMSS.txt` com o sistema, a conferência, os últimos logs, o log da Central e as mensagens do plasmashell. Não envia nada: confira e mande o arquivo |
+| `./b1n-dark-installer --logs` | mostra onde ficam os logs |
+
+- Cada execução de `full-install`, `install`, `setup-apps`, `apply-plasma`, `apply-app-profiles` e
+  `uninstall` grava **toda a saída** (inclusive apt, flatpak e curl) em
+  `~/.local/state/b1n-dark/logs/AAAAMMDD-HHMMSS-NOME.log`. O link `ultimo.log` aponta para o mais
+  recente, e os 40 mais recentes são mantidos.
+- O cabeçalho de cada log traz a versão do b1n, o Debian, a versão do Plasma, do KWin e do Qt, o tipo de
+  sessão (Wayland/X11), as versões dos navegadores e as ferramentas do KDE que faltam.
+- Quando um comando falha, o log mostra `✗ falhou: COMANDO (código N, script linha L)`.
+- Um script chamado por outro escreve no mesmo log, então a instalação completa fica num arquivo só.
+  A parte root disparada pela Central vai para `/var/log/b1n-dark/`.
 
 ## Central b1n: o instalador
 
@@ -62,8 +124,10 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | Comando | Efeito |
 |---|---|
 | `./b1n-dark-installer` | abre a Central |
-| `./b1n-dark-installer --full` | instalação completa no terminal: Debian atualizado, apps, tema, perfis e layout |
+| `./b1n-dark-installer --full` | instalação completa no terminal, em fases (veja acima) |
 | `./b1n-dark-installer --theme` | só o tema, os perfis e o layout (sem apps) |
+| `./b1n-dark-installer --check` | conferência item por item |
+| `./b1n-dark-installer --report` | relatório de diagnóstico para enviar |
 | `./b1n-dark-installer --uninstall` | remove o tema (os apps continuam instalados) |
 | `./b1n-dark-installer --dry-run` | abre a Central em modo simulação, sem executar nada |
 
@@ -142,9 +206,12 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove discord,spotify
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude sddm`.
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers sddm`.
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
+
+A etapa `browsers` grava as políticas dos navegadores (veja [Firefox e Chrome](#firefox-e-chrome-seguem-o-tema)).
+`--remove browsers` devolve os arquivos originais.
 
 A etapa `sddm` coloca o mapa tático na **tela de login**: copia o papel de parede para
 `/usr/share/wallpapers/b1n-dark` e grava um `theme.conf.user` no tema atual do SDDM (o tema e a
@@ -160,8 +227,26 @@ configuração originais ficam intactos). `--remove sddm` desfaz.
 ./scripts/apply-app-profiles.sh --restore
 ```
 
-Mescla os ajustes b1n nas configurações de VS Code, Chrome, Flameshot, Wireshark e DBeaver sem apagar
-as suas. O original de cada arquivo é salvo uma vez e restaurado com `--restore`.
+Mescla os ajustes b1n nas configurações de Firefox, Chrome, VS Code, Flameshot, Wireshark e DBeaver sem
+apagar as suas. O original de cada arquivo é salvo uma vez e restaurado com `--restore`.
+
+### Firefox e Chrome seguem o tema
+
+Os navegadores pegam o tema sozinhos, em duas camadas:
+
+| | Sistema (etapa `browsers`, vale para perfis novos) | Seus perfis (perfil `firefox` / `chrome`) |
+|---|---|---|
+| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, barra de título do KWin, diálogos de arquivo do KDE, userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes IBM Plex Sans / JetBrains Mono, mais um `userChrome.css` com cantos retos e o marcador âmbar na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
+| **Chrome** | `/opt/google/chrome/initial_preferences`: tema **Qt**, que usa as cores do esquema B1nDark do Plasma, e moldura do KWin | os mesmos ajustes nas `Preferences` de cada perfil (Chrome e Chromium), com o navegador fechado |
+
+- **Cores:** o Firefox, no tema "Sistema", desenha com as cores do GTK b1n-dark (grafite, acento
+  âmbar, modo escuro). O Chrome, no tema Qt, usa a paleta do Plasma. Se você mudar o esquema de cores do
+  KDE, o Chrome acompanha.
+- **Reverter:** `uninstall.sh` tira o `user.js`, o `userChrome.css` e só as chaves do b1n no `prefs.js`,
+  e devolve as `Preferences` do Chrome. As políticas de sistema saem com
+  `sudo scripts/setup-apps.sh --remove browsers`.
+- Se o Firefox estiver com outro tema (ex.: "Escuro"), a conferência avisa. Volte para **Sistema** em
+  *Extensões e temas → Temas*.
 
 ### `scripts/uninstall.sh`
 
@@ -179,7 +264,8 @@ Devolve ao estado anterior:
 - o GTK: `settings.ini`, `gtk.css` e GSettings;
 - os perfis dos apps e os overrides do Flatpak.
 
-Também remove o tema, os ícones b1n e o fontconfig. Em teste numa sessão Plasma, o HOME voltou ao estado
+Também remove o tema, os ícones b1n e o fontconfig. Os logs continuam em
+`~/.local/state/b1n-dark/logs/`, para diagnóstico; apague a pasta se não quiser mantê-los. Em teste numa sessão Plasma, o HOME voltou ao estado
 de antes; só sobraram arquivos gerados pelo próprio KDE, sem nada do b1n. `--keep-plasma` mantém o visual
 do Plasma e reverte o resto. **Os aplicativos instalados não são removidos.**
 
@@ -200,9 +286,12 @@ configs/
 ├── gtk/                             cantos retos, variáveis libadwaita e botões de janela
 ├── gtksourceview/b1n-dark.xml       esquema de cores dos editores GtkSourceView
 ├── wallpaper/b1n-dark-map.svg       papel de parede vetorial (origem)
-└── apps/                            perfis do VS Code e do Flameshot
+└── apps/                            perfis: VS Code, Flameshot, Firefox (políticas, user.js,
+                                     userChrome.css) e Chrome (initial_preferences)
 scripts/
+├── full-install.sh                  instalação completa em fases (--full)
 ├── install.sh · uninstall.sh · apply-plasma.sh · setup-apps.sh · apply-app-profiles.sh
+├── verify.sh · report.sh            conferência (--check) e relatório de diagnóstico (--report)
 ├── build-dist.sh                    gera o .deb e o .run em dist/
 └── lib/common.sh · lib/profile_tools.py
 tools/                               geradores (tema KDE, botões GTK, papel de parede)
@@ -272,7 +361,9 @@ etapa `sddm`, na tela de login.
 | GTK 3/4 (`.deb`) | tema `b1n-dark` em `settings.ini` e GSettings (o kde-gtk-config sincroniza fontes, ícones e cores) + `gtk.css` |
 | libadwaita | `~/.config/gtk-4.0/gtk.css` (cores nomeadas) e `color-scheme=prefer-dark` |
 | Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark`. Apps Qt no Flatpak (como o OBS) seguem o Plasma pelo portal `xdg-desktop-portal-kde` |
-| Electron (Chrome, VS Code, Discord, Teams, ChatGPT, Claude) | barra de título do KWin quando o app usa a do sistema (os perfis do VS Code e do Chrome já ativam); ajustes em [`docs/app-overrides.md`](docs/app-overrides.md) |
+| Firefox | tema "Sistema" com as cores do GTK b1n-dark, barra do KWin, cantos retos ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
+| Chrome / Chromium | tema Qt com a paleta B1nDark do Plasma e moldura do KWin ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
+| Electron (VS Code, Discord, Teams, ChatGPT, Claude) | barra de título do KWin quando o app usa a do sistema (o perfil do VS Code já ativa); ajustes em [`docs/app-overrides.md`](docs/app-overrides.md) |
 
 > Apps Electron que desenham a própria barra de título (Discord, Spotify, ChatGPT, Claude) mantêm os
 > botões deles: o sistema não consegue trocá-los.

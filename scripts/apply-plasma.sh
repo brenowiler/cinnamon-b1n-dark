@@ -27,6 +27,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/scripts/lib/common.sh"
 
 ACTION=apply
+B1N_ARGS=("$@")
 LAYOUT=mac
 DO_WALLPAPER=1
 while [[ $# -gt 0 ]]; do
@@ -42,6 +43,7 @@ while [[ $# -gt 0 ]]; do
 done
 [[ $LAYOUT == mac || $LAYOUT == keep ]] || die "--layout aceita mac ou keep."
 [[ $EUID -ne 0 ]] || die "Execute como seu usuário, não como root."
+b1n_log_start "plasma-$ACTION" "${B1N_ARGS[@]}"
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -65,8 +67,24 @@ dbus_call() { # destino caminho método [args...]
     dbus-send --session --type=method_call --print-reply "$@" >/dev/null 2>&1
 }
 
+# Executa um script no plasmashell; se ele recusar, mostra a resposta no log.
 eval_plasma_script() {
-    dbus_call --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "string:$1"
+    have dbus-send || { warn "dbus-send ausente (pacote dbus-bin)"; return 1; }
+    local out
+    if out="$(dbus-send --session --type=method_call --print-reply --dest=org.kde.plasmashell \
+              /PlasmaShell org.kde.PlasmaShell.evaluateScript "string:$1" 2>&1)"; then
+        return 0
+    fi
+    printf '%s\n' "$out" | sed 's/^/    plasmashell: /' >&2
+    return 1
+}
+
+# Roda um comando do KDE; em caso de erro mostra a saída dele (vai para o log).
+kde_cmd() {
+    local out
+    if out="$("$@" 2>&1)"; then return 0; fi
+    printf '%s\n' "$out" | sed "s/^/    $1: /" >&2
+    return 1
 }
 
 kwin_reconfigure() { dbus_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure || true; }
@@ -145,7 +163,7 @@ apply_settings() {
     local small="IBM Plex Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
     local mono="JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
     if have plasma-apply-colorscheme; then
-        plasma-apply-colorscheme B1nDark >/dev/null 2>&1 || kwc --file kdeglobals --group General --key ColorScheme B1nDark
+        kde_cmd plasma-apply-colorscheme B1nDark || kwc --file kdeglobals --group General --key ColorScheme B1nDark
     else
         kwc --file kdeglobals --group General --key ColorScheme B1nDark
     fi
@@ -162,7 +180,7 @@ apply_settings() {
 
     step "Plasma Style e decoração de janelas"
     if have plasma-apply-desktoptheme; then
-        plasma-apply-desktoptheme b1n-dark >/dev/null 2>&1 || kwc --file plasmarc --group Theme --key name b1n-dark
+        kde_cmd plasma-apply-desktoptheme b1n-dark || kwc --file plasmarc --group Theme --key name b1n-dark
     else
         kwc --file plasmarc --group Theme --key name b1n-dark
     fi
@@ -195,7 +213,8 @@ apply_settings() {
         kwc "${grp[@]}" --key Image "file://$WALL"
         kwc "${grp[@]}" --key PreviewImage "file://$WALL"
         if plasma_running && have plasma-apply-wallpaperimage; then
-            plasma-apply-wallpaperimage "$WALL" >/dev/null 2>&1 && ok "mapa tático na área de trabalho"
+            if kde_cmd plasma-apply-wallpaperimage "$WALL"; then ok "mapa tático na área de trabalho"
+            else warn "o Plasma não aceitou o papel de parede; aplique em Configurações → Papel de parede"; fi
         else
             warn "plasmashell não está rodando: papel de parede da área de trabalho fica para depois"
         fi

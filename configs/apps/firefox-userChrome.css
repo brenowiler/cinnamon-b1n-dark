@@ -1,0 +1,23 @@
+/* b1n dark — as cores vêm do tema GTK b1n-dark ("Tema do sistema");
+   aqui só a geometria reta e o marcador âmbar da aba atual. */
+:root {
+  --border-radius-small: 0px !important;
+  --border-radius-medium: 0px !important;
+  --border-radius-large: 0px !important;
+  --tab-border-radius: 0px !important;
+  --toolbarbutton-border-radius: 0px !important;
+  --arrowpanel-border-radius: 0px !important;
+  --focus-outline-color: #e0a23a !important;
+}
+.tab-background,
+#urlbar-background,
+#searchbar,
+.urlbarView-row,
+.urlbarView-row-inner,
+menupopup,
+panel {
+  border-radius: 0 !important;
+}
+.tab-background:is([selected], [multiselected]) {
+  box-shadow: inset 0 2px 0 #e0a23a !important;
+}

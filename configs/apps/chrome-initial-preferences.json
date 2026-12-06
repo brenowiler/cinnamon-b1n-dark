@@ -1,0 +1,9 @@
+{
+  "browser": {
+    "custom_chrome_frame": false,
+    "theme": { "color_scheme2": 0 }
+  },
+  "extensions": {
+    "theme": { "system_theme": 2 }
+  }
+}

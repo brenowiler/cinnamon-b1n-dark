@@ -3,9 +3,14 @@
 # b1n dark — lançador da Central de Instalação.
 #
 #   b1n-dark-installer              abre a Central (loja gráfica)
-#   b1n-dark-installer --full       instalação completa pelo terminal
-#                                   (Debian atualizado + apps + tema + perfis)
+#   b1n-dark-installer --full       instalação completa pelo terminal, em fases:
+#                                   pré-verificação, sistema e apps, tema,
+#                                   perfis e conferência (aceita as opções de
+#                                   scripts/full-install.sh, ex.: --skip spotify)
 #   b1n-dark-installer --theme      só o tema e os perfis, pelo terminal
+#   b1n-dark-installer --check      confere a instalação item por item
+#   b1n-dark-installer --report     gera ~/b1n-dark-relatorio-*.txt para enviar
+#   b1n-dark-installer --logs       mostra onde ficam os logs
 #   b1n-dark-installer --uninstall  remove o tema (apps continuam instalados)
 #   b1n-dark-installer --dry-run    abre a Central sem executar nada
 #   b1n-dark-installer --version
@@ -15,10 +20,15 @@ HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 export B1N_PROJECT_ROOT="$HERE"
 VERSION="$(cat "$HERE/VERSION" 2>/dev/null || echo dev)"
 
-usage() { sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'; }
 
 case "${1:-}" in
-    --full)      shift; exec bash "$HERE/scripts/install.sh" --with-apps "$@" ;;
+    --full)      shift; exec bash "$HERE/scripts/full-install.sh" "$@" ;;
+    --check)     shift; exec bash "$HERE/scripts/verify.sh" "$@" ;;
+    --report)    shift; exec bash "$HERE/scripts/report.sh" "$@" ;;
+    --logs)      echo "logs do usuário: ${XDG_STATE_HOME:-$HOME/.local/state}/b1n-dark/logs/ (ultimo.log = o mais recente)"
+                 echo "parte root (Central): /var/log/b1n-dark/"
+                 exit 0 ;;
     --theme)     shift; exec bash "$HERE/scripts/install.sh" "$@" ;;
     --uninstall) shift; exec bash "$HERE/scripts/uninstall.sh" "$@" ;;
     --version)   echo "b1n-dark-installer $VERSION"; exit 0 ;;

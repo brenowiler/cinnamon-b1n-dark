@@ -68,6 +68,14 @@ def flatpak_installed(app_id):
     return bool(shutil.which("flatpak")) and _run_ok(["flatpak", "info", app_id])
 
 
+def _origin(spec):
+    """Texto curto da origem de um item (para a tela de detalhes)."""
+    v = next(iter(spec.values()), "")
+    if isinstance(v, list):
+        v = v[0] if v else ""
+    return str(v)
+
+
 def check(spec):
     if "never" in spec:
         return False
@@ -166,6 +174,8 @@ class Plan:
                                              and "theme" not in rem and root_inst)
         if profiles_on:
             user_cmd("apply-app-profiles.sh", [], "step:profiles", "Aplicar perfis visuais dos apps")
+        if "theme" in inst:
+            user_cmd("verify.sh", [], "step:verify", "Conferir a instalação (OK / AVISO / FALHA)")
         for _, units, _ in self.commands:
             self.units += units
 
@@ -617,7 +627,7 @@ class Installer(Gtk.Application):
         src = item["check"]
         origin = (src.get("deb") or src.get("flatpak") or ", ".join(src.get("deb_all", []))
                   or ("tema " + src["theme"] if "theme" in src else "")
-                  or " / ".join(next(iter(s.values())) for s in src.get("any", [])) or "—")
+                  or " / ".join(_origin(s) for s in src.get("any", [])) or "—")
         reqs = ", ".join(self.items[r]["name"] for r in item.get("requires", [])) or "—"
         rows = [("identificador", iid), ("origem", origin), ("método", item["method"]),
                 ("privilégios", "administrador (pkexec)" if item["kind"] == "root" else "usuário"),

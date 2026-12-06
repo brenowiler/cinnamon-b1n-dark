@@ -22,9 +22,12 @@ não podem ser removidos por tema do sistema.
 
 ## Google Chrome (`.deb` oficial)
 
+> **Automático:** a etapa `browsers` e o perfil `chrome` já deixam o Chrome no tema **Qt**, que usa as cores
+> do esquema B1nDark do Plasma, e com a moldura do KWin. Os passos abaixo servem só para conferir ou ajustar.
+
 1. Em `chrome://settings/appearance`:
-   - **Tema/Modo:** escolha **GTK** (usa as cores do tema b1n) ou **Clássico** com modo **Escuro**.
-   - Ative **Usar barra de título e bordas do sistema**. Com isso, a moldura passa a ser do KWin e fica reta.
+   - **Tema:** **Qt** (cores do Plasma; padrão do b1n no KDE) ou **GTK** (cores do tema GTK b1n-dark).
+   - **Usar barra de título e bordas do sistema** ligado: a moldura passa a ser do KWin e fica reta.
 2. Opcional: interface e páginas internas sempre escuras. Crie um lançador local com flags (sobrevive às
    atualizações do pacote):
 
@@ -38,6 +41,20 @@ sed 's|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --
 
 3. Fontes: em `chrome://settings/fonts`, defina *Sans-serif*: **IBM Plex Sans** e *Largura fixa*:
    **JetBrains Mono**. O fontconfig já mapeia Arial/Helvetica/Courier para essas fontes.
+
+## Firefox (`firefox-esr` do Debian)
+
+> **Automático:** a etapa `browsers` (políticas do sistema) e o perfil `firefox` (`user.js` e
+> `userChrome.css` em cada perfil) já aplicam tudo isto.
+
+- **Tema:** em *Extensões e temas → Temas*, deixe **Sistema**. O Firefox desenha com as cores do GTK
+  b1n-dark: grafite, acento âmbar e modo escuro.
+- **Barra de título:** *Personalizar barra de ferramentas → Barra de título* ligada. A janela ganha a
+  moldura reta do KWin.
+- **Cantos retos e aba atual com marcador âmbar:** vêm do `userChrome.css` (pasta `chrome/` do perfil),
+  liberado pela opção `toolkit.legacyUserProfileCustomizations.stylesheets`.
+- **Fontes:** *Configurações → Geral → Fontes*: padrão *Sans Serif*, IBM Plex Sans, e monoespaçada JetBrains Mono.
+- Confira as políticas em `about:policies`.
 
 ## Visual Studio Code (repositório Microsoft)
 

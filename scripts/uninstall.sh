@@ -23,6 +23,7 @@ for arg in "$@"; do
     esac
 done
 [[ $EUID -ne 0 ]] || die "Não rode como root."
+b1n_log_start uninstall "$@"
 
 ROOT="$B1N_PROJECT_ROOT"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -93,6 +94,12 @@ fi
 rm -f "$B1N_STATE_DIR/install.env"
 rmdir "$B1N_STATE_DIR/backup" 2>/dev/null || true
 rmdir "$B1N_STATE_DIR" 2>/dev/null || true
+
+if grep -qs 'legacyUserProfileCustomizations' /etc/firefox-esr/policies/policies.json /etc/firefox/policies/policies.json \
+   || grep -qs '"system_theme"' /opt/google/chrome/initial_preferences; then
+    log "as políticas de sistema dos navegadores continuam; para tirá-las:"
+    log "  sudo scripts/setup-apps.sh --remove browsers"
+fi
 
 step "Concluído"
 echo "  Tema b1n dark removido. Apps abertos voltam ao visual anterior ao serem reiniciados."
