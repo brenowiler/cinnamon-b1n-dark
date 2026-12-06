@@ -223,9 +223,9 @@ docs/
 
 **[Nordzy](https://github.com/alvatip/Nordzy-icon) escuro com pastas petróleo** (`b1n-Nordzy`, padrão).
 Traço limpo e a paleta Nord dessaturada, inclusive nos ícones de apps (Discord, Telegram, Spotify e VS Code
-ficam em tons suaves, sem as cores fortes das marcas). Nos tamanhos pequenos (lista do Nemo, menus,
-painel) os ícones são de traço monocromático; as pastas em petróleo (`#8fbcbb`) aparecem nos tamanhos
-maiores.
+ficam em tons suaves, sem as cores fortes das marcas). Pastas e arquivos são sempre preenchidos, em
+petróleo suave (`#8fbcbb`), também nos tamanhos pequenos da lista e da árvore do Nemo (as versões de
+contorno do Nordzy para 16–24 px são removidas). Painel e menus seguem com os ícones simbólicos.
 
 - Versão fixa (commit `53d70e6`, GPL-3.0), baixada e montada no seu HOME, sem root. O instalador refaz
   os passos do `install.sh` do projeto (variante escura e cor das pastas) sem executar código baixado.

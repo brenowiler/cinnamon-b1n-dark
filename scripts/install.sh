@@ -319,7 +319,7 @@ B1N_NORDZY=b1n-Nordzy
 build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord)
     local folders="$1" base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src="" tmp dst d stamp
     dst="$base/$B1N_NORDZY"
-    stamp="$NORDZY_COMMIT $folders"
+    stamp="$NORDZY_COMMIT $folders preenchido"
     if [[ -f "$dst/.b1n-installed" && "$(cat "$dst/.b1n-installed")" == "$stamp" ]]; then
         ok "Nordzy já instalado (${NORDZY_COMMIT:0:7}, pastas $folders)"; return 0
     fi
@@ -355,6 +355,9 @@ build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord
     } | while read -r d; do
         find "$d" -maxdepth 1 -type f -name '*.svg' -exec sed -i 's/#2e3440/#d8dee9/g' {} +
     done
+    # pastas e arquivos preenchidos também em 16–24 px (lista e árvore do Nemo,
+    # seletores de arquivo): sem as versões de contorno, o GTK usa a vetorial
+    rm -rf "$t"/places/{16,22,24} "$t"/mimes/{16,22}
     if [[ "$folders" != default && -d "$src/colors/color-$folders" ]]; then
         cp -a "$src/colors/color-$folders"/*.svg "$t/places/scalable/"
     fi
