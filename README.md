@@ -91,7 +91,8 @@ Depois, recarregue o Cinnamon com **Ctrl+Alt+Esc**. O login seguinte aplica as v
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
 | `--no-root` | nunca pede privilégios (a Central faz a parte de sistema via `pkexec`) |
-| `--icon-folders COR` | cor das pastas: `grey` *(padrão, grafite)*, `darkcyan`, `paleorange`, `bluegrey` ou `blue` (Papirus original) |
+| `--icons TEMA` | `kora-pgrey` *(padrão: Kora com pastas grafite)*, `kora` (pastas azuis) ou `papirus` |
+| `--icon-folders COR` | com `--icons papirus`: `grey` *(padrão)*, `darkcyan`, `paleorange`, `bluegrey` ou `blue` (Papirus original) |
 
 ### `scripts/setup-apps.sh`
 
@@ -111,7 +112,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove discord,spotify
 ```
 
-Etapas: `system base flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs`.
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord whatsie spotify telegram obs chatgpt claude mint`.
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -159,13 +160,14 @@ themes/b1n-dark/
 ├── gtk-3.0/gtk.css                  base Adwaita dark + paleta b1n + border-radius 0
 └── gtk-4.0/gtk.css                  base Default dark + paleta b1n + border-radius 0
 configs/
-├── cinnamon/apply-settings.sh       gsettings (tema, fontes, botões, prefer-dark, terminal)
+├── cinnamon/apply-settings.sh       gsettings (tema, fontes, botões, prefer-dark, terminal, Nemo, xed)
 ├── fontconfig/99-b1n-typography.conf
 ├── gtk/sharp-corners.css            → ~/.config/gtk-3.0/gtk.css e ~/.config/gtk-4.0/gtk.css
 ├── gtk/libadwaita-vars.css          → ~/.config/gtk-4.0/gtk.css (libadwaita ≥ 1.6)
+├── gtksourceview/b1n-dark.xml       esquema de cores do xed, gedit e outros editores GtkSourceView
 ├── qt/b1n-dark.conf · b1n-dark.qss  → qt5ct/qt6ct (paleta de 21 papéis + QSS Fusion quadrado)
 ├── apps/                            perfis do VS Code e do Flameshot
-└── session/xsessionrc.sh            → ~/.xsessionrc (QT_QPA_PLATFORMTHEME=qt5ct)
+└── session/xsessionrc.sh            → ~/.xsessionrc (QT_QPA_PLATFORMTHEME=qt5ct + escala HiDPI do Qt)
 scripts/
 ├── install.sh · setup-apps.sh · uninstall.sh · apply-app-profiles.sh
 ├── build-dist.sh                    gera o .deb e o .run em dist/
@@ -206,9 +208,22 @@ docs/
 
 ### Ícones
 
-**Papirus-Dark com pastas grafite** (`b1n-Papirus-Dark`). As pastas ficam neutras e a cor fica para o
-que é estado (ciano ativo, âmbar seleção, vermelho alerta). O tema é criado no seu HOME, sem root: ele
-herda o Papirus-Dark e só troca os ícones de pasta. Outras cores com `--icon-folders`:
+**[Kora](https://github.com/bikass/kora) com pastas grafite** (`kora-pgrey`, padrão). Ícones vetoriais
+com traço limpo, incluindo os ícones simbólicos do painel (rede, som, bateria) em 16/22/24 px. As pastas
+ficam neutras e a cor fica para o que é estado (ciano ativo, âmbar seleção, vermelho alerta). O Kora
+(GPL-3.0, versão fixa `v2.0.6`) é baixado para `~/.local/share/icons`, sem root, e removido pelo
+`uninstall.sh`. O que ele não cobre cai no Breeze e no hicolor (o `breeze-icon-theme` vem na etapa `base`).
+O mesmo tema vale para os apps GTK, Qt (qt5ct/qt6ct), Flatpak e a tela de login.
+
+```bash
+./scripts/install.sh --icons kora
+```
+
+```bash
+./scripts/install.sh --icons papirus --icon-folders darkcyan
+```
+
+`K` é o padrão (`kora-pgrey`), `k` é o `kora` com pastas azuis e `A`–`D` são as variantes Papirus:
 
 ![Opções de ícones](docs/img/icones.png)
 
@@ -230,8 +245,41 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 - **Estados iguais em todos os toolkits:** ação sugerida e switches em ciano, destrutiva em vermelho,
   seleção em âmbar. Janelas sem foco mantêm as superfícies e só esmaecem texto e seleção (`#8a6528`).
 - **Bordas:** janela com foco `#3a4550`, sem foco `#2a323a`, igual no Muffin e nas janelas CSD.
+- **Mesmo padrão fora das xsettings:** `~/.config/gtk-{3.0,4.0}/settings.ini` repete tema, ícones, fonte,
+  `gtk-decoration-layout` (— □ × à direita) e a renderização. Vale para apps Flatpak sem portal, apps
+  abertos com `sudo`/`pkexec` e sessões fora do Cinnamon.
+- **Nitidez:** antialiasing subpixel (`rgba`, ordem RGB) com hinting leve no Cinnamon e no fontconfig.
+  Apps Qt seguem a escala do Cinnamon sem arredondar (`QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough`),
+  inclusive dentro do Flatpak. Assim 125 % e 150 % ficam nítidos em vez de borrados ou grandes demais.
+- **Fallback monoespaçado:** se a JetBrains Mono faltar, o fontconfig cai para IBM Plex Mono, Ubuntu Mono
+  ou DejaVu Sans Mono, nunca para uma fonte proporcional (o terminal não fica com letras espaçadas).
+
+### Integração com o Cinnamon e o Linux Mint
+
+- **Nemo** abre as pastas em **lista** (zoom pequeno), com ícones Kora.
+- **xed** (editor do Mint) usa o esquema `b1n-dark` e a fonte monoespaçada do sistema, sem minimapa.
+  O esquema também é instalado para GtkSourceView 3, 4 e 5 (gedit, Mousepad e outros).
+- **Tela de login** (etapa `mint`): o slick-greeter do Mint passa a usar o tema b1n dark, os ícones,
+  a IBM Plex Sans e o fundo `#121619` sem a grade de pontos. O `slick-greeter.conf` original é salvo e
+  volta com `setup-apps.sh --remove mint`.
+- **Print Screen** abre a seleção de área do Flameshot e **Shift+Print** copia a tela inteira. Os atalhos
+  originais do Cinnamon são salvos e restaurados.
+- Mint Update, Gerenciador de Programas, Drivers e as Configurações do Sistema seguem o tema, pois são
+  apps GTK 3 e leem as mesmas xsettings.
 
 ## Padronização `.deb` × Flatpak
+
+Botões de janela e fonte iguais em qualquer formato de pacote:
+
+| Tipo de app | Botões — □ × à direita | Fonte |
+|---|---|---|
+| GTK 3/4 `.deb` (Nemo, xed, Mint) | `button-layout` do Cinnamon + `gtk-decoration-layout` | xsettings (IBM Plex Sans 10) |
+| GTK/libadwaita Flatpak | `settings.ini` + `GTK_THEME` montados no sandbox | `xdg-config/fontconfig` montado no sandbox |
+| Qt `.deb` e Flatpak (qBittorrent, Wireshark, Flameshot, OBS, Telegram) | decoração do Muffin (SSD) | qt5ct/qt6ct com fontes explícitas |
+| Electron (Chrome, VS Code, Discord, ChatGPT, Claude) | Muffin quando o app usa barra de título do sistema (perfis do VS Code e do Chrome já ativam) | fontconfig |
+
+> Apps Electron que desenham a própria barra de título (Discord, Spotify, ChatGPT, Claude) mantêm os
+> botões deles: o sistema não consegue trocá-los.
 
 | Camada | Mecanismo |
 |---|---|
@@ -265,6 +313,9 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 | Spotify | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
 | Telegram | Flathub (`org.telegram.desktop`) | atualiza sozinho. Se o Telegram oficial (tarball) ou o `telegram-desktop` já existirem, são mantidos |
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos. Um `obs-studio` do apt já instalado é mantido |
+| ChatGPT | `.deb` oficial da OpenAI ([guia](https://learn.chatgpt.com/pt-BR/docs/linux/linux-app)) | o pacote registra o repositório da OpenAI e passa a atualizar pelo `apt`. O `.deb` é validado com `dpkg-deb` antes de instalar (URL configurável em `CHATGPT_DEB_URL`). amd64/arm64 |
+| Claude | repositório APT oficial da Anthropic ([guia](https://code.claude.com/docs/pt/desktop-linux)) | chave verificada pela impressão digital `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE` antes de ser gravada. Comando `claude-desktop`. amd64/arm64 |
+| git, curl, wget, gh, whois | APT (etapa `cli`) | ferramentas de linha de comando; o `gh` vem do repositório da distribuição |
 
 ## Requisitos
 
@@ -274,6 +325,8 @@ A mesma escala vale para o shell, GTK 3, GTK 4, libadwaita, Qt, os apps com perf
 - `sudo` configurado para o seu usuário (modo terminal) ou `pkexec` (Central)
 - Central: `python3-gi` e `gir1.2-gtk-3.0` (dependências do `.deb`; o lançador oferece instalar)
 - Pacotes ausentes em uma versão (ex.: `software-properties-common` no trixie) são detectados e pulados com aviso.
+- ChatGPT e Claude: amd64 ou arm64. A OpenAI lista oficialmente Ubuntu 24.04+ e Debian 13 (o Mint 22 é
+  base 24.04); a Anthropic, Ubuntu 22.04+ e Debian 12+.
 
 ## Licença
 
