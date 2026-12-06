@@ -242,7 +242,20 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .workspace-graph .windows:active { background-color: #2a323a; border-color: #2ec4b6; }
 
 /* --------------------------------------------------------- Menus popup --- */
-.menu, .popup-menu, .popup-combo-menu, .menu-context-menu, .applet-context-menu {
+/* O popup tem duas camadas: .menu (contêiner externo) e .popup-menu-content
+   (caixa visível). O tema padrão do Cinnamon 6.6, carregado por baixo de
+   qualquer tema, desenha fundo, borda e cantos de 16px na camada interna; se
+   a externa também desenhar, aparece moldura dupla. Por isso a externa fica
+   transparente e todo o visual vai para a interna. */
+.menu, .popup-menu, .menu-context-menu, .applet-context-menu {
+  border-radius: 0;
+  color: #d5dbe0;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.popup-menu-content, .popup-combo-menu {
   border-radius: 0;
   color: #d5dbe0;
   background-color: #181d22;
@@ -259,7 +272,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   -arrow-rise: 0;
   -boxpointer-gap: 2px;
 }
-.popup-menu-content, .popup-sub-menu { border-radius: 0; padding: 2px 0; }
+.popup-sub-menu { border-radius: 0; padding: 2px 0; }
 .popup-sub-menu {
   background-color: #121619;
   border: none;
@@ -418,6 +431,104 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .menu-search-entry-icon { icon-size: 16px; color: #8b97a2; }
 
 .starkmenu-favorites-box, .starkmenu-hover-box { border-radius: 0; }
+
+/* Menu novo do Cinnamon 6.6+ (classes appmenu-*). O padrão traz cantos
+   arredondados, barra lateral cinza e botões redondos: tudo reescrito aqui. */
+.appmenu-background .popup-menu-content { padding: 0; }
+.appmenu-main-box { spacing: 0; }
+.appmenu-right-box { spacing: 6px; padding: 10px; }
+.appmenu-sidebar {
+  padding: 12px 0 10px 0;
+  border-radius: 0;
+  background-color: #121619;
+  border: none;
+  border-right: 1px solid #2a323a;
+}
+.appmenu-sidebar-user-box { padding-bottom: 6px; }
+.appmenu-sidebar-button, .appmenu-sidebar-button-selected {
+  border-radius: 0;
+  padding: 5px 10px;
+  margin: 0 8px;
+  spacing: 8px;
+  border: none;
+}
+.appmenu-sidebar-button:hover, .appmenu-sidebar-button-selected {
+  background-color: #252d34;
+  box-shadow: inset 2px 0 0 0 #e0a23a;
+}
+.appmenu-system-box { spacing: 8px; }
+.appmenu-system-button,
+.appmenu-sidebar .appmenu-system-button {
+  border-radius: 0;
+  padding: 7px;
+  border: 1px solid #3a4550;
+  background-color: #1e252b;
+}
+.appmenu-system-button-lock:hover, .appmenu-system-button-logout:hover,
+.appmenu-sidebar .appmenu-system-button-lock:hover,
+.appmenu-sidebar .appmenu-system-button-logout:hover {
+  background-color: #252d34;
+  border-color: #e0a23a;
+}
+.appmenu-system-button-shutdown,
+.appmenu-sidebar .appmenu-system-button-shutdown {
+  background-color: #1e252b;
+  border-color: #3a4550;
+  color: #d0505a;
+}
+.appmenu-system-button-shutdown:hover,
+.appmenu-sidebar .appmenu-system-button-shutdown:hover {
+  background-color: #d0505a;
+  border-color: #d0505a;
+  color: #ffffff;
+}
+.appmenu-categories-applications-box { spacing: 10px; }
+.appmenu-categories-box { padding-right: 6px; border-right: 1px solid #2a323a; }
+.appmenu-category-button, .appmenu-category-button-selected, .appmenu-category-button-greyed {
+  border-radius: 0;
+  padding: 6px 10px;
+  spacing: 6px;
+  color: #8b97a2;
+}
+.appmenu-category-button:hover {
+  background-color: #1e252b;
+  color: #ffffff;
+}
+.appmenu-category-button-selected {
+  background-color: #1e252b;
+  color: #ffffff;
+  box-shadow: inset 2px 0 0 0 #e0a23a;
+}
+.appmenu-category-button-greyed { color: #5c6873; font-style: normal; }
+.appmenu-application-button, .appmenu-application-button-selected {
+  border-radius: 0;
+  padding: 5px 10px;
+  spacing: 8px;
+  color: #d5dbe0;
+}
+.appmenu-application-button-selected {
+  background-color: #252d34;
+  color: #ffffff;
+  box-shadow: inset 2px 0 0 0 #e0a23a;
+}
+.appmenu-application-button:highlighted,
+.appmenu-application-button-selected:highlighted { font-weight: 600; color: #2ec4b6; }
+.appmenu-application-button-description { color: #8b97a2; font-size: 9pt; }
+.appmenu-search-box { spacing: 8px; }
+#appmenu-search-entry {
+  border-radius: 0;
+  min-height: 18px;
+  padding: 6px 8px;
+  font-weight: normal;
+  font-family: "JetBrains Mono", monospace;
+  caret-color: #e0a23a;
+  color: #d5dbe0;
+  border: 1px solid #3a4550;
+  background-color: #121619;
+  box-shadow: none;
+}
+#appmenu-search-entry:focus { border-color: #e0a23a; }
+.appmenu-search-entry-icon { icon-size: 16px; color: #8b97a2; }
 
 /* -------------------------------------------------------------- Calendário --- */
 .calendar, .calendar-main-box, .calendar-events-main-box, .calendar-events-no-events-box {
