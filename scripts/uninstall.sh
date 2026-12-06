@@ -51,7 +51,8 @@ bash "$ROOT/scripts/apply-app-profiles.sh" --restore
 
 # ---------------------------------------------------------- 2. tema ---
 step "Removendo tema"
-for d in "$HOME/.themes/$B1N_THEME_NAME" "$HOME/.local/share/themes/$B1N_THEME_NAME"; do
+for d in "$HOME/.themes/$B1N_THEME_NAME" "$HOME/.local/share/themes/$B1N_THEME_NAME" \
+         "${XDG_DATA_HOME:-$HOME/.local/share}/icons/b1n-Papirus-Dark"; do
     if [[ -d "$d" ]]; then rm -rf "$d"; ok "removido $d"; fi
 done
 if [[ $MODE == system && -d "/usr/share/themes/$B1N_THEME_NAME" ]]; then

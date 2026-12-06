@@ -9,12 +9,15 @@
 #                   (pede sudo; o tema também é espelhado em ~/.themes para
 #                   que apps Flatpak o enxerguem)
 #   --with-apps     antes do tema, roda scripts/setup-apps.sh (atualização do
-#                   Debian, Flatpak + Flathub e os 10 aplicativos)
+#                   sistema, Flatpak + Flathub e os aplicativos do catálogo)
 #   --no-settings   não aplica gsettings (tema, fontes, botões, fundo)
 #   --no-flatpak    não aplica overrides do Flatpak
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos overrides do Flatpak
 #   --no-wallpaper  repassado ao apply-settings.sh
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
+#   --icon-folders COR  cor das pastas do Papirus-Dark: grey (padrão, grafite),
+#                   darkcyan (ciano), paleorange (âmbar), bluegrey ou blue
+#                   (Papirus original)
 #   --no-root       nunca pede privilégios (usado pela Central de Instalação,
 #                   que executa a parte de sistema via pkexec)
 #   -h, --help      mostra esta ajuda
@@ -34,6 +37,7 @@ DO_FLATPAK=1
 DO_PROFILES=1
 NO_ROOT=0
 SETTINGS_ARGS=()
+ICON_FOLDERS="${ICON_FOLDERS:-grey}"
 
 usage() { sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
@@ -47,6 +51,7 @@ while [[ $# -gt 0 ]]; do
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-wallpaper) SETTINGS_ARGS+=(--no-wallpaper) ;;
         --no-profiles)  DO_PROFILES=0 ;;
+        --icon-folders) ICON_FOLDERS="${2:?informe a cor}"; shift ;;
         --no-root)      NO_ROOT=1 ;;
         -h|--help)      usage; exit 0 ;;
         *) usage; die "Opção desconhecida: $1" ;;
@@ -199,12 +204,60 @@ elif [[ $DO_FLATPAK -eq 1 ]]; then
     log "Flatpak não instalado; overrides ignorados (use --with-apps para instalar)."
 fi
 
-# ----------------------------------------------------- 7. gsettings ---
+# ------------------------------------------------------ 7. ícones ---
+# Tema de ícones derivado do Papirus-Dark no HOME (sem root): herda tudo e só
+# aponta os nomes genéricos de pasta (folder.svg → folder-blue.svg) para a cor
+# escolhida. É o que o papirus-folders faz, sem alterar /usr/share/icons.
+B1N_ICON_THEME=b1n-Papirus-Dark
+build_icon_theme() {
+    local color="$1" src="" d
+    for d in "$HOME/.local/share/icons/Papirus-Dark" "$HOME/.icons/Papirus-Dark" /usr/share/icons/Papirus-Dark; do
+        [[ -f "$d/index.theme" ]] && { src="$d"; break; }
+    done
+    if [[ -z "$src" ]]; then
+        warn "Papirus-Dark não instalado (etapa 'base'); ícones do sistema mantidos"; return 1
+    fi
+    local base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" dst tmp
+    dst="$base/$B1N_ICON_THEME"
+    mkdir -p "$base"
+    tmp="$(mktemp -d "$base/.b1n-icons.XXXXXX")"
+    sed -e "s/^Name=.*/Name=b1n Papirus Dark ($color)/" \
+        -e "s/^Comment=.*/Comment=Papirus-Dark com pastas $color (b1n dark)/" \
+        -e "s/^Inherits=.*/Inherits=Papirus-Dark,breeze-dark,hicolor/" "$src/index.theme" > "$tmp/index.theme"
+    local places link final new n=0
+    for places in "$src"/*/places; do
+        [[ -d "$places" ]] || continue
+        for link in "$places"/folder*.svg "$places"/user-*.svg; do
+            [[ -L "$link" ]] || continue
+            final="$(basename "$(readlink -f "$link")")"
+            [[ "$final" =~ ^(folder|user)-blue(-.*)?\.svg$ ]] || continue
+            new="${final/-blue/-$color}"
+            [[ -e "$places/$new" ]] || continue
+            mkdir -p "$tmp/${places#"$src"/}"
+            ln -s "$places/$new" "$tmp/${places#"$src"/}/$(basename "$link")"
+            n=$((n + 1))
+        done
+    done
+    rm -rf "$dst"
+    mv "$tmp" "$dst"
+    chmod 0755 "$dst"
+    have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$dst" 2>/dev/null || true
+    ok "ícones: $B1N_ICON_THEME (Papirus-Dark, pastas $color, $n ícones)"
+}
+case "$ICON_FOLDERS" in
+    grey|darkcyan|paleorange|bluegrey|teal|black)
+        step "Ícones (Papirus-Dark · pastas $ICON_FOLDERS)"
+        if build_icon_theme "$ICON_FOLDERS"; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
+    blue) rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/icons/$B1N_ICON_THEME" ;;
+    *) warn "cor de pastas desconhecida: $ICON_FOLDERS (use grey, darkcyan, paleorange, bluegrey ou blue)" ;;
+esac
+
+# ----------------------------------------------------- 8. gsettings ---
 if [[ $DO_SETTINGS -eq 1 ]]; then
     bash "$ROOT/configs/cinnamon/apply-settings.sh" "${SETTINGS_ARGS[@]}"
 fi
 
-# ------------------------------------------------ 8. perfis de apps ---
+# ------------------------------------------------ 9. perfis de apps ---
 if [[ $DO_PROFILES -eq 1 ]]; then
     bash "$ROOT/scripts/apply-app-profiles.sh"
 fi
