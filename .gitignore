@@ -1,0 +1,24 @@
+# Ferramentas / editores
+.claude/
+.vscode/
+.idea/
+*.swp
+*~
+
+# Backups e temporários
+*.bak
+*.orig
+*.tmp
+*.log
+backup/
+backups/
+tmp/
+.cache/
+
+# Pacotes baixados
+*.deb
+*.flatpakref
+
+# Sistema
+.DS_Store
+Thumbs.db
