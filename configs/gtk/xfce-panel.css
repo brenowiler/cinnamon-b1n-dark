@@ -27,6 +27,14 @@
 .xfce4-panel button:checked:hover { background-color: #252d34; }
 #clock-button label, .xfce4-panel #clock-button { color: #d5dbe0; font-feature-settings: "tnum"; }
 
+/* barra superior compacta e centralizada: respiro entre os grupos, botão do
+ * menu em âmbar (o ícone simbólico segue a cor) e bandeja em cinza claro */
+#whiskermenu-button, .xfce4-panel #whiskermenu-button { color: #e0a23a; padding: 0 12px; }
+#whiskermenu-button:hover { background-color: alpha(#e0a23a, 0.12); }
+.xfce4-panel #clock-button { padding: 0 14px; }
+#pulseaudio-button, #xfce4-notification-plugin, #xfce4-power-manager-plugin { color: #aab4bd; padding: 0 7px; }
+#pulseaudio-button:hover, #xfce4-notification-plugin:hover { color: #d5dbe0; }
+
 /* menus e popups abertos pelo painel */
 .xfce4-panel menu, #whiskermenu-window {
   background-color: #181d22;
@@ -60,10 +68,20 @@
 #whiskermenu-window button:hover { background-color: #252d34; color: #d5dbe0; }
 #whiskermenu-window button:checked { background-color: #1e252b; color: #d5dbe0; box-shadow: inset 2px 0 #e0a23a; }
 
-/* dock (docklike e lista de tarefas) */
-.xfce4-panel .docklike-plugin button, .xfce4-panel .tasklist button { padding: 0 4px; }
+/* dock (docklike e lista de tarefas): ícones juntos. O docklike põe só
+ * panel/10 px entre os botões; o resto do espaço era o padding do botão. */
+#docklike-plugin button, #docklike-plugin button.group, .xfce4-panel #docklike-plugin button {
+  padding: 0 2px;
+  margin: 0;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#docklike-plugin button:hover { background-color: alpha(#d5dbe0, 0.10); }
+.xfce4-panel .tasklist button, .xfce4-panel #launcher-button { padding: 0 2px; min-width: 0; }
 .xfce4-panel .tasklist button:checked { box-shadow: inset 0 -2px #e0a23a; }
-.xfce4-panel .docklike-plugin button:hover { background-color: alpha(#d5dbe0, 0.08); }
 
 /* janelas de diálogo do xfwm4 (alternar janelas com Alt+Tab) */
 #xfwm-tabwin, .xfwm-tabwin {

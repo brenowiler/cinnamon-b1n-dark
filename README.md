@@ -5,7 +5,7 @@ provisionamento pós-instalação automatizado. Não gera ISO: roda sobre um sis
 
 Interface técnica, escura e de alta legibilidade, inspirada em centros de comando,
 análise forense, monitoramento de feeds/CCTV, biometria, logs e geolocalização. Layout no estilo
-macOS: barra fina no topo e dock embaixo, montados com os painéis do próprio Xfce.
+macOS: barra compacta centralizada no topo e dock translúcido embaixo, montados com os painéis do próprio Xfce.
 
 ![Área de trabalho](docs/img/preview-xfce-desktop.png)
 
@@ -148,7 +148,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | Flag | Efeito |
 |---|---|
 | `--with-apps` | executa `scripts/setup-apps.sh` antes de instalar o tema |
-| `--layout MODO` | `mac` *(padrão: barra fina no topo + dock embaixo)* ou `keep` (mantém os painéis atuais) |
+| `--layout MODO` | `mac` *(padrão: barra centralizada no topo + dock embaixo)* ou `keep` (mantém os painéis atuais) |
 | `--no-layout` | o mesmo que `--layout keep` |
 | `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy` ou `papirus` |
 | `--no-xfce` | não mexe no Xfce (janelas, painéis, terminal, fundo); instala só GTK, Qt, fontes e ícones |
@@ -185,10 +185,11 @@ sair e entrar). O `install.sh` já o chama.
 
 **Layout macOS** (painéis nativos do Xfce):
 
-- **Barra superior** de 28 px: menu Whisker à esquerda, relógio com data no centro (IBM Plex Sans
-  Medium) e, à direita, bandeja, som, energia, notificações e o botão de sair.
-- **Dock** de 48 px embaixo, centralizada, do tamanho do conteúdo, só com ícones e um traço âmbar no app
-  em foco. Ela se esconde quando uma janela encosta. Usa o plugin **docklike** (apps fixados e janelas
+- **Barra superior** compacta de 30 px, centralizada no topo e do tamanho do conteúdo (espelha a dock),
+  translúcida: botão do menu Whisker em âmbar │ relógio com data (IBM Plex Sans Medium) │ bandeja, som,
+  energia, notificações e o botão de sair, com divisórias entre os grupos.
+- **Dock** de 48 px embaixo, centralizada, do tamanho do conteúdo, com fundo bem translúcido, ícones de
+  38 px juntos (pouco espaço entre eles) e um traço âmbar no app em foco. Ela se esconde quando uma janela encosta. Usa o plugin **docklike** (apps fixados e janelas
   abertas no mesmo ícone); sem ele, lançadores + lista de tarefas. Recebe os apps instalados que
   existirem: Thunar, Chrome/Firefox, terminal, VS Code, Telegram, Discord, Teams, Spotify, OBS, DBeaver e
   outros.

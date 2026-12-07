@@ -79,7 +79,7 @@ if [[ $XFCONF_OK -eq 1 ]]; then
     layout="$(installed_env B1N_LAYOUT)"
     if [[ "$layout" == mac || -f "$B1N_STATE_DIR/xfce-layout/applied" ]]; then
         pos="$(xq xfce4-panel /panels/panel-2/position)"
-        if [[ -f "$B1N_STATE_DIR/xfce-layout/applied" && "$(xq xfce4-panel /panels/panel-1/position)" == "p=6;"* && "$pos" == "p=10;"* ]]; then
+        if [[ -f "$B1N_STATE_DIR/xfce-layout/applied" && "$(xq xfce4-panel /panels/panel-1/position)" == "p=9;"* && "$pos" == "p=10;"* ]]; then
             if xfconf-query -c xfce4-panel -lv 2>/dev/null | grep -q ' docklike$'; then r_ok "layout macOS" "barra no topo + dock (docklike)"
             else r_warn "layout macOS" "barra no topo + dock sem docklike (sudo apt install xfce4-docklike-plugin; depois $fix_xfce)"; fi
         else

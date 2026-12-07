@@ -11,8 +11,8 @@
 # 1 px, — □ × à direita), fontes IBM Plex Sans / JetBrains Mono, ícones,
 # notificações, xfce4-terminal, Thunar em detalhes e o mapa tático de fundo.
 #
-# Layout macOS: barra fina no topo (menu · relógio no centro · bandeja ·
-# sair) e dock embaixo, só com ícones, ajustada ao conteúdo e que se esconde
+# Layout macOS: barra compacta centralizada no topo (menu │ relógio │ bandeja ·
+# sair) e dock translúcida embaixo, só com ícones juntos, ajustada ao conteúdo e que se esconde
 # quando uma janela encosta (docklike; sem ele, lançadores + lista de tarefas).
 #
 # Tudo é gravado pelo xfconf (o mesmo caminho das Configurações do Xfce).
@@ -391,7 +391,8 @@ apply_layout() {
     xfset xfce4-panel /configver int 2
     xfset xfce4-panel /panels/dark-mode bool true
 
-    # ---- barra superior: menu · · relógio · · bandeja · som · energia · notificações · sair
+    # ---- barra superior compacta e centralizada (espelha o dock):
+    #      menu │ relógio │ bandeja · som · energia · notificações · sair
     id=$((id + 1)); top+=("$id")
     if plugin_exists whiskermenu; then
         plugin "$id" whiskermenu
@@ -408,8 +409,7 @@ apply_layout() {
         xfset xfce4-panel "/plugins/plugin-$id/show-button-title" bool false
     fi
     id=$((id + 1)); top+=("$id"); plugin "$id" separator
-    xfset xfce4-panel "/plugins/plugin-$id/expand" bool true
-    xfset xfce4-panel "/plugins/plugin-$id/style" uint 0
+    xfset xfce4-panel "/plugins/plugin-$id/style" uint 1
     id=$((id + 1)); top+=("$id"); plugin "$id" clock
     xfset xfce4-panel "/plugins/plugin-$id/mode" uint 2
     xfset xfce4-panel "/plugins/plugin-$id/digital-layout" uint 3
@@ -417,8 +417,7 @@ apply_layout() {
     xfset xfce4-panel "/plugins/plugin-$id/digital-time-font" string "IBM Plex Sans Medium 10"
     xfset xfce4-panel "/plugins/plugin-$id/tooltip-format" string "%A, %d de %B de %Y"
     id=$((id + 1)); top+=("$id"); plugin "$id" separator
-    xfset xfce4-panel "/plugins/plugin-$id/expand" bool true
-    xfset xfce4-panel "/plugins/plugin-$id/style" uint 0
+    xfset xfce4-panel "/plugins/plugin-$id/style" uint 1
     id=$((id + 1)); top+=("$id"); plugin "$id" systray
     xfset xfce4-panel "/plugins/plugin-$id/square-icons" bool true
     xfset xfce4-panel "/plugins/plugin-$id/icon-size" uint 16
@@ -440,7 +439,9 @@ apply_layout() {
     xarr xfce4-panel "/plugins/plugin-$id/items" string "+logout-dialog" "-lock-screen" "-switch-user" \
         "-separator" "-suspend" "-hibernate" "-hybrid-sleep" "-shutdown" "-restart" "-logout"
     xfset xfce4-panel /panels/panel-1/icon-size uint 16
-    panel_common 1 28 "p=6;x=0;y=0" 100 1.0
+    # p=9: topo, centro; comprimento ajustado ao conteúdo
+    panel_common 1 30 "p=9;x=0;y=0" 1 0.82
+    xfset xfce4-panel /panels/panel-1/length-adjust bool true
     xarr xfce4-panel /panels/panel-1/plugin-ids int "${top[@]}"
 
     # ---- dock: ícones dos apps fixados + janelas abertas
@@ -463,7 +464,7 @@ indicatorColorFromTheme=false
 indicatorColor=rgb(224,162,58)
 inactiveColor=rgb(139,151,162)
 forceIconSize=true
-iconSize=34
+iconSize=38
 RC
         ok "dock (docklike): ${#apps[@]} app(s) fixado(s)"
     else
@@ -484,9 +485,9 @@ RC
         xfset xfce4-panel "/plugins/plugin-$id/show-handle" bool false
         warn "docklike ausente (pacote xfce4-docklike-plugin): dock com lançadores + lista de tarefas"
     fi
-    xfset xfce4-panel /panels/panel-2/icon-size uint 34
+    xfset xfce4-panel /panels/panel-2/icon-size uint 38
     xfset xfce4-panel /panels/panel-2/autohide-behavior uint 1   # esconde quando uma janela encosta
-    panel_common 2 48 "p=10;x=0;y=0" 1 0.92
+    panel_common 2 48 "p=10;x=0;y=0" 1 0.55
     xfset xfce4-panel /panels/panel-2/length-adjust bool true
     xarr xfce4-panel /panels/panel-2/plugin-ids int "${dock[@]}"
     xarr xfce4-panel /panels int 1 2
@@ -497,7 +498,7 @@ RC
         sleep 2
         running xfce4-panel || warn "o painel não voltou sozinho: rode 'xfce4-panel &' ou saia e entre de novo"
     fi
-    ok "barra superior de 28 px · dock de 48 px que se esconde perto das janelas"
+    ok "barra superior compacta no centro (30 px) · dock translúcido de 48 px que se esconde perto das janelas"
 }
 
 # ----------------------------------------------------- restaurar ---
