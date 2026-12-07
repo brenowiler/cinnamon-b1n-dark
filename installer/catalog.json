@@ -38,8 +38,8 @@
       "category": "aparencia",
       "name": "b1n dark",
       "monogram": "b1",
-      "summary": "Xfce, xfwm4, GTK 3/4, libadwaita, Qt, Flatpak, ícones Nordzy e layout macOS",
-      "description": "Tema GTK e de janelas (xfwm4) com contorno de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no GTK e no Qt. Barra superior fina (menu, relógio no centro, bandeja) e dock embaixo com os seus apps, ícones Nordzy, papel de parede de mapa tático, notificações, terminal e Thunar no estilo b1n. Tudo é salvo antes e volta ao remover.",
+      "summary": "Xfce, xfwm4, GTK 3/4, libadwaita, Qt, Flatpak, ícones Kora e layout macOS",
+      "description": "Tema GTK e de janelas (xfwm4) com contorno de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no GTK e no Qt. Barra superior fina (menu, relógio no centro, bandeja) e dock embaixo com os seus apps, ícones Kora, papel de parede de mapa tático, notificações, terminal e Thunar no estilo b1n. Tudo é salvo antes e volta ao remover.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"
@@ -190,6 +190,20 @@
       "method": "systemd-logind",
       "check": {
         "file": "/etc/systemd/logind.conf.d/90-b1n-lid.conf"
+      },
+      "removable": true
+    },
+    {
+      "id": "input",
+      "kind": "root",
+      "category": "sistema",
+      "name": "Toque no touchpad",
+      "monogram": "Tp",
+      "summary": "Tocar no touchpad clica, sem precisar apertar",
+      "description": "Liga o tap-to-click do Xorg para todo touchpad (libinput ou synaptics): um toque clica, dois dedos dão o botão direito, toque duplo arrasta e a palma é ignorada enquanto você digita. Vale também na tela de login. A sessão atual recebe o mesmo com o tema. Sai ao remover.",
+      "method": "xorg.conf.d",
+      "check": {
+        "file": "/etc/X11/xorg.conf.d/40-b1n-touchpad.conf"
       },
       "removable": true
     },

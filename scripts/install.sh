@@ -9,8 +9,9 @@
 #   --layout MODO   mac (padrão: barra fina no topo + dock embaixo)
 #                   ou keep (mantém os painéis do Xfce como estão)
 #   --no-layout     o mesmo que --layout keep
-#   --icons TEMA    nordzy-teal (padrão: Nordzy escuro, pastas petróleo),
-#                   nordzy (pastas azul Nord) ou papirus (Papirus-Dark)
+#   --icons TEMA    kora (padrão: Kora, pastas azuis), kora-grey (Kora com
+#                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
+#                   petróleo), nordzy (pastas azul Nord) ou papirus
 #   --no-xfce       não aplica janelas, painéis, terminal e fundo do Xfce
 #   --no-wallpaper  mantém o papel de parede atual
 #   --keep-power    não mexe na energia (suspensão, tampa, tela)
@@ -36,7 +37,7 @@ DO_FLATPAK=1
 DO_PROFILES=1
 NO_ROOT=0
 LAYOUT="${LAYOUT:-mac}"
-ICONS="${ICONS:-nordzy-teal}"
+ICONS="${ICONS:-kora}"
 XFCE_ARGS=()
 B1N_ARGS=("$@")
 
@@ -277,7 +278,70 @@ build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord
     ok "ícones: $B1N_NORDZY (Nordzy ${NORDZY_COMMIT:0:7}, escuro, pastas $folders)"
 }
 
+# Kora (github.com/bikass/kora, GPL-3.0): versão fixa, baixada do GitHub e
+# montada no HOME como b1n-Kora (e b1n-Kora-Grey, pastas cinza), sem root e
+# sem executar código baixado. O que o Kora não desenha vem do Papirus-Dark.
+KORA_VERSION="${KORA_VERSION:-v2.0.6}"
+B1N_KORA=b1n-Kora
+B1N_KORA_GREY=b1n-Kora-Grey
+build_kora() { # $1 kora | kora-grey
+    local variant="$1" base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src="" tmp stamp a
+    stamp="$KORA_VERSION b1n1"
+    if [[ -f "$base/$B1N_KORA/.b1n-installed" && "$(cat "$base/$B1N_KORA/.b1n-installed")" == "$stamp" ]] \
+       && { [[ "$variant" == kora ]] || [[ -f "$base/$B1N_KORA_GREY/.b1n-installed" ]]; }; then
+        ok "Kora já instalado ($KORA_VERSION)"; return 0
+    fi
+    mkdir -p "$base"
+    tmp="$(mktemp -d "$base/.b1n-kora.XXXXXX")"
+    if [[ -f "$HOME/kora/kora/index.theme" ]]; then
+        src="$HOME/kora"; log "usando o clone do Kora em ~/kora"
+    elif have curl && curl -fsSL --retry 3 -o "$tmp/kora.tgz" \
+            "https://github.com/bikass/kora/archive/refs/tags/$KORA_VERSION.tar.gz" \
+         && tar -xzf "$tmp/kora.tgz" -C "$tmp"; then
+        src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'kora-*' | head -1)"
+    fi
+    if [[ -z "$src" || ! -f "$src/kora/index.theme" ]]; then
+        rm -rf "${tmp:?}"; warn "não foi possível obter o Kora $KORA_VERSION (github.com)"; return 1
+    fi
+    # b1n-Kora: o Kora com nome próprio (não briga com um pacote kora do sistema)
+    cp -a "$src/kora" "$tmp/b1n-Kora"
+    rm -f "$tmp/b1n-Kora/icon-theme.cache" "$tmp/b1n-Kora/create-new-icon-theme.cache.sh"
+    sed -i -e "s/^Name=.*/Name=b1n Kora/" -e "s/^Inherits=.*/Inherits=Papirus-Dark,Adwaita,hicolor/" \
+        -e "s/^Comment=.*/Comment=Kora $KORA_VERSION (b1n dark)/" "$tmp/b1n-Kora/index.theme"
+    # apelidos para nomes de ícone que os pacotes do Debian usam
+    for a in dbeaver-ce:dbeaver xfce4-terminal:org.xfce.terminal xfce-settings-manager:org.xfce.settings.manager; do
+        if [[ -e "$tmp/b1n-Kora/apps/scalable/${a#*:}.svg" && ! -e "$tmp/b1n-Kora/apps/scalable/${a%%:*}.svg" ]]; then
+            ln -s "${a#*:}.svg" "$tmp/b1n-Kora/apps/scalable/${a%%:*}.svg"
+        fi
+    done
+    if [[ -d "$src/kora-pgrey" ]]; then
+        cp -a "$src/kora-pgrey" "$tmp/b1n-Kora-Grey"
+        rm -f "$tmp/b1n-Kora-Grey/icon-theme.cache" "$tmp/b1n-Kora-Grey/create-new-icon-theme.cache.sh"
+        sed -i -e "s/^Name=.*/Name=b1n Kora Grey/" -e "s/^Inherits=.*/Inherits=$B1N_KORA,Papirus-Dark,Adwaita,hicolor/" \
+            "$tmp/b1n-Kora-Grey/index.theme"
+        echo "$stamp" > "$tmp/b1n-Kora-Grey/.b1n-installed"
+    fi
+    echo "$stamp" > "$tmp/b1n-Kora/.b1n-installed"
+    for a in "$B1N_KORA" "$B1N_KORA_GREY"; do
+        [[ -d "$tmp/$a" ]] || continue
+        chmod 0755 "$tmp/$a"
+        rm -rf "${base:?}/$a"
+        mv "$tmp/$a" "$base/$a"
+        have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$base/$a" 2>/dev/null || true
+    done
+    rm -rf "${tmp:?}"
+    ok "ícones: Kora $KORA_VERSION em ${base/#$HOME/\~} ($B1N_KORA, $B1N_KORA_GREY)"
+}
+
 case "$ICONS" in
+    kora|kora-grey)
+        step "Ícones (Kora · pastas $([[ $ICONS == kora ]] && echo azuis || echo cinza))"
+        if build_kora "$ICONS"; then
+            if [[ "$ICONS" == kora ]]; then export ICON_THEME="$B1N_KORA"; else export ICON_THEME="$B1N_KORA_GREY"; fi
+        elif build_icon_theme darkcyan; then
+            warn "usando Papirus-Dark com pastas azul-petróleo no lugar do Kora"
+            export ICON_THEME="$B1N_ICON_THEME"
+        fi ;;
     nordzy-teal|nordzy)
         if [[ "$ICONS" == nordzy ]]; then f=default; else f=turquoise; fi
         step "Ícones (Nordzy · pastas $([[ $f == default ]] && echo 'azul Nord' || echo 'petróleo'))"
@@ -290,7 +354,7 @@ case "$ICONS" in
     papirus)
         step "Ícones (Papirus-Dark · pastas azul-petróleo)"
         if build_icon_theme darkcyan; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use nordzy-teal, nordzy ou papirus)" ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use kora, kora-grey, nordzy-teal, nordzy ou papirus)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then

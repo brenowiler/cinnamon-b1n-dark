@@ -39,8 +39,9 @@ bash "$ROOT/scripts/apply-app-profiles.sh" --restore
 
 # ------------------------------------------------- 3. tema e ícones ---
 step "Removendo tema GTK e ícones"
-NORDZY="$DATA/icons/b1n-Nordzy"
-if [[ -f "$NORDZY/.b1n-installed" ]]; then rm -rf "${NORDZY:?}"; ok "removido $NORDZY"; fi
+for d in "$DATA/icons/b1n-Nordzy" "$DATA/icons/b1n-Kora-Grey" "$DATA/icons/b1n-Kora"; do
+    if [[ -f "$d/.b1n-installed" ]]; then rm -rf "${d:?}"; ok "removido $d"; fi
+done
 for d in "$HOME/.themes/$B1N_THEME_NAME" "$DATA/icons/b1n-Papirus-Dark"; do
     if [[ -d "$d" ]]; then rm -rf "${d:?}"; ok "removido $d"; fi
 done

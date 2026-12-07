@@ -10,3 +10,7 @@ fi
 export QT_ENABLE_HIGHDPI_SCALING=1
 export QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough
 export QT_AUTO_SCREEN_SCALE_FACTOR=0
+
+# Tela sensível ao toque: o Firefox só trata toque (clique, rolagem, gestos)
+# com XInput2 no X11.
+export MOZ_USE_XINPUT2=1

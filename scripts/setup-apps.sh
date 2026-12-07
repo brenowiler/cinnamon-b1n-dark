@@ -31,10 +31,11 @@
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
-#         claude browsers login power
+#         claude browsers login power input
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (LightDM com o tema b1n e o mapa tático) ·
-#         power (tampa fechada não suspende: systemd-logind)
+#         power (tampa fechada não suspende: systemd-logind) ·
+#         input (touchpad clica com um toque, inclusive no login)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
 # ==========================================================================
@@ -43,7 +44,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power input)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -294,7 +295,7 @@ step_base() {
         xfconf xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-notifyd xfce4-terminal thunar \
         xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin \
         xfce4-power-manager xfce4-power-manager-plugins xfce4-screenshooter \
-        qt5ct qt6ct lightdm-gtk-greeter
+        qt5ct qt6ct lightdm-gtk-greeter xinput xserver-xorg-input-libinput
     local missing=() p
     for p in fonts-ibm-plex fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
     if [[ ${#missing[@]} -gt 0 ]]; then
@@ -561,6 +562,36 @@ power_restore() {
     systemctl kill -s HUP systemd-logind 2>/dev/null || true
 }
 
+# Toque: o libinput do Debian vem com tap-to-click desligado, então tocar no
+# touchpad não clica (só apertando). Este arquivo liga o toque para todo
+# touchpad (libinput e, se instalado, synaptics), valendo na tela de login e
+# em qualquer sessão; a sessão atual recebe o mesmo pelo apply-xfce.sh.
+# Remover: --remove input
+XORG_INPUT_CONF=/etc/X11/xorg.conf.d/40-b1n-touchpad.conf
+step_input() {
+    install -d -m 0755 "$(dirname "$XORG_INPUT_CONF")"
+    cat > "$XORG_INPUT_CONF" <<'CONF'
+# b1n-dark (gerado por setup-apps.sh; remova com --remove input)
+# Touchpad: tocar = clicar, toque duplo arrasta, 2 dedos = botão direito,
+# ignora a palma enquanto digita. Vale no próximo login.
+Section "InputClass"
+    Identifier "b1n touchpad tap-to-click"
+    MatchIsTouchpad "on"
+    MatchDevicePath "/dev/input/event*"
+    Option "Tapping" "on"
+    Option "TappingDrag" "on"
+    Option "TappingButtonMap" "lrm"
+    Option "DisableWhileTyping" "on"
+    Option "TapButton1" "1"
+    Option "TapButton2" "3"
+    Option "TapButton3" "2"
+EndSection
+CONF
+    chmod 0644 "$XORG_INPUT_CONF"
+    ok "touchpad: tocar clica (vale no próximo login; a sessão atual recebe pelo tema)"
+}
+input_restore() { rm -f "$XORG_INPUT_CONF"; }
+
 # Tela de login: LightDM GTK Greeter com o tema b1n-dark, ícones Papirus-Dark,
 # IBM Plex Sans e o mapa tático. O greeter roda como o usuário lightdm, então
 # tema e imagem vão para pastas do sistema. Remover: --remove login
@@ -635,6 +666,7 @@ remove_app() {
         login|sddm) login_restore ;;
         browsers)  browsers_restore ;;
         power)     power_restore ;;
+        input)     input_restore ;;
         contrib)   contrib_restore ;;
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac

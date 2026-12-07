@@ -150,7 +150,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--with-apps` | executa `scripts/setup-apps.sh` antes de instalar o tema |
 | `--layout MODO` | `mac` *(padrão: barra fina no topo + dock embaixo)* ou `keep` (mantém os painéis atuais) |
 | `--no-layout` | o mesmo que `--layout keep` |
-| `--icons TEMA` | `nordzy-teal` *(padrão: Nordzy escuro, pastas petróleo)*, `nordzy` (pastas azul Nord) ou `papirus` |
+| `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy` ou `papirus` |
 | `--no-xfce` | não mexe no Xfce (janelas, painéis, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--keep-power` | não mexe na energia (suspensão, tampa, tela) |
@@ -178,7 +178,10 @@ Aplica só a parte do Xfce, toda pelo `xfconf` (o mesmo caminho das Configuraç�
 Thunar em detalhes, papel de parede em todos os monitores e áreas de trabalho, energia e o layout.
 Na energia, o notebook nunca suspende por inatividade, a tela não apaga nem bloqueia sozinha e o Xfce
 não age na tampa (quem decide é o logind, etapa `power`); `--keep-power` deixa a energia como está. O
-`install.sh` já o chama.
+touchpad passa a **clicar com um toque** (tap-to-click, arrastar com toque duplo, palma ignorada ao
+digitar) na hora e nas próximas sessões. No fim, painel, janelas, área de trabalho, notificações e
+Thunar são recarregados, então o visual vale **sem reiniciar** (apps Qt e o toque no Firefox pedem só
+sair e entrar). O `install.sh` já o chama.
 
 **Layout macOS** (painéis nativos do Xfce):
 
@@ -210,7 +213,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove discord,spotify
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power`.
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power input`.
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -233,6 +236,13 @@ A etapa `power` é para notebook: **fechar a tampa não faz nada** (não suspend
 desliga), na tomada, na bateria e com monitor externo, e o sistema não suspende por inatividade. Fica em
 `/etc/systemd/logind.conf.d/90-b1n-lid.conf`, que vale também na tela de login. Suspender pelo menu de
 sair continua funcionando. `--remove power` desfaz.
+
+A etapa `input` liga o **toque no touchpad** para todo o sistema (o Debian vem com tap-to-click
+desligado, por isso só apertar clicava): um toque clica, dois dedos dão o botão direito, toque duplo
+arrasta e a palma é ignorada enquanto você digita, inclusive na tela de login. Fica em
+`/etc/X11/xorg.conf.d/40-b1n-touchpad.conf` (vale para libinput e synaptics). Telas sensíveis ao toque
+já clicam com o libinput; o Firefox ganha toque com `MOZ_USE_XINPUT2=1` no `~/.xsessionrc`.
+`--remove input` desfaz.
 
 ### `scripts/apply-app-profiles.sh`
 
@@ -351,13 +361,15 @@ docs/app-overrides.md                Chrome, VS Code, Discord, Spotify, DBeaver�
 
 ### Ícones
 
-**[Nordzy](https://github.com/alvatip/Nordzy-icon) escuro com pastas petróleo** (`b1n-Nordzy`, padrão).
-Traço limpo e paleta Nord dessaturada, inclusive nos ícones de apps. A versão é fixa (GPL-3.0) e é
-montada no seu HOME, sem root e sem executar código baixado. O que o Nordzy não desenha (ícones da
-bandeja e do painel) vem do Papirus-Dark. Vale para GTK, Qt e Flatpak.
+**[Kora](https://github.com/bikass/kora)** (`b1n-Kora`, padrão): ícones de apps arredondados e
+coloridos, pastas azuis e glifos claros na bandeja, que combinam com o painel escuro. A versão é fixa
+(v2.0.6, GPL-3.0), baixada do GitHub e montada no seu HOME, sem root e sem executar código baixado
+(se você já tem um clone em `~/kora`, ele é usado). O que o Kora não desenha vem do Papirus-Dark. Vale
+para GTK, Qt e Flatpak. Se o download falhar, o instalador cai no Papirus-Dark com pastas petróleo.
 
 ```bash
-./scripts/install.sh --icons nordzy
+./scripts/install.sh --icons kora-grey     # Kora com pastas cinza
+./scripts/install.sh --icons nordzy-teal   # Nordzy escuro, pastas petróleo
 ```
 
 ### Estados e papel de parede

@@ -19,7 +19,7 @@
 #   --skip LISTA       pula estas etapas da fase 1 (ex.: spotify,hoptodesk)
 #   --no-upgrade       não roda apt full-upgrade
 #   --layout MODO      mac (padrão) ou keep
-#   --icons TEMA       nordzy-teal (padrão), nordzy ou papirus
+#   --icons TEMA       kora (padrão), kora-grey, nordzy-teal, nordzy ou papirus
 #   --yes              não pede confirmação
 #   --force            continua mesmo com bloqueios na pré-verificação
 # ==========================================================================
@@ -30,7 +30,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 ROOT="$B1N_PROJECT_ROOT"
 B1N_ARGS=("$@")
-DO_APPS=1 SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=nordzy-teal YES=0 FORCE=0
+DO_APPS=1 SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=kora YES=0 FORCE=0
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -172,7 +172,14 @@ for t in "${PH_ORDER[@]}"; do
 done
 echo
 if [[ ${#failed[@]} -eq 0 ]]; then
-    ok "tudo instalado. Saia e entre de novo na sessão para concluir (grupos, Flatpak, apps abertos)."
+    ok "tudo instalado e o visual já recarregado nesta sessão."
+    log "para concluir (apps Qt, grupos, Flatpak, toque no Firefox), saia e entre de novo."
+    if [[ $YES -eq 0 && -t 0 ]] && have xfce4-session-logout && [[ -n "${DISPLAY:-}" ]]; then
+        read -r -p "  Sair da sessão agora? Salve o que estiver aberto antes. [s/N] " ans || ans=""
+        case "${ans,,}" in
+            s|sim|y|yes) xfce4-session-logout --logout >/dev/null 2>&1 || warn "não deu para sair: use o menu → Sair" ;;
+        esac
+    fi
     exit 0
 fi
 warn "fases com problema: ${failed[*]}"

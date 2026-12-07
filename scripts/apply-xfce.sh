@@ -61,7 +61,7 @@ STATE_LAYOUT="$B1N_STATE_DIR/xfce-layout"
 
 # canais do xfconf que este script altera (o XML de cada um é salvo uma vez)
 CHANNELS=(xsettings xfwm4 xfce4-panel xfce4-desktop xfce4-terminal thunar xfce4-notifyd
-          xfce4-power-manager xfce4-screensaver)
+          xfce4-power-manager xfce4-screensaver pointers)
 
 # ------------------------------------------------------------ xfconf ---
 xq() { xfconf-query "$@" 2>/dev/null; }
@@ -96,7 +96,7 @@ backup_xfce() {
 icon_theme() {
     local t="${ICON_THEME:-}"
     if [[ -z "$t" ]]; then
-        for t in b1n-Nordzy b1n-Papirus-Dark Papirus-Dark elementary-xfce-dark Adwaita; do
+        for t in b1n-Kora b1n-Nordzy b1n-Papirus-Dark Papirus-Dark elementary-xfce-dark Adwaita; do
             [[ -f "$DATA/icons/$t/index.theme" || -f "/usr/share/icons/$t/index.theme" ]] && break
         done
     fi
@@ -170,6 +170,74 @@ apply_settings() {
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi
     if [[ $DO_POWER -eq 1 ]]; then apply_power; fi
+    apply_input
+}
+
+# Toque: touchpad clica com um toque leve (tap-to-click), arrasta com toque
+# duplo e ignora a palma enquanto você digita. Vale na hora (xinput) e nas
+# próximas sessões (canal "pointers" do xfconf, que o xfsettingsd reaplica ao
+# entrar). A parte do sistema (Xorg, vale até na tela de login) fica na etapa
+# "input" do setup-apps.sh.
+xfce_device_name() { # nome do dispositivo como o xfsettingsd grava no xfconf
+    local n="${1// /_}"; printf '%s' "${n//[^A-Za-z0-9_-]/}"
+}
+apply_input() {
+    step "Toque (touchpad e tela sensível)"
+    local id name dev props n=0
+    if ! have xinput || [[ -z "${DISPLAY:-}" ]]; then
+        warn "xinput ausente (pacote xinput): o toque passa a valer pelo Xorg após entrar de novo"
+        return 0
+    fi
+    while IFS= read -r id; do
+        props="$(xinput list-props "$id" 2>/dev/null)" || continue
+        name="$(xinput list --name-only "$id" 2>/dev/null)" || continue
+        dev="$(xfce_device_name "$name")"
+        if grep -q "libinput Tapping Enabled (" <<<"$props"; then
+            xinput set-prop "$id" "libinput Tapping Enabled" 1 2>/dev/null || true
+            xfset pointers "/$dev/Properties/libinput_Tapping_Enabled" int 1
+            if grep -q "libinput Tapping Drag Enabled (" <<<"$props"; then
+                xinput set-prop "$id" "libinput Tapping Drag Enabled" 1 2>/dev/null || true
+                xfset pointers "/$dev/Properties/libinput_Tapping_Drag_Enabled" int 1
+            fi
+            if grep -q "libinput Disable While Typing Enabled (" <<<"$props"; then
+                xinput set-prop "$id" "libinput Disable While Typing Enabled" 1 2>/dev/null || true
+            fi
+            ok "toque para clicar: $name"; n=$((n + 1))
+        elif grep -q "Synaptics Tap Action (" <<<"$props"; then
+            # driver synaptics: toque com 1 dedo = clique, 2 = direito, 3 = meio
+            xinput set-prop "$id" "Synaptics Tap Action" 0 0 0 0 1 3 2 2>/dev/null || true
+            xfset pointers "/$dev/Properties/Synaptics_Tap_Action" string "0;0;0;0;1;3;2"
+            ok "toque para clicar (synaptics): $name"; n=$((n + 1))
+        fi
+    done < <(xinput list --id-only 2>/dev/null)
+    if xinput list --name-only 2>/dev/null | grep -qi 'touchscreen\|touch screen\|wacom.*finger\|elan.*touch\|goodix'; then
+        ok "tela sensível ao toque detectada: toque = clique (Firefox com MOZ_USE_XINPUT2 após entrar de novo)"
+    fi
+    [[ $n -gt 0 ]] || log "nenhum touchpad com opção de toque encontrado nesta sessão"
+}
+
+# A sessão em andamento guarda fontes, CSS e tema da hora em que cada
+# programa abriu: recarrega painel, janelas, área de trabalho, notificações e
+# Thunar para o visual valer já, sem reiniciar.
+refresh_session() {
+    [[ -n "${DISPLAY:-}" ]] || return 0
+    step "Recarregando a sessão (sem reiniciar)"
+    have fc-cache && fc-cache >/dev/null 2>&1 || true
+    if running xfsettingsd; then setsid xfsettingsd --replace >/dev/null 2>&1 < /dev/null & fi
+    sleep 1
+    if running xfwm4; then setsid xfwm4 --replace >/dev/null 2>&1 < /dev/null & fi
+    if running xfdesktop; then
+        xfdesktop --quit >/dev/null 2>&1 || true
+        local _; for _ in $(seq 1 20); do running xfdesktop || break; sleep 0.2; done
+        setsid xfdesktop >/dev/null 2>&1 < /dev/null &
+    fi
+    if running xfce4-panel; then xfce4-panel -r >/dev/null 2>&1 || true; fi
+    pkill -u "$EUID" -x xfce4-notifyd 2>/dev/null || true   # volta sozinho (D-Bus) já com o tema
+    if running Thunar || running thunar; then thunar -q >/dev/null 2>&1 || true; fi
+    sleep 2
+    running xfce4-panel || { setsid xfce4-panel >/dev/null 2>&1 < /dev/null & }
+    ok "painel, janelas, área de trabalho e notificações recarregados"
+    log "apps que já estavam abertos (navegador, editor) pegam o tema ao serem reabertos; apps Qt, após sair e entrar"
 }
 
 # Energia: o notebook fica sempre ligado e com a tela acesa, inclusive com a
@@ -472,6 +540,7 @@ case "$ACTION" in
         install_assets
         apply_settings
         if [[ $LAYOUT == mac ]]; then apply_layout; fi
+        refresh_session
         ;;
     restore) restore ;;
 esac

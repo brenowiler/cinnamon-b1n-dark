@@ -59,7 +59,7 @@ if [[ $XFCONF_OK -eq 1 ]]; then
     [[ "$v" == "IBM Plex Sans"* ]] && r_ok "fonte da interface" "$v" || r_fail "fonte da interface" "atual: ${v:-padrão} · $fix_xfce"
     v="$(xq xsettings /Net/IconThemeName)"
     case "$v" in
-        b1n-*|Papirus*) r_ok "ícones" "$v" ;;
+        b1n-*|Papirus*|kora*) r_ok "ícones" "$v" ;;
         "") r_fail "ícones" "padrão do sistema · $fix_theme" ;;
         *) r_warn "ícones" "$v (não é um tema b1n)" ;;
     esac
@@ -99,6 +99,18 @@ if grep -qs '^HandleLidSwitch=ignore' /etc/systemd/logind.conf.d/90-b1n-lid.conf
     r_ok "tampa do notebook" "fechar não suspende nem desliga (logind)"
 else
     r_warn "tampa do notebook" "padrão do sistema (suspende) · sudo scripts/setup-apps.sh --only power --no-upgrade"
+fi
+if grep -qs 'Option "Tapping" "on"' /etc/X11/xorg.conf.d/40-b1n-touchpad.conf; then
+    r_ok "touchpad" "tocar clica (Xorg)"
+else
+    r_warn "touchpad" "toque desligado no login/novas sessões · sudo scripts/setup-apps.sh --only input --no-upgrade"
+fi
+if have xinput && [[ -n "${DISPLAY:-}" ]]; then
+    tp_off=0
+    while IFS= read -r id; do
+        if xinput list-props "$id" 2>/dev/null | grep -qE 'libinput Tapping Enabled \([0-9]+\):[[:space:]]+0$'; then tp_off=1; fi
+    done < <(xinput list --id-only 2>/dev/null)
+    if [[ $tp_off -eq 1 ]]; then r_warn "touchpad nesta sessão" "toque desligado · $fix_xfce"; fi
 fi
 grep -qs 'QT_QPA_PLATFORMTHEME=qt5ct' "$HOME/.xsessionrc" && r_ok "apps Qt" "qt5ct/qt6ct pelo ~/.xsessionrc" \
     || r_fail "apps Qt" "bloco do ~/.xsessionrc ausente · $fix_theme"
