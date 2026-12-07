@@ -218,7 +218,11 @@ FS_BACKUP="$B1N_STATE_DIR/flameshot-keys.backup"
 FS_MK=/org/gnome/settings-daemon/plugins/media-keys
 FS_SHELL=/org/gnome/shell/keybindings
 # nome|tecla|comando
-FS_BINDINGS=("b1n-flameshot-area|Print|flameshot gui" "b1n-flameshot-full|<Shift>Print|flameshot full --clipboard")
+# No Wayland, o Flameshot aberto por um atalho do GNOME (sem terminal) não
+# captura; o "script" dá a ele um terminal falso, como manda a documentação
+# do Flameshot para o GNOME.
+FS_BINDINGS=("b1n-flameshot-area|Print|script --command \"flameshot gui\" /dev/null"
+             "b1n-flameshot-full|<Shift>Print|script --command \"flameshot full --clipboard\" /dev/null")
 
 flameshot_keys() {
     have dconf || return 0
