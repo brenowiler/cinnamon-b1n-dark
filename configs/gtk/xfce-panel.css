@@ -6,7 +6,13 @@
  * O fundo de cada painel vem do xfconf (apply-xfce.sh).
  * ========================================================================== */
 #XfcePanelWindow { border: 1px solid alpha(#3a4550, 0.85); }
-.xfce4-panel.background:not(#XfcePanelWindow) { border: none; border-bottom: 1px solid alpha(#3a4550, 0.85); }
+/* plugins externos (menu Whisker, som, notificações, docklike) têm janela
+ * própria por cima da borda do painel: repõem as linhas de cima e de baixo */
+.xfce4-panel.background:not(#XfcePanelWindow) {
+  border: none;
+  border-top: 1px solid alpha(#3a4550, 0.85);
+  border-bottom: 1px solid alpha(#3a4550, 0.85);
+}
 .xfce4-panel, .xfce4-panel label { color: #d5dbe0; text-shadow: none; }
 .xfce4-panel button, #XfcePanelWindow button, .xfce4-panel button.flat {
   border-radius: 0;
@@ -27,11 +33,19 @@
 .xfce4-panel button:checked:hover { background-color: #252d34; }
 #clock-button label, .xfce4-panel #clock-button { color: #d5dbe0; font-feature-settings: "tnum"; }
 
-/* barra superior compacta e centralizada: respiro entre os grupos, botão do
- * menu em âmbar (o ícone simbólico segue a cor) e bandeja em cinza claro */
-#whiskermenu-button, .xfce4-panel #whiskermenu-button { color: #e0a23a; padding: 0 12px; }
+/* barra superior suspensa: ⏻ e menu, áreas de trabalho, relógio no centro,
+ * indicadores em texto e bandeja. Menu em âmbar (o ícone simbólico segue a
+ * cor), bandeja em cinza claro, área de trabalho ativa em âmbar. */
+#whiskermenu-button, .xfce4-panel #whiskermenu-button { color: #e0a23a; padding: 0 10px; }
 #whiskermenu-button:hover { background-color: alpha(#e0a23a, 0.12); }
+.xfce4-panel #launcher-button { padding: 0 10px; }
 .xfce4-panel #clock-button { padding: 0 14px; }
+/* botões ligados (área de trabalho atual, menu aberto): texto âmbar e traço */
+#XfcePanelWindow button:checked, #XfcePanelWindow button:checked label {
+  color: #e0a23a;
+  background-color: alpha(#e0a23a, 0.08);
+}
+#XfcePanelWindow button:checked { box-shadow: inset 0 -2px #e0a23a; }
 #pulseaudio-button, #xfce4-notification-plugin, #xfce4-power-manager-plugin { color: #aab4bd; padding: 0 7px; }
 #pulseaudio-button:hover, #xfce4-notification-plugin:hover { color: #d5dbe0; }
 

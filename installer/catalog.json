@@ -39,7 +39,7 @@
       "name": "b1n dark",
       "monogram": "b1",
       "summary": "Xfce, xfwm4, GTK 3/4, libadwaita, Qt, Flatpak, ícones Kora e layout macOS",
-      "description": "Tema GTK e de janelas (xfwm4) com contorno de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no GTK e no Qt. Barra superior compacta e centralizada (menu, relógio, bandeja) e dock translúcido embaixo com os seus apps, ícones Kora, papel de parede de mapa tático, notificações, terminal e Thunar no estilo b1n. Tudo é salvo antes e volta ao remover.",
+      "description": "Tema GTK e de janelas (xfwm4) com contorno de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no GTK e no Qt. Barra superior suspensa (áreas de trabalho, relógio, CPU/RAM/temperatura, bandeja) e dock translúcido embaixo com os seus apps, ícones Kora, papel de parede de mapa tático, notificações, terminal e Thunar no estilo b1n. Tudo é salvo antes e volta ao remover.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"

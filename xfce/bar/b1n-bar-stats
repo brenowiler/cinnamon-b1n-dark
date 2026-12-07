@@ -1,0 +1,79 @@
+#!/bin/sh
+# b1n dark — indicadores da barra superior (plugin Generic Monitor do Xfce).
+# Imprime CPU, memória, temperatura e bateria em texto, no formato do genmon:
+# <txt> com marcação Pango e <tool> com o detalhe. Rótulos em cinza, valores
+# claros, âmbar acima de 75% (ou 75 °C) e vermelho acima de 90%.
+# Só lê /proc e /sys; não precisa de root nem de pacotes extras.
+
+STATE="${XDG_RUNTIME_DIR:-/tmp}/b1n-bar-cpu.$(id -u)"
+LBL='#6f7c87'; VAL='#d5dbe0'; AMB='#e0a23a'; RED='#d0505a'
+
+color() { # valor limiar-âmbar limiar-vermelho
+    if [ "$1" -ge "$3" ] 2>/dev/null; then printf '%s' "$RED"
+    elif [ "$1" -ge "$2" ] 2>/dev/null; then printf '%s' "$AMB"
+    else printf '%s' "$VAL"; fi
+}
+item() { # rótulo valor sufixo limiar-âmbar limiar-vermelho
+    printf "<span foreground='%s'>%s</span> <span foreground='%s'>%s%s</span>" \
+        "$LBL" "$1" "$(color "$2" "$4" "$5")" "$2" "$3"
+}
+
+# CPU: diferença entre duas leituras de /proc/stat (a anterior fica no STATE)
+read -r _ u n s i w q sq st _ < /proc/stat
+total=$((u + n + s + i + w + q + sq + st)); idle=$((i + w))
+cpu=0
+if [ -r "$STATE" ]; then
+    read -r pt pi < "$STATE"
+    dt=$((total - pt)); di=$((idle - pi))
+    [ "$dt" -gt 0 ] && cpu=$(( (100 * (dt - di)) / dt ))
+fi
+echo "$total $idle" > "$STATE"
+
+# memória: (total − disponível) / total
+mt=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
+ma=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+mem=$(( (100 * (mt - ma)) / mt ))
+used_gb=$(awk -v t="$mt" -v a="$ma" 'BEGIN{printf "%.1f", (t-a)/1048576}')
+tot_gb=$(awk -v t="$mt" 'BEGIN{printf "%.1f", t/1048576}')
+
+# temperatura: a maior entre CPU/pacote (k10temp, coretemp, x86_pkg_temp)
+temp=""
+for z in /sys/class/hwmon/hwmon*; do
+    case "$(cat "$z/name" 2>/dev/null)" in k10temp|coretemp|zenpower|cpu_thermal|acpitz) ;; *) continue ;; esac
+    for f in "$z"/temp*_input; do
+        [ -r "$f" ] || continue
+        t=$(( $(cat "$f") / 1000 ))
+        [ -z "$temp" ] || [ "$t" -gt "$temp" ] && temp=$t
+    done
+done
+if [ -z "$temp" ]; then
+    for z in /sys/class/thermal/thermal_zone*; do
+        case "$(cat "$z/type" 2>/dev/null)" in x86_pkg_temp|cpu*|acpitz|soc*) ;; *) continue ;; esac
+        t=$(( $(cat "$z/temp" 2>/dev/null || echo 0) / 1000 ))
+        [ -z "$temp" ] || [ "$t" -gt "$temp" ] && temp=$t
+    done
+fi
+
+# bateria (notebook)
+bat=""; bst=""
+for b in /sys/class/power_supply/BAT*; do
+    [ -r "$b/capacity" ] || continue
+    bat=$(cat "$b/capacity"); bst=$(cat "$b/status" 2>/dev/null); break
+done
+
+sep="<span foreground='#3a4550'>  </span>"
+out="$(item CPU "$cpu" % 75 90)$sep$(item RAM "$mem" % 75 90)"
+[ -n "$temp" ] && out="$out$sep$(item TEMP "$temp" "°" 75 90)"
+if [ -n "$bat" ]; then
+    inv=$((100 - bat))          # pouca carga é que preocupa
+    bc=$(color "$inv" 80 90)
+    [ "$bst" = Charging ] && bc="#2ec4b6"
+    out="$out$sep<span foreground='$LBL'>BAT</span> <span foreground='$bc'>$bat%</span>"
+fi
+
+printf '<txt>%s</txt>\n' "$out"
+printf '<tool>CPU %s%%\nMemória %s de %s GiB (%s%%)%s%s</tool>\n' "$cpu" "$used_gb" "$tot_gb" "$mem" \
+    "${temp:+
+Temperatura ${temp} °C}" "${bat:+
+Bateria $bat% ($bst)}"
+printf '<txtclick>xfce4-taskmanager</txtclick>\n'

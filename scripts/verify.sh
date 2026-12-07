@@ -79,9 +79,13 @@ if [[ $XFCONF_OK -eq 1 ]]; then
     layout="$(installed_env B1N_LAYOUT)"
     if [[ "$layout" == mac || -f "$B1N_STATE_DIR/xfce-layout/applied" ]]; then
         pos="$(xq xfce4-panel /panels/panel-2/position)"
-        if [[ -f "$B1N_STATE_DIR/xfce-layout/applied" && "$(xq xfce4-panel /panels/panel-1/position)" == "p=9;"* && "$pos" == "p=10;"* ]]; then
-            if xfconf-query -c xfce4-panel -lv 2>/dev/null | grep -q ' docklike$'; then r_ok "layout macOS" "barra no topo + dock (docklike)"
+        if [[ -f "$B1N_STATE_DIR/xfce-layout/applied" && "$(xq xfce4-panel /panels/panel-1/position)" == "p=0;"* && "$pos" == "p=10;"* ]]; then
+            if xfconf-query -c xfce4-panel -lv 2>/dev/null | grep -q ' docklike$'; then r_ok "layout macOS" "barra suspensa no topo + dock (docklike)"
             else r_warn "layout macOS" "barra no topo + dock sem docklike (sudo apt install xfce4-docklike-plugin; depois $fix_xfce)"; fi
+            if xfconf-query -c xfce4-panel -lv 2>/dev/null | grep -q ' genmon$'; then r_ok "indicadores da barra" "CPU, RAM, temperatura e bateria"
+            else r_warn "indicadores da barra" "sem CPU/RAM em texto (sudo apt install xfce4-genmon-plugin; depois $fix_xfce)"; fi
+            [[ "$(xq xfwm4 /general/margin_top)" -gt 0 ]] 2>/dev/null && r_ok "janelas maximizadas" "abaixo da barra suspensa" \
+                || r_warn "janelas maximizadas" "podem ficar sob a barra · $fix_xfce"
         else
             r_fail "layout macOS" "não aplicado · rode dentro da sessão: scripts/apply-xfce.sh"
         fi

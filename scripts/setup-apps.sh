@@ -293,8 +293,8 @@ step_base() {
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
         papirus-icon-theme adwaita-icon-theme dbus-bin x11-xserver-utils xdotool \
         xfconf xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-notifyd xfce4-terminal thunar \
-        xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin \
-        xfce4-power-manager xfce4-power-manager-plugins xfce4-screenshooter \
+        xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin xfce4-genmon-plugin \
+        xfce4-power-manager xfce4-power-manager-plugins xfce4-screenshooter xfce4-taskmanager wmctrl \
         qt5ct qt6ct lightdm-gtk-greeter xinput xserver-xorg-input-libinput
     local missing=() p
     for p in fonts-ibm-plex fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
