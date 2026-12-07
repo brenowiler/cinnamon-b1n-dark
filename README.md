@@ -194,7 +194,7 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   Menus, calendário, menu do sistema, notificações, visão geral e diálogos seguem a paleta b1n, todos
   retos.
 - **Dock** (Dash to Dock) embaixo, centralizada, do tamanho do conteúdo, fundo bem translúcido e
-  quadrado, ícones de 44 px juntos e traços âmbar nos apps abertos. Ela se esconde quando uma janela
+  quadrado, ícones de 36 px juntos e pontos âmbar nos apps abertos. Ela se esconde quando uma janela
   encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark` (só CSS), porque o GNOME dá prioridade
   ao CSS das extensões sobre o tema do Shell. Recebe os apps instalados que existirem: Arquivos,
   Chrome/Firefox, terminal, VS Code, Telegram, Discord, Teams, Spotify, OBS, DBeaver e Configurações.

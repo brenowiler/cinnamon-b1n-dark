@@ -336,7 +336,7 @@ apply_layout() {
         dset $d/intellihide true
         dset $d/intellihide-mode "'FOCUS_APPLICATION_WINDOWS'"
         dset $d/autohide true
-        dset $d/dash-max-icon-size 44
+        dset $d/dash-max-icon-size 36
         dset $d/icon-size-fixed true
         dset $d/custom-theme-shrink true
         dset $d/apply-custom-theme false
@@ -345,7 +345,7 @@ apply_layout() {
         dset $d/show-mounts false
         dset $d/show-apps-button true
         dset $d/show-apps-at-top false
-        dset $d/running-indicator-style "'DASHES'"
+        dset $d/running-indicator-style "'DOTS'"
         dset $d/custom-theme-customize-running-dots true
         dset $d/custom-theme-running-dots-color "'#e0a23a'"
         dset $d/custom-theme-running-dots-border-color "'#e0a23a'"
@@ -355,7 +355,7 @@ apply_layout() {
         dset $d/multi-monitor false
         dset $d/height-fraction 0.9
         enable_extensions "$dock"
-        ok "dock embaixo, translúcida e quadrada, ícones de 44 px, some quando uma janela encosta"
+        ok "dock embaixo, translúcida e quadrada, ícones de 36 px, some quando uma janela encosta"
     else
         warn "Dash to Dock ausente (pacote gnome-shell-extension-dashtodock): sem dock fixa"
     fi

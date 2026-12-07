@@ -11,30 +11,31 @@
 #uiGroup #dashtodockContainer.left.shrink #dash .dash-background,
 #uiGroup #dashtodockContainer.right.shrink #dash .dash-background {
   border-radius: 0;
-  background-color: rgba(18, 22, 25, 0.55);
-  border: 1px solid rgba(58, 69, 80, 0.85);
-  box-shadow: none;
+  /* vidro discreto: pouco fundo, contorno de luz fino e sombra suave */
+  background-color: rgba(30, 36, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
   spacing: 0;
 }
 #uiGroup #dashtodockContainer.bottom #dash #dashtodockDashContainer,
-#uiGroup #dashtodockContainer.bottom.shrink #dash #dashtodockDashContainer { padding: 6px 6px 0 6px; }
+#uiGroup #dashtodockContainer.bottom.shrink #dash #dashtodockDashContainer { padding: 4px 5px 0 5px; }
 /* ícones juntos: sem as margens e o recheio que a dock e o GNOME põem em
  * volta de cada ícone (sobram ~6 px entre eles) */
 #uiGroup #dashtodockContainer.bottom #dash .dash-item-container { margin: 0 1px; }
 #uiGroup #dashtodockContainer.bottom #dash .dash-item-container .app-well-app,
 #uiGroup #dashtodockContainer.bottom #dash .dash-item-container .show-apps,
 #uiGroup #dashtodockContainer.bottom #dash .dash-item-container .overview-tile {
-  padding: 6px 1px 10px 1px;
+  padding: 4px 1px 7px 1px;
   margin: 0;
 }
 #uiGroup #dashtodockContainer #dash .dash-item-container .overview-tile .overview-icon,
 #uiGroup #dashtodockContainer #dash .dash-item-container .show-apps .overview-icon {
   border-radius: 0;
-  padding: 3px;
+  padding: 2px;
 }
 #uiGroup #dashtodockContainer .dash-item-container .overview-tile:hover .overview-icon,
 #uiGroup #dashtodockContainer .dash-item-container .overview-tile.focused .overview-icon,
 #uiGroup #dashtodockContainer .dash-item-container .show-apps:hover .overview-icon {
-  background-color: rgba(213, 219, 224, 0.10);
+  background-color: rgba(255, 255, 255, 0.08);
 }
-#uiGroup #dashtodockContainer.bottom #dash .dash-separator { background-color: #3a4550; margin: 0 4px 4px 4px; }
+#uiGroup #dashtodockContainer.bottom #dash .dash-separator { background-color: rgba(255, 255, 255, 0.10); margin: 0 4px 4px 4px; }
