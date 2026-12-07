@@ -45,6 +45,10 @@ XFCONF_OK=0
 if have xfconf-query && xfconf-query -c xsettings -l >/dev/null 2>&1; then r_ok "xfconf" "respondendo"; XFCONF_OK=1
 else r_fail "xfconf" "não respondeu (rode dentro da sessão Xfce; pacote xfconf)"; fi
 if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$(installed_env B1N_INSTALLED_AT)"
+    case "$(installed_env B1N_ICONS)" in
+        kora*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Kora* ]] \
+                   || r_fail "ícones Kora" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons kora" ;;
+    esac
 else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
 
 # ------------------------------------------------------------ tema Xfce ---
@@ -58,9 +62,12 @@ if [[ $XFCONF_OK -eq 1 ]]; then
     v="$(xq xsettings /Gtk/FontName)"
     [[ "$v" == "IBM Plex Sans"* ]] && r_ok "fonte da interface" "$v" || r_fail "fonte da interface" "atual: ${v:-padrão} · $fix_xfce"
     v="$(xq xsettings /Net/IconThemeName)"
+    want="$(installed_env B1N_ICON_THEME)"
     case "$v" in
-        b1n-*|Papirus*|kora*) r_ok "ícones" "$v" ;;
         "") r_fail "ícones" "padrão do sistema · $fix_theme" ;;
+        "$want") r_ok "ícones" "$v" ;;
+        b1n-*|Papirus*|kora*) if [[ -n "$want" ]]; then r_fail "ícones" "atual: $v, instalado: $want · $fix_xfce"
+                              else r_ok "ícones" "$v"; fi ;;
         *) r_warn "ícones" "$v (não é um tema b1n)" ;;
     esac
     [[ -n "$v" && ! -f "$DATA/icons/$v/index.theme" && ! -f "/usr/share/icons/$v/index.theme" ]] \

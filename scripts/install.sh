@@ -284,6 +284,22 @@ build_nordzy() { # $1 cor das pastas: turquoise (petróleo) | default (azul Nord
 KORA_VERSION="${KORA_VERSION:-v2.0.6}"
 B1N_KORA=b1n-Kora
 B1N_KORA_GREY=b1n-Kora-Grey
+# baixa o Kora por curl, wget, Python ou git (o que houver), com o erro no log
+kora_fetch() { # $1 pasta temporária → imprime a pasta extraída
+    local tmp="$1" url="https://github.com/bikass/kora/archive/refs/tags/$KORA_VERSION.tar.gz" d
+    if have curl && curl -fSL --retry 3 --connect-timeout 20 -o "$tmp/kora.tgz" "$url" 2>"$tmp/err"; then :
+    elif have wget && wget -q --tries=3 -O "$tmp/kora.tgz" "$url" 2>>"$tmp/err"; then :
+    elif have python3 && python3 -I -c $'import sys,urllib.request\ntry: urllib.request.urlretrieve(sys.argv[1], sys.argv[2])\nexcept Exception as e: sys.exit("python: %s" % e)' \
+            "$url" "$tmp/kora.tgz" 2>>"$tmp/err"; then :
+    elif have git && git clone -q --depth 1 --branch "$KORA_VERSION" https://github.com/bikass/kora.git "$tmp/kora-git" 2>>"$tmp/err"; then
+        printf '%s' "$tmp/kora-git"; return 0
+    else
+        sed 's/^/    /' "$tmp/err" | tail -5 >&2; return 1
+    fi
+    tar -xzf "$tmp/kora.tgz" -C "$tmp" 2>>"$tmp/err" || { sed 's/^/    /' "$tmp/err" | tail -5 >&2; return 1; }
+    d="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'kora-*' | head -1)"
+    [[ -n "$d" ]] && printf '%s' "$d"
+}
 build_kora() { # $1 kora | kora-grey
     local variant="$1" base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src="" tmp stamp a
     stamp="$KORA_VERSION b1n1"
@@ -295,13 +311,15 @@ build_kora() { # $1 kora | kora-grey
     tmp="$(mktemp -d "$base/.b1n-kora.XXXXXX")"
     if [[ -f "$HOME/kora/kora/index.theme" ]]; then
         src="$HOME/kora"; log "usando o clone do Kora em ~/kora"
-    elif have curl && curl -fsSL --retry 3 -o "$tmp/kora.tgz" \
-            "https://github.com/bikass/kora/archive/refs/tags/$KORA_VERSION.tar.gz" \
-         && tar -xzf "$tmp/kora.tgz" -C "$tmp"; then
-        src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'kora-*' | head -1)"
+    else
+        log "baixando o Kora $KORA_VERSION de github.com/bikass/kora (~6 MB)"
+        src="$(kora_fetch "$tmp")" || src=""
     fi
     if [[ -z "$src" || ! -f "$src/kora/index.theme" ]]; then
-        rm -rf "${tmp:?}"; warn "não foi possível obter o Kora $KORA_VERSION (github.com)"; return 1
+        rm -rf "${tmp:?}"
+        warn "não foi possível baixar o Kora $KORA_VERSION de github.com (sem internet ou bloqueado?)"
+        ICON_PROBLEM="Kora não baixou de github.com; rode de novo: scripts/install.sh --icons $variant"
+        return 1
     fi
     # b1n-Kora: o Kora com nome próprio (não briga com um pacote kora do sistema)
     cp -a "$src/kora" "$tmp/b1n-Kora"
@@ -333,6 +351,7 @@ build_kora() { # $1 kora | kora-grey
     ok "ícones: Kora $KORA_VERSION em ${base/#$HOME/\~} ($B1N_KORA, $B1N_KORA_GREY)"
 }
 
+ICON_PROBLEM=""
 case "$ICONS" in
     kora|kora-grey)
         step "Ícones (Kora · pastas $([[ $ICONS == kora ]] && echo azuis || echo cinza))"
@@ -434,11 +453,19 @@ cat > "$B1N_STATE_DIR/install.env" <<STATE
 B1N_INSTALLED_AT=$(date -Iseconds)
 B1N_SOURCE=$ROOT
 B1N_LAYOUT=$LAYOUT
+B1N_ICONS=$ICONS
+B1N_ICON_THEME=${ICON_THEME:-Papirus-Dark}
 STATE
 
 step "Resumo"
 FAILED_PARTS=()
-printf '  %s %s\n' "$(b1n_pad "tema GTK, fontes, ícones, Qt e Flatpak" 46)" ok
+printf '  %s %s\n' "$(b1n_pad "tema GTK, fontes, Qt e Flatpak" 46)" ok
+if [[ -n "$ICON_PROBLEM" ]]; then
+    printf '  %s %s\n' "$(b1n_pad "ícones ($ICONS)" 46)" "falhou → ${ICON_THEME:-Papirus-Dark}"
+    warn "$ICON_PROBLEM"
+else
+    printf '  %s %s\n' "$(b1n_pad "ícones ($ICONS)" 46)" "ok · ${ICON_THEME:-Papirus-Dark}"
+fi
 for n in "${PART_ORDER[@]}"; do
     printf '  %s %s\n' "$(b1n_pad "$n" 46)" "${PART[$n]}"
     [[ "${PART[$n]}" == ok ]] || FAILED_PARTS+=("$n")
