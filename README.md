@@ -186,13 +186,12 @@ sair e entrar). O `install.sh` já o chama.
 **Layout macOS** (painéis nativos do Xfce):
 
 - **Barra superior suspensa** de 32 px, solta 8 px do topo e das laterais, translúcida, com contorno de
-  1 px e cantos retos. À esquerda: desligar/sair (⏻), menu Whisker em âmbar e as áreas de trabalho
-  1 2 3 4 (a atual em âmbar). No centro: data e hora (IBM Plex Sans SemiBold). À direita: indicadores em
-  texto (CPU, RAM, temperatura e bateria em JetBrains Mono, âmbar acima de 75% e vermelho acima de 90%;
-  clique abre o gerenciador de tarefas), bandeja, som, energia e notificações. O Xfce só solta um painel
-  da borda em modo livre, então a posição é calculada pelo monitor principal e o xfwm4 reserva a faixa
-  de cima (janelas maximizadas ficam abaixo da barra). Ao entrar na sessão, a conta é refeita (monitor
-  externo, outra resolução): `~/.local/share/b1n-dark/bin/b1n-fit-bar`.
+  1 px e cantos retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome):
+  grade de apps (menu Whisker) à esquerda, data e hora no centro (clique abre o calendário, com traço
+  âmbar enquanto aberto) e, à direita, bandeja, notificações, som, energia e o botão de desligar (⏻).
+  O Xfce só solta um painel da borda em modo livre, então a posição é calculada pelo monitor principal e
+  o xfwm4 reserva a faixa de cima (janelas maximizadas ficam abaixo da barra). Ao entrar na sessão, a
+  conta é refeita (monitor externo, outra resolução): `~/.local/share/b1n-dark/bin/b1n-fit-bar`.
 - **Dock** de 48 px embaixo, centralizada, do tamanho do conteúdo, com fundo bem translúcido, ícones de
   38 px juntos (pouco espaço entre eles) e um traço âmbar no app em foco. Ela se esconde quando uma janela encosta. Usa o plugin **docklike** (apps fixados e janelas
   abertas no mesmo ícone); sem ele, lançadores + lista de tarefas. Recebe os apps instalados que

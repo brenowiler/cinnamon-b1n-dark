@@ -11,8 +11,8 @@
 # 1 px, — □ × à direita), fontes IBM Plex Sans / JetBrains Mono, ícones,
 # notificações, xfce4-terminal, Thunar em detalhes e o mapa tático de fundo.
 #
-# Layout macOS: barra suspensa no topo, a 8 px das bordas (⏻ menu 1 2 3 4 ·
-# relógio · CPU RAM TEMP BAT │ bandeja) e dock translúcida embaixo, só com ícones juntos, ajustada ao conteúdo e que se esconde
+# Layout macOS: barra suspensa no topo, a 8 px das bordas, na disposição do
+# Flat Remix GNOME (grade de apps · data e hora · bandeja ⏻) e dock translúcida embaixo, só com ícones juntos, ajustada ao conteúdo e que se esconde
 # quando uma janela encosta (docklike; sem ele, lançadores + lista de tarefas).
 #
 # Tudo é gravado pelo xfconf (o mesmo caminho das Configurações do Xfce).
@@ -109,7 +109,6 @@ install_assets() {
     install -Dm0644 "$ROOT/xfce/terminal/b1n-dark.theme" "$DATA/xfce4/terminal/colorschemes/b1n-dark.theme"
     mkdir -p "$WALL_DIR"
     cp -f "$WALL_SRC"/*.jpg "$WALL_DIR/"
-    install -Dm0755 "$ROOT/xfce/bar/b1n-bar-stats" "$BAR_STATS"
     install -Dm0755 "$ROOT/xfce/bar/b1n-fit-bar" "$BAR_FIT"
     ok "esquema do terminal, papel de parede e scripts da barra superior"
 }
@@ -382,7 +381,6 @@ plugin() { # id tipo
 # autoiniciar refaz a conta (monitor externo, outra resolução).
 BAR_H=32      # altura da barra
 BAR_GAP=8     # distância do topo e das laterais
-BAR_STATS="$DATA/b1n-dark/bin/b1n-bar-stats"
 BAR_FIT="$DATA/b1n-dark/bin/b1n-fit-bar"
 AUTOSTART_BAR="$CFG/autostart/b1n-dark-bar.desktop"
 fit_bar() { BAR_H="$BAR_H" BAR_GAP="$BAR_GAP" sh "$BAR_FIT"; }
@@ -405,21 +403,11 @@ apply_layout() {
     xfset xfce4-panel /configver int 2
     xfset xfce4-panel /panels/dark-mode bool true
 
-    # ---- barra superior suspensa (flutua a BAR_GAP px das bordas):
-    #      ⏻ menu 1 2 3 4 · · · relógio · · · CPU RAM TEMP BAT │ bandeja som energia notificações
+    # ---- barra superior suspensa (flutua a BAR_GAP px das bordas), na
+    #      disposição do Flat Remix GNOME: grade de apps à esquerda, data e
+    #      hora no centro (abre o calendário) e ícones de sistema à direita
+    #      terminando no botão de desligar
     local ld
-    id=$((id + 1)); top+=("$id"); plugin "$id" launcher            # desligar/sair
-    ld="$PANEL_DIR/launcher-$id"; mkdir -p "$ld"
-    cat > "$ld/b1n-power.desktop" <<'DESK'
-[Desktop Entry]
-Type=Application
-Name=Desligar ou sair
-Comment=Desligar, reiniciar, suspender ou encerrar a sessão
-Exec=xfce4-session-logout
-Icon=system-shutdown-symbolic
-DESK
-    xarr xfce4-panel "/plugins/plugin-$id/items" string b1n-power.desktop
-    xfset xfce4-panel "/plugins/plugin-$id/show-label" bool false
     id=$((id + 1)); top+=("$id")
     if plugin_exists whiskermenu; then
         plugin "$id" whiskermenu
@@ -435,46 +423,22 @@ DESK
         xfset xfce4-panel "/plugins/plugin-$id/button-icon" string view-app-grid-symbolic
         xfset xfce4-panel "/plugins/plugin-$id/show-button-title" bool false
     fi
-    id=$((id + 1)); top+=("$id"); plugin "$id" pager               # áreas de trabalho 1 2 3 4
-    xfset xfce4-panel "/plugins/plugin-$id/rows" uint 1
-    xfset xfce4-panel "/plugins/plugin-$id/miniature-view" bool false
-    xfset xfce4-panel "/plugins/plugin-$id/workspace-scrolling" bool true
-    xarr xfwm4 /general/workspace_names string 1 2 3 4
-    xfset xfwm4 /general/workspace_count int 4
     id=$((id + 1)); top+=("$id"); plugin "$id" separator
     xfset xfce4-panel "/plugins/plugin-$id/expand" bool true
     xfset xfce4-panel "/plugins/plugin-$id/style" uint 0
     id=$((id + 1)); top+=("$id"); plugin "$id" clock
     xfset xfce4-panel "/plugins/plugin-$id/mode" uint 2
     xfset xfce4-panel "/plugins/plugin-$id/digital-layout" uint 3
-    xfset xfce4-panel "/plugins/plugin-$id/digital-time-format" string "%a %-d %b   %H:%M"
+    xfset xfce4-panel "/plugins/plugin-$id/digital-time-format" string "%-d %b  %H:%M"
     xfset xfce4-panel "/plugins/plugin-$id/digital-time-font" string "IBM Plex Sans SemiBold 10"
     xfset xfce4-panel "/plugins/plugin-$id/tooltip-format" string "%A, %d de %B de %Y"
     id=$((id + 1)); top+=("$id"); plugin "$id" separator
     xfset xfce4-panel "/plugins/plugin-$id/expand" bool true
     xfset xfce4-panel "/plugins/plugin-$id/style" uint 0
-    if plugin_exists genmon && [[ -x "$BAR_STATS" ]]; then          # CPU RAM TEMP BAT em texto
-        id=$((id + 1)); top+=("$id"); plugin "$id" genmon
-        cat > "$PANEL_DIR/genmon-$id.rc" <<RC
-Command=$BAR_STATS
-UseLabel=0
-Text=
-UpdatePeriod=2000
-Font=JetBrains Mono Medium 9
-RC
-        xfset xfce4-panel "/plugins/plugin-$id/command" string "$BAR_STATS"
-        xfset xfce4-panel "/plugins/plugin-$id/use-label" bool false
-        xfset xfce4-panel "/plugins/plugin-$id/update-period" int 2000
-        xfset xfce4-panel "/plugins/plugin-$id/font" string "JetBrains Mono Medium 9"
-        id=$((id + 1)); top+=("$id"); plugin "$id" separator
-        xfset xfce4-panel "/plugins/plugin-$id/style" uint 1
-    else
-        warn "indicadores de CPU/RAM ausentes (pacote xfce4-genmon-plugin)"
-    fi
     id=$((id + 1)); top+=("$id"); plugin "$id" systray
     xfset xfce4-panel "/plugins/plugin-$id/square-icons" bool true
     xfset xfce4-panel "/plugins/plugin-$id/icon-size" uint 16
-    for p in pulseaudio power-manager-plugin notification-plugin; do
+    for p in notification-plugin pulseaudio power-manager-plugin; do
         plugin_exists "$p" || continue
         id=$((id + 1)); top+=("$id"); plugin "$id" "$p"
     done
@@ -485,6 +449,18 @@ RC
             xfset xfce4-panel "/plugins/plugin-$p/show-notifications" bool true
         done
     fi
+    id=$((id + 1)); top+=("$id"); plugin "$id" launcher            # desligar/sair
+    ld="$PANEL_DIR/launcher-$id"; mkdir -p "$ld"
+    cat > "$ld/b1n-power.desktop" <<'DESK'
+[Desktop Entry]
+Type=Application
+Name=Desligar ou sair
+Comment=Desligar, reiniciar, suspender ou encerrar a sessão
+Exec=xfce4-session-logout
+Icon=system-shutdown-symbolic
+DESK
+    xarr xfce4-panel "/plugins/plugin-$id/items" string b1n-power.desktop
+    xfset xfce4-panel "/plugins/plugin-$id/show-label" bool false
     xfset xfce4-panel /panels/panel-1/icon-size uint 16
     panel_common 1 "$BAR_H" "p=0;x=0;y=0" 100 0.86
     xfset xfce4-panel /panels/panel-1/length-adjust bool false
@@ -577,7 +553,7 @@ restore() {
         rm -rf "${PANEL_DIR:?}"; rm -f "$bk.absent"
     fi
     rm -rf "$DATA/xfce4/terminal/colorschemes/b1n-dark.theme" "$WALL_DIR" "$STATE_LAYOUT" \
-        "$BAR_STATS" "$BAR_FIT" "$AUTOSTART_BAR"
+        "$BAR_FIT" "$AUTOSTART_BAR"
     rmdir "$DATA/b1n-dark/bin" "$DATA/b1n-dark" "$(dirname "$AUTOSTART_BAR")" 2>/dev/null || true
     rmdir "$DATA/xfce4/terminal/colorschemes" "$DATA/xfce4/terminal" "$DATA/backgrounds" 2>/dev/null || true
     if [[ -n "${DISPLAY:-}" ]]; then

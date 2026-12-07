@@ -33,13 +33,29 @@
 .xfce4-panel button:checked:hover { background-color: #252d34; }
 #clock-button label, .xfce4-panel #clock-button { color: #d5dbe0; font-feature-settings: "tnum"; }
 
-/* barra superior suspensa: ⏻ e menu, áreas de trabalho, relógio no centro,
- * indicadores em texto e bandeja. Menu em âmbar (o ícone simbólico segue a
- * cor), bandeja em cinza claro, área de trabalho ativa em âmbar. */
-#whiskermenu-button, .xfce4-panel #whiskermenu-button { color: #e0a23a; padding: 0 10px; }
-#whiskermenu-button:hover { background-color: alpha(#e0a23a, 0.12); }
+/* barra superior suspensa na disposição do Flat Remix GNOME: grade de apps à
+ * esquerda, data e hora no centro (traço âmbar com o calendário aberto) e
+ * ícones de sistema à direita até o ⏻. Glifos claros, sem caixas. */
+#whiskermenu-button, .xfce4-panel #whiskermenu-button { color: #d5dbe0; padding: 0 12px; }
+#whiskermenu-button:hover { background-color: #252d34; }
 .xfce4-panel #launcher-button { padding: 0 10px; }
-.xfce4-panel #clock-button { padding: 0 14px; }
+.xfce4-panel #clock-button { padding: 0 16px; }
+.xfce4-panel #clock-button label { font-weight: 600; letter-spacing: 0.2px; }
+
+/* calendário do relógio (Flat Remix: dia da semana e data grandes em cima,
+ * grade limpa, dia atual destacado) com a paleta b1n e cantos retos */
+window calendar, .xfce4-panel calendar {
+  padding: 8px 10px;
+  border: none;
+  background-color: #181d22;
+  color: #d5dbe0;
+  font-feature-settings: "tnum";
+}
+window calendar.header, .xfce4-panel calendar.header { background: transparent; border: none; color: #d5dbe0; font-weight: 600; }
+window calendar:selected, .xfce4-panel calendar:selected { background-color: #e0a23a; color: #121619; border-radius: 0; }
+window calendar:indeterminate { color: #4a5661; }
+window calendar.button { color: #8b97a2; }
+window calendar.button:hover { color: #e0a23a; }
 /* botões ligados (área de trabalho atual, menu aberto): texto âmbar e traço */
 #XfcePanelWindow button:checked, #XfcePanelWindow button:checked label {
   color: #e0a23a;
