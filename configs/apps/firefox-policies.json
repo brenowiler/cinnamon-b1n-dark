@@ -1,11 +1,9 @@
 {
   "policies": {
     "Preferences": {
-      "browser.tabs.inTitlebar": { "Value": 0, "Status": "default" },
+      "browser.tabs.inTitlebar": { "Value": 1, "Status": "default" },
       "browser.theme.toolbar-theme": { "Value": 2, "Status": "default" },
       "layout.css.prefers-color-scheme.content-override": { "Value": 2, "Status": "default" },
-      "widget.use-xdg-desktop-portal.file-picker": { "Value": 0, "Status": "default" },
-      "widget.use-xdg-desktop-portal.mime-handler": { "Value": 0, "Status": "default" },
       "toolkit.legacyUserProfileCustomizations.stylesheets": { "Value": true, "Status": "default" }
     }
   }

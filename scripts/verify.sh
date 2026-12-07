@@ -28,22 +28,36 @@ r_fail() { printf '  %sFALHA%s  %s %s\n' "$_c_red" "$_c_off" "$(b1n_pad "$1" 30)
 r_na()   { printf '  %s--%s     %s %s\n' "$_c_dim" "$_c_off" "$(b1n_pad "$1" 30)" "${2:-}"; }
 section(){ printf '\n%s%s%s\n' "$_c_bold" "$1" "$_c_off"; }
 
-xq() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
+dr() { dconf read "$1" 2>/dev/null | sed "s/^'\(.*\)'$/\1/"; }
 installed_env() { grep -s "^$1=" "$B1N_STATE_DIR/install.env" | cut -d= -f2-; }
+ext_on() { dconf read /org/gnome/shell/enabled-extensions 2>/dev/null | grep -q "'$1'"; }
+ext_installed() {
+    local d
+    for d in "$DATA/gnome-shell/extensions" /usr/share/gnome-shell/extensions; do
+        [[ -f "$d/$1/metadata.json" ]] && return 0
+    done
+    return 1
+}
+ext_active() { # ACTIVE na sessão em curso (só com gnome-extensions e sessão)
+    have gnome-extensions || return 2
+    local st; st="$(gnome-extensions info "$1" 2>/dev/null | sed -n 's/^ *\(State\|Estado\): *//p' | head -1)"
+    [[ -n "$st" ]] || return 2
+    [[ "$st" == ACTIVE || "$st" == ENABLED ]]
+}
 fix_theme="rode: scripts/install.sh"
-fix_xfce="rode: scripts/apply-xfce.sh"
+fix_gnome="rode: scripts/apply-gnome.sh"
 
 # ---------------------------------------------------------------- sessão ---
 section "Sessão"
-xv="$(timeout 5 xfce4-session --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
-if [[ -z "$xv" ]]; then r_fail "Xfce" "xfce4-session não encontrado (sudo apt install task-xfce-desktop)"
-elif [[ "${xv%%.*}" -ge 4 && "$(cut -d. -f2 <<<"$xv")" -ge 18 ]]; then r_ok "Xfce" "$xv"
-else r_warn "Xfce" "$xv (o tema foi feito para o Xfce 4.18/4.20)"; fi
-if [[ "${XDG_CURRENT_DESKTOP:-}" == *XFCE* ]]; then r_ok "sessão" "${XDG_SESSION_TYPE:-x11} · ${XDG_CURRENT_DESKTOP}"
-else r_warn "sessão" "fora do Xfce (${XDG_CURRENT_DESKTOP:-?}): rode o --check dentro dele"; fi
-XFCONF_OK=0
-if have xfconf-query && xfconf-query -c xsettings -l >/dev/null 2>&1; then r_ok "xfconf" "respondendo"; XFCONF_OK=1
-else r_fail "xfconf" "não respondeu (rode dentro da sessão Xfce; pacote xfconf)"; fi
+gv="$(timeout 5 gnome-shell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -1)"
+if [[ -z "$gv" ]]; then r_fail "GNOME Shell" "não encontrado (sudo apt install task-gnome-desktop)"
+elif [[ "${gv%%.*}" -ge 46 ]]; then r_ok "GNOME Shell" "$gv"
+else r_warn "GNOME Shell" "$gv (o tema foi feito para o GNOME 46–48)"; fi
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]]; then r_ok "sessão" "${XDG_SESSION_TYPE:-?} · ${XDG_CURRENT_DESKTOP}"
+else r_warn "sessão" "fora do GNOME (${XDG_CURRENT_DESKTOP:-?}): rode o --check dentro dele"; fi
+DCONF_OK=0
+if have dconf && dconf read /org/gnome/desktop/interface/gtk-theme >/dev/null 2>&1; then r_ok "dconf" "respondendo"; DCONF_OK=1
+else r_fail "dconf" "não respondeu (rode dentro da sessão GNOME; pacote dconf-cli)"; fi
 if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$(installed_env B1N_INSTALLED_AT)"
     case "$(installed_env B1N_ICONS)" in
         kora*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Kora* ]] \
@@ -51,78 +65,83 @@ if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$
     esac
 else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
 
-# ------------------------------------------------------------ tema Xfce ---
-section "Tema do Xfce"
-if [[ $XFCONF_OK -eq 1 ]]; then
-    v="$(xq xsettings /Net/ThemeName)"
-    [[ "$v" == b1n-dark ]] && r_ok "tema GTK (xsettings)" "$v" || r_fail "tema GTK (xsettings)" "atual: ${v:-padrão} · $fix_xfce"
-    v="$(xq xfwm4 /general/theme)"
-    [[ "$v" == b1n-dark ]] && r_ok "janelas (xfwm4)" "$v" || r_fail "janelas (xfwm4)" "atual: ${v:-Default} · $fix_xfce"
-    [[ -f "$HOME/.themes/b1n-dark/xfwm4/themerc" ]] && r_ok "arquivos do xfwm4" "" || r_fail "arquivos do xfwm4" "ausentes · $fix_theme"
-    v="$(xq xsettings /Gtk/FontName)"
-    [[ "$v" == "IBM Plex Sans"* ]] && r_ok "fonte da interface" "$v" || r_fail "fonte da interface" "atual: ${v:-padrão} · $fix_xfce"
-    v="$(xq xsettings /Net/IconThemeName)"
+# ----------------------------------------------------------- tema GNOME ---
+section "Tema do GNOME"
+if [[ $DCONF_OK -eq 1 ]]; then
+    i=/org/gnome/desktop/interface
+    v="$(dr $i/gtk-theme)"
+    [[ "$v" == b1n-dark ]] && r_ok "tema GTK" "$v" || r_fail "tema GTK" "atual: ${v:-Adwaita} · $fix_gnome"
+    v="$(dr $i/color-scheme)"
+    [[ "$v" == prefer-dark ]] && r_ok "modo escuro" "$v" || r_fail "modo escuro" "atual: ${v:-padrão} · $fix_gnome"
+    v="$(dr $i/font-name)"
+    [[ "$v" == "IBM Plex Sans"* ]] && r_ok "fonte da interface" "$v" || r_fail "fonte da interface" "atual: ${v:-padrão} · $fix_gnome"
+    v="$(dr $i/icon-theme)"
     want="$(installed_env B1N_ICON_THEME)"
     case "$v" in
         "") r_fail "ícones" "padrão do sistema · $fix_theme" ;;
         "$want") r_ok "ícones" "$v" ;;
-        b1n-*|Papirus*|kora*) if [[ -n "$want" ]]; then r_fail "ícones" "atual: $v, instalado: $want · $fix_xfce"
+        b1n-*|Papirus*|kora*) if [[ -n "$want" ]]; then r_fail "ícones" "atual: $v, instalado: $want · $fix_gnome"
                               else r_ok "ícones" "$v"; fi ;;
         *) r_warn "ícones" "$v (não é um tema b1n)" ;;
     esac
     [[ -n "$v" && ! -f "$DATA/icons/$v/index.theme" && ! -f "/usr/share/icons/$v/index.theme" ]] \
         && r_fail "tema de ícones instalado" "$v não encontrado"
-    v="$(xq xfce4-terminal /font-name)"
-    [[ "$v" == "JetBrains Mono"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão}"
-    v="$(xq xfce4-notifyd /theme)"
-    [[ "$v" == b1n-dark ]] && r_ok "notificações" "$v" || r_warn "notificações" "tema atual: ${v:-Default}"
+
+    ut=user-theme@gnome-shell-extensions.gcampax.github.com
+    [[ -f "$HOME/.themes/b1n-dark/gnome-shell/gnome-shell.css" ]] && r_ok "arquivos do tema do Shell" "" \
+        || r_fail "arquivos do tema do Shell" "ausentes · $fix_theme"
+    if ! ext_installed "$ut"; then r_fail "User Themes" "ausente · sudo apt install gnome-shell-extensions"
+    elif ext_on "$ut" && [[ "$(dr /org/gnome/shell/extensions/user-theme/name)" == b1n-dark ]]; then
+        ext_active "$ut"; rc=$?
+        if [[ $rc -eq 1 ]]; then r_warn "barra superior suspensa" "ligada, mas carrega só depois de sair e entrar"
+        else r_ok "barra superior suspensa" "tema do Shell b1n-dark"; fi
+    else r_fail "barra superior suspensa" "tema do Shell não ligado · $fix_gnome"; fi
+    ext_installed b1n-dark@b1n-dark && ext_on b1n-dark@b1n-dark && r_ok "estilo da dock (b1n-dark@b1n-dark)" "" \
+        || r_fail "estilo da dock (b1n-dark@b1n-dark)" "não ligado · $fix_gnome"
+
     layout="$(installed_env B1N_LAYOUT)"
-    if [[ "$layout" == mac || -f "$B1N_STATE_DIR/xfce-layout/applied" ]]; then
-        pos="$(xq xfce4-panel /panels/panel-2/position)"
-        if [[ -f "$B1N_STATE_DIR/xfce-layout/applied" && "$(xq xfce4-panel /panels/panel-1/position)" == "p=0;"* && "$pos" == "p=10;"* ]]; then
-            if xfconf-query -c xfce4-panel -lv 2>/dev/null | grep -q ' docklike$'; then r_ok "layout macOS" "barra suspensa no topo + dock (docklike)"
-            else r_warn "layout macOS" "barra no topo + dock sem docklike (sudo apt install xfce4-docklike-plugin; depois $fix_xfce)"; fi
-            [[ "$(xq xfwm4 /general/margin_top)" -gt 0 ]] 2>/dev/null && r_ok "janelas maximizadas" "abaixo da barra suspensa" \
-                || r_warn "janelas maximizadas" "podem ficar sob a barra · $fix_xfce"
-        else
-            r_fail "layout macOS" "não aplicado · rode dentro da sessão: scripts/apply-xfce.sh"
-        fi
-        pgrep -u "$EUID" -x xfce4-panel >/dev/null 2>&1 && r_ok "painel em execução" "" \
-            || r_warn "painel em execução" "xfce4-panel parado: rode 'xfce4-panel &'"
+    if [[ "$layout" == mac || -f "$B1N_STATE_DIR/gnome-layout/applied" ]]; then
+        dock=""
+        for u in dash-to-dock@micxgx.gmail.com ubuntu-dock@ubuntu.com; do ext_installed "$u" && { dock="$u"; break; }; done
+        if [[ -z "$dock" ]]; then r_fail "dock" "Dash to Dock ausente · sudo apt install gnome-shell-extension-dashtodock; depois $fix_gnome"
+        elif ext_on "$dock" && [[ "$(dr /org/gnome/shell/extensions/dash-to-dock/dock-position)" == BOTTOM ]]; then
+            r_ok "dock" "embaixo, translúcida, some perto das janelas ($dock)"
+        else r_fail "dock" "não aplicada · $fix_gnome"; fi
+        tray=""
+        for u in appindicatorsupport@rgcjonas.gmail.com ubuntu-appindicators@ubuntu.com; do ext_installed "$u" && { tray="$u"; break; }; done
+        if [[ -n "$tray" ]] && ext_on "$tray"; then r_ok "ícones de bandeja" "AppIndicator"
+        else r_warn "ícones de bandeja" "AppIndicator ausente ou desligado · sudo apt install gnome-shell-extension-appindicator"; fi
     else
-        r_na "layout macOS" "painéis mantidos (--layout keep)"
+        r_na "dock" "mantida (--layout keep)"
     fi
-    if xfconf-query -c xfce4-desktop -lv 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "mapa tático"
+    [[ "$(dconf read /org/gnome/shell/disable-user-extensions 2>/dev/null)" == true ]] \
+        && r_fail "extensões" "desligadas no app Extensões · ligue a chave geral"
+    v="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
+    v="$(dr "/org/gnome/terminal/legacy/profiles:/:$v/font")"
+    [[ "$v" == "JetBrains Mono"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão}"
+    if dconf read /org/gnome/desktop/background/picture-uri-dark 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "mapa tático"
     else r_warn "papel de parede" "não é o mapa tático (opção --no-wallpaper ou alterado depois)"; fi
-    pm=/xfce4-power-manager
-    if [[ "$(xq xfce4-power-manager $pm/inactivity-on-ac)" == 14 && "$(xq xfce4-power-manager $pm/dpms-enabled)" == false \
-          && "$(xq xfce4-power-manager $pm/lid-action-on-battery)" == 0 ]]; then
+    pw=/org/gnome/settings-daemon/plugins/power
+    if [[ "$(dr $pw/sleep-inactive-ac-type)" == nothing && "$(dr $pw/sleep-inactive-battery-type)" == nothing \
+          && "$(dconf read /org/gnome/desktop/session/idle-delay 2>/dev/null)" == "uint32 0" ]]; then
         r_ok "energia (sessão)" "sem suspensão por inatividade, tela sempre acesa"
     else
-        r_warn "energia (sessão)" "suspensão/tela no padrão do Xfce · $fix_xfce"
+        r_warn "energia (sessão)" "suspensão/tela no padrão do GNOME · $fix_gnome"
     fi
+    [[ "$(dconf read /org/gnome/desktop/peripherals/touchpad/tap-to-click 2>/dev/null)" == true ]] \
+        && r_ok "touchpad" "tocar clica" || r_warn "touchpad" "toque desligado · $fix_gnome"
 else
-    r_na "tema do Xfce" "xfconf indisponível nesta sessão"
+    r_na "tema do GNOME" "dconf indisponível nesta sessão"
 fi
 if grep -qs '^HandleLidSwitch=ignore' /etc/systemd/logind.conf.d/90-b1n-lid.conf; then
     r_ok "tampa do notebook" "fechar não suspende nem desliga (logind)"
 else
     r_warn "tampa do notebook" "padrão do sistema (suspende) · sudo scripts/setup-apps.sh --only power --no-upgrade"
 fi
-if grep -qs 'Option "Tapping" "on"' /etc/X11/xorg.conf.d/40-b1n-touchpad.conf; then
-    r_ok "touchpad" "tocar clica (Xorg)"
-else
-    r_warn "touchpad" "toque desligado no login/novas sessões · sudo scripts/setup-apps.sh --only input --no-upgrade"
-fi
-if have xinput && [[ -n "${DISPLAY:-}" ]]; then
-    tp_off=0
-    while IFS= read -r id; do
-        if xinput list-props "$id" 2>/dev/null | grep -qE 'libinput Tapping Enabled \([0-9]+\):[[:space:]]+0$'; then tp_off=1; fi
-    done < <(xinput list --id-only 2>/dev/null)
-    if [[ $tp_off -eq 1 ]]; then r_warn "touchpad nesta sessão" "toque desligado · $fix_xfce"; fi
-fi
-grep -qs 'QT_QPA_PLATFORMTHEME=qt5ct' "$HOME/.xsessionrc" && r_ok "apps Qt" "qt5ct/qt6ct pelo ~/.xsessionrc" \
-    || r_fail "apps Qt" "bloco do ~/.xsessionrc ausente · $fix_theme"
+if [[ -f /etc/dconf/db/gdm.d/90-b1n-dark ]]; then r_ok "tela de login (GDM)" "escura, IBM Plex, toque para clicar"
+elif have gdm3 || [[ -x /usr/sbin/gdm3 ]]; then r_warn "tela de login (GDM)" "padrão · sudo scripts/setup-apps.sh --only login --no-upgrade"; fi
+grep -qs 'QT_QPA_PLATFORMTHEME=qt5ct' "$CFG/environment.d/90-b1n-dark.conf" && r_ok "apps Qt" "qt5ct/qt6ct pelo ~/.config/environment.d" \
+    || r_fail "apps Qt" "$CFG/environment.d/90-b1n-dark.conf ausente · $fix_theme"
 if have qt6ct || have qt5ct; then
     [[ "${QT_QPA_PLATFORMTHEME:-}" == qt5ct || "${QT_QPA_PLATFORMTHEME:-}" == qt6ct ]] \
         && r_ok "apps Qt nesta sessão" "QT_QPA_PLATFORMTHEME=$QT_QPA_PLATFORMTHEME" \
@@ -184,16 +203,16 @@ else
 fi
 if have google-chrome-stable; then
     grep -qs '"system_theme"' /opt/google/chrome/initial_preferences \
-        && r_ok "Chrome: perfis novos" "tema GTK + moldura do sistema" \
+        && r_ok "Chrome: perfis novos" "tema GTK + abas na barra de título" \
         || r_warn "Chrome: perfis novos" "sem initial_preferences · sudo scripts/setup-apps.sh --only browsers --no-upgrade"
     n=0 m=0
     for f in "$CFG"/google-chrome/*/Preferences; do
         [[ -f "$f" ]] || continue
         n=$((n + 1))
-        grep -q '"system_theme":1' "$f" && grep -q '"custom_chrome_frame":false' "$f" && m=$((m + 1))
+        grep -q '"system_theme":1' "$f" && grep -q '"custom_chrome_frame":true' "$f" && m=$((m + 1))
     done
     if [[ $n -eq 0 ]]; then r_na "Chrome: perfis" "nunca aberto (o perfil novo já nasce com o tema)"
-    elif [[ $m -eq $n ]]; then r_ok "Chrome: perfis" "$m de $n com tema GTK e moldura do sistema"
+    elif [[ $m -eq $n ]]; then r_ok "Chrome: perfis" "$m de $n com tema GTK e abas na barra de título"
     else r_warn "Chrome: perfis" "$m de $n · feche o Chrome e rode scripts/apply-app-profiles.sh --only chrome"; fi
 else
     r_na "Google Chrome" "não instalado"

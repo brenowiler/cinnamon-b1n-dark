@@ -1,6 +1,6 @@
 {
   "browser": {
-    "custom_chrome_frame": false,
+    "custom_chrome_frame": true,
     "theme": { "color_scheme2": 0 }
   },
   "extensions": {

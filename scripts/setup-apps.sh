@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — provisionamento pós-instalação do Debian 13 Xfce (idempotente).
+# b1n dark — provisionamento pós-instalação do Debian 13 GNOME (idempotente).
 #
-#   1. apt update && apt full-upgrade + pacotes base, fontes e plugins do Xfce
+#   1. apt update && apt full-upgrade + pacotes base, fontes e extensões do GNOME
 #   2. Flatpak + Flathub + overrides de tema (system)
 #   3. Aplicativos:
 #        APT (Debian)          qbittorrent, wireshark, flameshot
@@ -14,7 +14,7 @@
 #        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
 #                              Telegram, OBS Studio
 #   4. Navegadores: Firefox e Chrome seguem o tema do sistema (políticas)
-#   5. Tela de login (LightDM GTK) com o tema e o papel de parede b1n
+#   5. Tela de login (GDM): modo escuro, fontes b1n e toque no touchpad
 #   6. Energia: fechar a tampa do notebook não suspende nem desliga a tela
 #
 # Cada etapa roda isolada: o primeiro comando que falha encerra só aquela
@@ -31,11 +31,10 @@
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
-#         claude browsers login power input
+#         claude browsers login power
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
-#         tema do sistema) · login (LightDM com o tema b1n e o mapa tático) ·
-#         power (tampa fechada não suspende: systemd-logind) ·
-#         input (touchpad clica com um toque, inclusive no login)
+#         tema do sistema) · login (GDM escuro, IBM Plex e toque para clicar) ·
+#         power (tampa fechada não suspende: systemd-logind)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
 # ==========================================================================
@@ -44,7 +43,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power input)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power)
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -291,11 +290,10 @@ step_base() {
         curl wget gpg ca-certificates apt-transport-https \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
-        papirus-icon-theme adwaita-icon-theme dbus-bin x11-xserver-utils xdotool \
-        xfconf xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-notifyd xfce4-terminal thunar \
-        xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin \
-        xfce4-power-manager xfce4-power-manager-plugins xfce4-screenshooter \
-        qt5ct qt6ct lightdm-gtk-greeter xinput xserver-xorg-input-libinput
+        papirus-icon-theme adwaita-icon-theme dbus-bin python3 \
+        gnome-shell-extensions gnome-shell-extension-dashtodock \
+        gnome-shell-extension-appindicator gnome-shell-extension-prefs gnome-tweaks \
+        gnome-terminal nautilus qt5ct qt6ct
     local missing=() p
     for p in fonts-ibm-plex fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
     if [[ ${#missing[@]} -gt 0 ]]; then
@@ -303,7 +301,7 @@ step_base() {
         return 1
     fi
     fc-cache -f >/dev/null 2>&1 || true
-    ok "pacotes base, fontes, plugins do Xfce (menu Whisker, docklike) e qt5ct/qt6ct"
+    ok "pacotes base, fontes, extensões do GNOME (User Themes, Dash to Dock, AppIndicator), GNOME Terminal e qt5ct/qt6ct"
 }
 
 step_cli() {
@@ -475,12 +473,12 @@ step_claude() {
 # Navegadores: Firefox e Chrome seguem o tema do sistema sozinhos, inclusive
 # em perfis novos.
 #   Firefox: políticas do sistema (valores padrão, que o usuário ainda pode
-#     mudar): tema do sistema (GTK b1n-dark), barra de título do xfwm4,
-#     diálogos GTK e userChrome liberado. O Debian empacota o firefox-esr,
+#     mudar): tema do sistema (GTK b1n-dark), abas na barra de título e
+#     userChrome liberado. O Debian empacota o firefox-esr,
 #     que lê /etc/firefox-esr/policies; o Firefox da Mozilla lê
 #     /etc/firefox/policies. Grava nos dois.
 #   Chrome: initial_preferences (vale para perfis novos): tema GTK (b1n-dark)
-#     e moldura do xfwm4. Perfis existentes
+#     e abas na barra de título. Perfis existentes
 #     são ajustados pelo apply-app-profiles.sh.
 # Um arquivo que já existia é mesclado e o original volta no --remove.
 FF_POLICY_DIRS=(/etc/firefox-esr/policies /etc/firefox/policies)
@@ -515,14 +513,14 @@ step_browsers() {
         for d in "${FF_POLICY_DIRS[@]}"; do
             b1n_json_merge_owned "$d/policies.json" "$B1N_PROJECT_ROOT/configs/apps/firefox-policies.json"
         done
-        ok "Firefox: tema do sistema, barra do xfwm4 e diálogos GTK (${FF_POLICY_DIRS[*]})"
+        ok "Firefox: tema do sistema e abas na barra de título (${FF_POLICY_DIRS[*]})"
         done_any=1
     else
         log "Firefox não instalado"
     fi
     if pkg_installed google-chrome-stable; then
         b1n_json_merge_owned "$CHROME_INITIAL" "$B1N_PROJECT_ROOT/configs/apps/chrome-initial-preferences.json"
-        ok "Chrome: perfis novos com tema GTK (b1n-dark) e moldura do xfwm4"
+        ok "Chrome: perfis novos com tema GTK (b1n-dark) e abas na barra de título"
         done_any=1
     else
         log "Google Chrome não instalado"
@@ -539,7 +537,7 @@ browsers_restore() {
 # de login e sem sessão aberta). Aqui ele passa a ignorar a tampa, na tomada,
 # na bateria e com monitor externo; e não suspende por inatividade. Suspender
 # pelo menu continua funcionando. A parte da sessão (tela que não apaga,
-# Xfce sem ação na tampa) é do apply-xfce.sh. Remover: --remove power
+# sem suspensão por inatividade) é do apply-gnome.sh. Remover: --remove power
 LOGIND_CONF=/etc/systemd/logind.conf.d/90-b1n-lid.conf
 step_power() {
     install -d -m 0755 "$(dirname "$LOGIND_CONF")"
@@ -562,83 +560,60 @@ power_restore() {
     systemctl kill -s HUP systemd-logind 2>/dev/null || true
 }
 
-# Toque: o libinput do Debian vem com tap-to-click desligado, então tocar no
-# touchpad não clica (só apertando). Este arquivo liga o toque para todo
-# touchpad (libinput e, se instalado, synaptics), valendo na tela de login e
-# em qualquer sessão; a sessão atual recebe o mesmo pelo apply-xfce.sh.
-# Remover: --remove input
+# Instalações antigas (Xfce) gravavam o toque no Xorg; no GNOME ele vem do
+# GSettings (apply-gnome.sh e a tela de login abaixo). --remove input apaga.
 XORG_INPUT_CONF=/etc/X11/xorg.conf.d/40-b1n-touchpad.conf
-step_input() {
-    install -d -m 0755 "$(dirname "$XORG_INPUT_CONF")"
-    cat > "$XORG_INPUT_CONF" <<'CONF'
-# b1n-dark (gerado por setup-apps.sh; remova com --remove input)
-# Touchpad: tocar = clicar, toque duplo arrasta, 2 dedos = botão direito,
-# ignora a palma enquanto digita. Vale no próximo login.
-Section "InputClass"
-    Identifier "b1n touchpad tap-to-click"
-    MatchIsTouchpad "on"
-    MatchDevicePath "/dev/input/event*"
-    Option "Tapping" "on"
-    Option "TappingDrag" "on"
-    Option "TappingButtonMap" "lrm"
-    Option "DisableWhileTyping" "on"
-    Option "TapButton1" "1"
-    Option "TapButton2" "3"
-    Option "TapButton3" "2"
-EndSection
-CONF
-    chmod 0644 "$XORG_INPUT_CONF"
-    ok "touchpad: tocar clica (vale no próximo login; a sessão atual recebe pelo tema)"
-}
 input_restore() { rm -f "$XORG_INPUT_CONF"; }
 
-# Tela de login: LightDM GTK Greeter com o tema b1n-dark, ícones Papirus-Dark,
-# IBM Plex Sans e o mapa tático. O greeter roda como o usuário lightdm, então
-# tema e imagem vão para pastas do sistema. Remover: --remove login
-LOGIN_WALL_DIR=/usr/share/backgrounds/b1n-dark
-LOGIN_THEME_DIR=/usr/share/themes/b1n-dark
-LOGIN_CONF=/usr/share/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf
+# Tela de login (GDM): modo escuro, destaque âmbar, IBM Plex Sans, relógio de
+# 24 h e toque para clicar no touchpad, pelo banco de dados "gdm" do dconf.
+# O fundo da tela de login faz parte do tema do Shell do GDM e não muda por
+# aqui. Remover: --remove login
+GDM_DB_DIR=/etc/dconf/db/gdm.d
+GDM_CONF=$GDM_DB_DIR/90-b1n-dark
+GDM_PROFILE=/etc/dconf/profile/gdm
 step_login() {
-    if ! pkg_installed lightdm-gtk-greeter; then
-        apt_updated || apt_update
-        apt_install_available lightdm-gtk-greeter
+    if ! pkg_installed gdm3; then
+        log "GDM não instalado; tela de login mantida"; set_result "n/a"; return 0
     fi
-    if ! pkg_installed lightdm-gtk-greeter; then
-        log "LightDM GTK Greeter indisponível; tela de login mantida"; set_result "n/a"; return 0
+    if [[ ! -f "$GDM_PROFILE" && ! -f /usr/share/dconf/profile/gdm ]]; then
+        install -d -m 0755 "$(dirname "$GDM_PROFILE")"
+        printf 'user-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n' > "$GDM_PROFILE"
+        : > "$GDM_PROFILE.b1n-created"
     fi
-    install -d -m 0755 "$LOGIN_WALL_DIR"
-    install -m 0644 "$B1N_PROJECT_ROOT"/xfce/wallpaper/*.jpg "$LOGIN_WALL_DIR/"
-    rm -rf "$LOGIN_THEME_DIR"
-    cp -r "$B1N_PROJECT_ROOT/themes/b1n-dark" "$LOGIN_THEME_DIR"
-    chmod -R u=rwX,go=rX "$LOGIN_THEME_DIR"
-    install -d -m 0755 "$(dirname "$LOGIN_CONF")"
-    cat > "$LOGIN_CONF" <<CONF
+    install -d -m 0755 "$GDM_DB_DIR"
+    cat > "$GDM_CONF" <<'CONF'
 # b1n-dark (gerado por setup-apps.sh; remova com --remove login)
-[greeter]
-background=$LOGIN_WALL_DIR/b1n-dark-3840x2160.jpg
-user-background=false
-theme-name=b1n-dark
-icon-theme-name=Papirus-Dark
-font-name=IBM Plex Sans 11
-xft-antialias=true
-xft-hintstyle=hintslight
-xft-rgba=rgb
-clock-format=%a %-d %b   %H:%M
-indicators=~host;~spacer;~clock;~spacer;~session;~language;~a11y;~power
-position=50%,center 50%,center
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+accent-color='yellow'
+font-name='IBM Plex Sans 11'
+clock-format='24h'
+clock-show-weekday=true
+show-battery-percentage=true
+
+[org/gnome/desktop/peripherals/touchpad]
+tap-to-click=true
+tap-and-drag=true
+
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
 CONF
-    chmod 0644 "$LOGIN_CONF"
-    if grep -qsE '^[[:space:]]*(theme-name|background)[[:space:]]*=' /etc/lightdm/lightdm-gtk-greeter.conf; then
-        warn "/etc/lightdm/lightdm-gtk-greeter.conf define tema/fundo e vence este arquivo; comente essas linhas para usar o b1n"
+    chmod 0644 "$GDM_CONF"
+    dconf update
+    if [[ -f /etc/X11/default-display-manager ]] && ! grep -q gdm /etc/X11/default-display-manager; then
+        warn "o gerenciador de login padrão é $(cat /etc/X11/default-display-manager); vale quando o GDM estiver em uso (sudo dpkg-reconfigure gdm3)"
     fi
-    if [[ -f /etc/X11/default-display-manager ]] && ! grep -q lightdm /etc/X11/default-display-manager; then
-        warn "o gerenciador de login padrão é $(cat /etc/X11/default-display-manager); o tema vale quando o LightDM estiver em uso (sudo dpkg-reconfigure lightdm)"
-    fi
-    ok "tela de login LightDM com o tema b1n e o mapa tático (vale no próximo login)"
+    ok "tela de login GDM escura, IBM Plex Sans, 24 h e toque para clicar (vale no próximo login)"
 }
 login_restore() {
-    rm -f "$LOGIN_CONF"
-    rm -rf "$LOGIN_WALL_DIR" "$LOGIN_THEME_DIR"
+    rm -f "$GDM_CONF"
+    if [[ -f "$GDM_PROFILE.b1n-created" ]]; then rm -f "$GDM_PROFILE" "$GDM_PROFILE.b1n-created"; fi
+    have dconf && dconf update 2>/dev/null || true
+    # tela de login das instalações antigas (LightDM)
+    rm -f /usr/share/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf
+    rm -rf /usr/share/backgrounds/b1n-dark /usr/share/themes/b1n-dark
 }
 
 # ------------------------------------------------------------- remoção ---

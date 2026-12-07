@@ -1,18 +1,17 @@
 # Ajustes por aplicativo (app overrides)
 
-O tema `b1n-dark` cobre automaticamente o Xfce (janelas xfwm4, painéis, notificações, terminal), os
+O tema `b1n-dark` cobre automaticamente o GNOME (Shell, barra, dock, notificações, terminal), os
 apps GTK 3 e GTK 4/libadwaita e os apps Qt (pelo qt5ct/qt6ct, com a paleta e as fontes b1n). Apps
 baseados em **Chromium/Electron/CEF** desenham a própria interface.
 
 > **Automatizado:** o item **Perfis visuais dos apps** da Central (ou `scripts/apply-app-profiles.sh`)
 > já aplica, com backup e reversão (`--restore`): VS Code (barra nativa, JetBrains Mono, paleta b1n),
-> Chrome (barra de título do sistema), Flameshot (âmbar/vermelho), Wireshark (JetBrains Mono) e
+> Chrome (tema GTK e abas na barra de título), Flameshot (âmbar/vermelho), Wireshark (JetBrains Mono) e
 > DBeaver (fonte do editor). Os passos abaixo cobrem o que ainda é manual (Discord, Spotify, tema GTK
 > do Chrome) ou servem para conferir/ajustar à mão.
 
 **Regra geral:** sempre que o app oferecer uma opção de *barra de título do sistema/nativa*, ative-a.
-A janela passa a ser decorada pelo xfwm4 com o tema b1n (cantos retos, borda de 1px, botões
-`— □ ×` à direita). Cantos arredondados **dentro** do conteúdo de apps Electron (abas, cartões, campos)
+A janela passa a ser decorada pelo GNOME (Mutter) com o tema b1n (botões `— □ ×` à direita). Cantos arredondados **dentro** do conteúdo de apps Electron (abas, cartões, campos)
 não podem ser removidos por tema do sistema.
 
 > Os menus de apps proprietários mudam com frequência. Se uma opção não estiver no lugar indicado,
@@ -23,11 +22,12 @@ não podem ser removidos por tema do sistema.
 ## Google Chrome (`.deb` oficial)
 
 > **Automático:** a etapa `browsers` e o perfil `chrome` já deixam o Chrome no tema **GTK**, que usa as cores
-> do tema GTK b1n-dark, e com a moldura do xfwm4. Os passos abaixo servem só para conferir ou ajustar.
+> do tema GTK b1n-dark, e com as abas na barra de título. Os passos abaixo servem só para conferir ou ajustar.
 
 1. Em `chrome://settings/appearance`:
-   - **Tema:** **GTK** (cores do tema GTK b1n-dark; padrão do b1n no Xfce).
-   - **Usar barra de título e bordas do sistema** ligado: a moldura passa a ser do xfwm4 e fica reta.
+   - **Tema:** **GTK** (cores do tema GTK b1n-dark; padrão do b1n no GNOME).
+   - **Usar barra de título e bordas do sistema** desligado: as abas ficam na barra de título, como nos
+     apps do GNOME (ligue se preferir a barra do sistema).
 2. Opcional: interface e páginas internas sempre escuras. Crie um lançador local com flags (sobrevive às
    atualizações do pacote):
 
@@ -49,8 +49,8 @@ sed 's|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --
 
 - **Tema:** em *Extensões e temas → Temas*, deixe **Sistema**. O Firefox desenha com as cores do GTK
   b1n-dark: grafite, acento âmbar e modo escuro.
-- **Barra de título:** *Personalizar barra de ferramentas → Barra de título* ligada. A janela ganha a
-  moldura reta do xfwm4.
+- **Barra de título:** *Personalizar barra de ferramentas → Barra de título* desligada: as abas ficam na
+  barra de título, como nos apps do GNOME.
 - **Cantos retos e aba atual com marcador âmbar:** vêm do `userChrome.css` (pasta `chrome/` do perfil),
   liberado pela opção `toolkit.legacyUserProfileCustomizations.stylesheets`.
 - **Fontes:** *Configurações → Geral → Fontes*: padrão *Sans Serif*, IBM Plex Sans, e monoespaçada JetBrains Mono.
@@ -62,7 +62,7 @@ Abra **Preferences: Open User Settings (JSON)** e acrescente:
 
 ```jsonc
 {
-  // moldura do sistema (xfwm4) → cantos retos e botões b1n
+  // barra de título do sistema → botões b1n
   "window.titleBarStyle": "native",
   "window.customTitleBarVisibility": "never",
   "window.menuBarVisibility": "classic",
@@ -133,7 +133,7 @@ Reinicie o VS Code depois de mudar `window.titleBarStyle`.
 
 - O Discord é um app Electron que, no Linux, normalmente desenha a própria barra de título. Se a sua versão
   oferecer a opção de **barra de título nativa/do sistema** (procure por "title bar" ou "barra de título" nas
-  configurações), ative-a e reinicie o app para usar a moldura reta do xfwm4.
+  configurações), ative-a e reinicie o app para usar a barra de título do sistema.
 - Tema: **Configurações de Usuário → Aparência → Escuro** (ou o tom mais escuro disponível, como
   *Midnight*), que fica mais próximo de `#121619`.
 - Fontes e escala: **Aparência → Escala da fonte** ou **Acessibilidade**.
@@ -212,7 +212,7 @@ drawColor=#d0505a
 ## Apps GTK com CSD (headerbar)
 
 Apps GTK com headerbar (CSD) recebem `border-radius: 0` pelo tema e por `~/.config/gtk-3.0/gtk.css`.
-Para um app GTK 3 que você prefere com a barra do xfwm4, o pacote `gtk3-nocsd` (se disponível na sua
+Para um app GTK 3 que você prefere com a barra do sistema, o pacote `gtk3-nocsd` (se disponível na sua
 versão do Debian) remove a CSD:
 
 ```bash

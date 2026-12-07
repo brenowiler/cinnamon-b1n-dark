@@ -2,11 +2,11 @@
 # ==========================================================================
 # b1n dark — instalação completa (aplicativos + tema), em fases.
 #
-#   Fase 0  Pré-verificação   Debian 13, sessão Xfce, sudo, internet,
+#   Fase 0  Pré-verificação   Debian 13, sessão GNOME, sudo, internet,
 #                             disco. Para aqui se algo impedir a instalação.
 #   Fase 1  Sistema e apps    apt update/full-upgrade, pacotes base, Flatpak,
-#                             aplicativos, políticas dos navegadores, LightDM
-#   Fase 2  Tema              GTK, fontes, ícones, Qt, Flatpak, Xfce
+#                             aplicativos, políticas dos navegadores, GDM
+#   Fase 2  Tema              GTK, fontes, ícones, Qt, Flatpak, GNOME Shell
 #                             (janelas, painéis, terminal, layout macOS)
 #   Fase 3  Perfis dos apps   Firefox, Chrome, VS Code, Flameshot…
 #   Fase 4  Conferência       verify.sh: cada item com OK / AVISO / FALHA
@@ -75,24 +75,23 @@ preflight() {
     elif [[ "$id" == debian ]]; then pre_warn "Debian ${ver:-testing/sid}: o projeto é testado no 13"
     else pre_warn "sistema '${id:-?}': o projeto é feito para o Debian 13"; fi
 
-    if [[ "${XDG_CURRENT_DESKTOP:-}" == *XFCE* ]] && xfconf-query -c xsettings -l >/dev/null 2>&1; then
-        pv="$(timeout 5 xfce4-session --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
+    if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && have dconf && dconf read /org/gnome/desktop/interface/gtk-theme >/dev/null 2>&1; then
+        pv="$(timeout 5 gnome-shell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -1)"
         case "$pv" in
-            4.18*|4.2*) pre_ok "sessão Xfce $pv (${XDG_SESSION_TYPE:-x11})" ;;
-            *) pre_warn "Xfce ${pv:-?}: o tema foi feito para o Xfce 4.18/4.20" ;;
+            4[6-9]*|5*) pre_ok "sessão GNOME $pv (${XDG_SESSION_TYPE:-?})" ;;
+            *) pre_warn "GNOME ${pv:-?}: o tema foi feito para o GNOME 46–48" ;;
         esac
-        [[ "${XDG_SESSION_TYPE:-}" == wayland ]] && pre_warn "sessão Wayland do Xfce é experimental: use a sessão X11 (padrão)"
+    elif [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]]; then
+        pre_block "dconf não respondeu: sudo apt install dconf-cli"
     else
-        pre_block "rode dentro de uma sessão Xfce (agora: ${XDG_CURRENT_DESKTOP:-sem sessão gráfica}); painéis e janelas precisam do xfconf em execução"
+        pre_block "rode dentro de uma sessão GNOME (agora: ${XDG_CURRENT_DESKTOP:-sem sessão gráfica}); barra e dock precisam do GNOME Shell em execução"
     fi
 
     have python3 && pre_ok "python3" || pre_block "python3 ausente: sudo apt install python3"
     have curl && pre_ok "curl" || { [[ $DO_APPS -eq 1 ]] && pre_warn "curl ausente: será instalado na fase 1" || pre_block "curl ausente: sudo apt install curl"; }
-    if have xfconf-query; then pre_ok "xfconf-query"
-    else pre_block "xfconf-query ausente: sudo apt install xfconf"; fi
-    if compgen -G "/usr/lib/*/xfce4/panel/plugins/libdocklike.so" >/dev/null; then pre_ok "dock (xfce4-docklike-plugin)"
-    elif [[ $DO_APPS -eq 1 ]]; then pre_warn "xfce4-docklike-plugin ausente: será instalado na fase 1"
-    else pre_warn "xfce4-docklike-plugin ausente: a dock usa lançadores + lista de tarefas"; fi
+    if [[ -f /usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/metadata.json ]]; then pre_ok "dock (Dash to Dock)"
+    elif [[ $DO_APPS -eq 1 ]]; then pre_warn "Dash to Dock ausente: será instalado na fase 1"
+    else pre_warn "Dash to Dock ausente: sudo apt install gnome-shell-extension-dashtodock"; fi
 
     local avail
     avail="$(df -BG --output=avail / 2>/dev/null | tail -1 | tr -dc 0-9)"
@@ -125,11 +124,11 @@ preflight() {
 plan() {
     step "Plano"
     if [[ $DO_APPS -eq 1 ]]; then
-        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, LightDM${SKIP:+ (pulando: $SKIP)}"
+        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, GDM${SKIP:+ (pulando: $SKIP)}"
     else
         echo "  1. Sistema e apps: pulada (--skip-apps)"
     fi
-    echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, Xfce, layout $LAYOUT"
+    echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, GNOME Shell, layout $LAYOUT"
     echo "  3. Perfis: Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver"
     echo "  4. Conferência"
     echo "  Log completo: $B1N_LOG_FILE"
@@ -157,7 +156,7 @@ apps_args=(--target-user "${USER:-$(id -un)}")
 if [[ $DO_APPS -eq 1 ]]; then
     phase 1 "Sistema e aplicativos" sudo env B1N_LOG_FILE="$B1N_LOG_FILE" B1N_COLOR="${B1N_COLOR:-}" \
         bash "$ROOT/scripts/setup-apps.sh" "${apps_args[@]}"
-    hash -r   # comandos recém-instalados (kwriteconfig6, flatpak…)
+    hash -r   # comandos recém-instalados (gnome-extensions, flatpak…)
 fi
 phase 2 "Tema" bash "$ROOT/scripts/install.sh" --no-root --no-profiles --layout "$LAYOUT" --icons "$ICONS"
 phase 3 "Perfis dos apps" bash "$ROOT/scripts/apply-app-profiles.sh"
@@ -172,12 +171,12 @@ for t in "${PH_ORDER[@]}"; do
 done
 echo
 if [[ ${#failed[@]} -eq 0 ]]; then
-    ok "tudo instalado e o visual já recarregado nesta sessão."
-    log "para concluir (apps Qt, grupos, Flatpak, toque no Firefox), saia e entre de novo."
-    if [[ $YES -eq 0 && -t 0 ]] && have xfce4-session-logout && [[ -n "${DISPLAY:-}" ]]; then
+    ok "tudo instalado."
+    log "para concluir (barra suspensa e dock do Shell, apps Qt, grupos, Flatpak), saia e entre de novo."
+    if [[ $YES -eq 0 && -t 0 ]] && have gnome-session-quit && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
         read -r -p "  Sair da sessão agora? Salve o que estiver aberto antes. [s/N] " ans || ans=""
         case "${ans,,}" in
-            s|sim|y|yes) xfce4-session-logout --logout >/dev/null 2>&1 || warn "não deu para sair: use o menu → Sair" ;;
+            s|sim|y|yes) gnome-session-quit --logout --no-prompt >/dev/null 2>&1 || warn "não deu para sair: use o menu ⏻ → Sair" ;;
         esac
     fi
     exit 0

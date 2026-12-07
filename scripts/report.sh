@@ -6,7 +6,7 @@
 #
 # Junta: dados do sistema e da sessão, a conferência (verify.sh), os logs
 # das últimas execuções (seus e os da parte root), o log da Central e as
-# configuração do Xfce (painéis, xsettings, xfwm4) e erros da sessão X. Grava em ~/b1n-dark-relatorio-*.txt.
+# configuração do GNOME (dconf, extensões) e erros do Shell. Grava em ~/b1n-dark-relatorio-*.txt.
 # Não envia nada: confira o arquivo e mande-o por onde preferir.
 # ==========================================================================
 set -uo pipefail
@@ -59,27 +59,28 @@ dump_log() { # arquivo
     cat "$B1N_STATE_DIR/install.env" 2>/dev/null || echo "install.env ausente"
     ls -la "$B1N_STATE_DIR" "$B1N_STATE_DIR/backup" 2>/dev/null
 
-    title "Xfce: painéis, aparência e janelas (xfconf)"
-    if have xfconf-query; then
-        for ch in xfce4-panel xsettings xfwm4 xfce4-notifyd; do
-            echo "--- $ch"; xfconf-query -c "$ch" -lv 2>/dev/null | head -n 150 || echo "(indisponível)"
+    title "GNOME: aparência, Shell, dock e energia (dconf)"
+    if have dconf; then
+        for t in /org/gnome/desktop/interface/ /org/gnome/desktop/wm/preferences/ /org/gnome/shell/ \
+                 /org/gnome/mutter/ /org/gnome/desktop/background/ /org/gnome/settings-daemon/plugins/power/ \
+                 /org/gnome/desktop/peripherals/touchpad/; do
+            echo "--- $t"; dconf dump "$t" 2>/dev/null | grep -v '^app-picker-layout=' | head -n 150
         done
-        echo "--- xfce4-desktop (fundo)"; xfconf-query -c xfce4-desktop -lv 2>/dev/null | grep -E 'last-image|image-style|desktop-icons' | head -n 30
     else
-        echo "(xfconf-query ausente)"
+        echo "(dconf ausente)"
     fi
-    echo; echo "arquivos dos plugins do painel:"; ls -la "${XDG_CONFIG_HOME:-$HOME/.config}/xfce4/panel" 2>/dev/null
-    for f in "${XDG_CONFIG_HOME:-$HOME/.config}"/xfce4/panel/docklike-*.rc; do [[ -f "$f" ]] && { echo "--- $f"; cat "$f"; }; done
-    echo; echo "processos da sessão:"; pgrep -a -u "$EUID" -x 'xfce4-session|xfwm4|xfce4-panel|xfdesktop|xfsettingsd|xfconfd|xfce4-notifyd' 2>/dev/null
+    echo; echo "extensões:"; gnome-extensions list --details 2>/dev/null | head -n 120 || echo "(gnome-extensions ausente)"
+    echo; echo "tema do Shell:"; ls -la "$HOME/.themes/b1n-dark/gnome-shell" 2>/dev/null
 
-    title "Erros da sessão X (~/.xsession-errors, últimas linhas)"
-    tail -n 150 "$HOME/.xsession-errors" 2>/dev/null || echo "(sem ~/.xsession-errors)"
+    title "Erros do GNOME Shell (journal, última hora)"
+    journalctl --user -b --since "-1h" --no-pager 2>/dev/null | grep -iE 'gnome-shell|JS ERROR|extension' | tail -n 150 \
+        || echo "(journal indisponível)"
 
     title "Repositórios APT configurados"
     ls -1 /etc/apt/sources.list.d/ 2>/dev/null
     title "Pacotes relevantes"
-    dpkg-query -W -f='${Package} ${Version} ${Status}\n' xfce4-session xfce4-panel xfwm4 xfdesktop4 xfconf \
-        xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin lightdm lightdm-gtk-greeter \
+    dpkg-query -W -f='${Package} ${Version} ${Status}\n' gnome-shell gnome-shell-extensions mutter gdm3 \
+        gnome-shell-extension-dashtodock gnome-shell-extension-appindicator gnome-terminal dconf-cli \
         qt5ct qt6ct firefox-esr google-chrome-stable flatpak \
         fonts-ibm-plex fonts-jetbrains-mono papirus-icon-theme python3-gi 2>/dev/null
 } > "$OUT" 2>&1

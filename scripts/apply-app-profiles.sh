@@ -8,8 +8,8 @@
 #
 # Perfis: vscode chrome firefox flameshot wireshark dbeaver
 #   chrome   Chrome e Chromium: tema GTK (b1n-dark), esquema de cores do
-#            sistema e moldura do xfwm4, em todos os perfis
-#   firefox  tema do sistema (GTK b1n-dark), barra do xfwm4, diálogos GTK,
+#            sistema e barra de abas na barra de título, em todos os perfis
+#   firefox  tema do sistema (GTK b1n-dark), abas na barra de título,
 #            fontes b1n e userChrome com cantos retos, em todos os perfis
 #            (cria o perfil padrão se o Firefox nunca foi aberto)
 # Cada arquivo é salvo uma única vez antes da 1ª alteração (uninstall restaura).
@@ -100,10 +100,10 @@ p_chrome() {
         f="${spec#*|}"
         "${PT[@]}" json-set "$f" extensions.theme.system_theme "$sys"
         "${PT[@]}" json-set "$f" browser.theme.color_scheme2 0
-        "${PT[@]}" json-set "$f" browser.custom_chrome_frame false
+        "${PT[@]}" json-set "$f" browser.custom_chrome_frame true
         n=$((n + 1))
     done <<<"$files"
-    ok "Chrome: tema $([[ $sys == 2 ]] && echo 'Qt' || echo 'GTK (b1n-dark)'), modo do sistema e moldura do sistema ($n perfil(is))"
+    ok "Chrome: tema $([[ $sys == 2 ]] && echo 'Qt' || echo 'GTK (b1n-dark)'), modo do sistema e abas na barra de título ($n perfil(is))"
 }
 
 # ------------------------------------------------------------- Firefox ---
@@ -160,7 +160,7 @@ p_firefox() {
         write_block "$d/chrome/userChrome.css" "$ROOT/configs/apps/firefox-userChrome.css"
         n=$((n + 1))
     done <<<"$profiles"
-    ok "Firefox: tema do sistema, barra do xfwm4, diálogos GTK, IBM Plex/JetBrains Mono e cantos retos ($n perfil(is))"
+    ok "Firefox: tema do sistema, abas na barra de título, IBM Plex/JetBrains Mono e cantos retos ($n perfil(is))"
     if firefox_running; then log "  o Firefox está aberto: vale ao reiniciá-lo"; fi
 }
 
@@ -210,53 +210,61 @@ p_flameshot() {
 }
 
 # ---------------------------------------------- Print Screen → Flameshot ---
-# No Xfce, Print abre o xfce4-screenshooter (atalhos do teclado, xfconf).
-# O perfil põe o Flameshot nas teclas; os valores anteriores ficam em
-# $B1N_STATE_DIR/flameshot-keys.backup e o --restore os devolve.
-FS_CH=xfce4-keyboard-shortcuts
+# No GNOME, Print abre a captura do Shell. O perfil tira Print e Shift+Print
+# do Shell e cria atalhos personalizados para o Flameshot (o mesmo caminho de
+# Configurações → Teclado → Atalhos personalizados). Os valores anteriores
+# ficam em $B1N_STATE_DIR/flameshot-keys.backup e o --restore os devolve.
 FS_BACKUP="$B1N_STATE_DIR/flameshot-keys.backup"
-# tecla|comando
-FS_BINDINGS=("Print|flameshot gui" "<Shift>Print|flameshot full --clipboard")
+FS_MK=/org/gnome/settings-daemon/plugins/media-keys
+FS_SHELL=/org/gnome/shell/keybindings
+# nome|tecla|comando
+FS_BINDINGS=("b1n-flameshot-area|Print|flameshot gui" "b1n-flameshot-full|<Shift>Print|flameshot full --clipboard")
 
 flameshot_keys() {
-    have xfconf-query || return 0
-    xfconf-query -c "$FS_CH" -l >/dev/null 2>&1 || { log "  Print Screen: xfconf indisponível (rode dentro do Xfce)"; return 0; }
+    have dconf || return 0
+    dconf read /org/gnome/desktop/interface/gtk-theme >/dev/null 2>&1 || { log "  Print Screen: dconf indisponível (rode dentro do GNOME)"; return 0; }
     mkdir -p "$B1N_STATE_DIR"
-    local b key cmd cur
+    local k b name key cmd list
     if [[ ! -f "$FS_BACKUP" ]]; then
         : > "$FS_BACKUP"
-        for b in "${FS_BINDINGS[@]}"; do
-            key="${b%%|*}"
-            if cur="$(xfconf-query -c "$FS_CH" -p "/commands/custom/$key" 2>/dev/null)"; then
-                printf '%s\t%s\n' "$key" "$cur" >> "$FS_BACKUP"
-            else
-                printf '%s\t@ausente\n' "$key" >> "$FS_BACKUP"
-            fi
+        for k in "$FS_SHELL/show-screenshot-ui" "$FS_SHELL/screenshot" "$FS_MK/custom-keybindings"; do
+            printf '%s\t%s\n' "$k" "$(dconf read "$k" 2>/dev/null || true)" >> "$FS_BACKUP"
         done
     fi
+    dconf write "$FS_SHELL/show-screenshot-ui" "['<Ctrl><Shift>Print']"
+    dconf write "$FS_SHELL/screenshot" "@as []"
+    list="$(dconf read "$FS_MK/custom-keybindings" 2>/dev/null || true)"
     for b in "${FS_BINDINGS[@]}"; do
-        IFS='|' read -r key cmd <<< "$b"
-        xfconf-query -c "$FS_CH" -p "/commands/custom/$key" -n -t string -s "$cmd" 2>/dev/null \
-            || xfconf-query -c "$FS_CH" -p "/commands/custom/$key" -s "$cmd"
+        IFS='|' read -r name key cmd <<< "$b"
+        local path="$FS_MK/custom-keybindings/$name/"
+        dconf write "${path}name" "'Flameshot ($key)'"
+        dconf write "${path}binding" "'$key'"
+        dconf write "${path}command" "'$cmd'"
+        list="$(python3 - "$list" "$path" <<'PY'
+import ast, sys
+s = sys.argv[1].strip()
+if s.startswith('@as'): s = s[3:].strip()
+try: l = list(ast.literal_eval(s)) if s else []
+except Exception: l = []
+if sys.argv[2] not in l: l.append(sys.argv[2])
+print('[' + ', '.join(repr(x) for x in l) + ']')
+PY
+)"
     done
-    xfconf-query -c "$FS_CH" -p /commands/custom/override -n -t bool -s true 2>/dev/null \
-        || xfconf-query -c "$FS_CH" -p /commands/custom/override -s true 2>/dev/null || true
-    ok "Print Screen → Flameshot (selecionar área) · Shift+Print → tela inteira"
+    dconf write "$FS_MK/custom-keybindings" "$list"
+    ok "Print Screen → Flameshot (selecionar área) · Shift+Print → tela inteira · Ctrl+Shift+Print → captura do GNOME"
 }
 
 flameshot_keys_restore() {
-    [[ -f "$FS_BACKUP" ]] && have xfconf-query || return 0
-    local k v
+    [[ -f "$FS_BACKUP" ]] && have dconf || return 0
+    local k v b
+    for b in "${FS_BINDINGS[@]}"; do dconf reset -f "$FS_MK/custom-keybindings/${b%%|*}/"; done
     while IFS=$'\t' read -r k v; do
         [[ -n "$k" ]] || continue
-        if [[ "$v" == "@ausente" ]]; then
-            xfconf-query -c "$FS_CH" -p "/commands/custom/$k" -r 2>/dev/null || true
-        else
-            xfconf-query -c "$FS_CH" -p "/commands/custom/$k" -s "$v" 2>/dev/null || true
-        fi
+        if [[ -z "$v" ]]; then dconf reset "$k"; else dconf write "$k" "$v"; fi
     done < "$FS_BACKUP"
     rm -f "$FS_BACKUP"
-    ok "Print Screen devolvido ao capturador do Xfce"
+    ok "Print Screen devolvido à captura do GNOME"
 }
 
 p_wireshark() {

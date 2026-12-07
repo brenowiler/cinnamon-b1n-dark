@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — instalador do tema para Xfce (Debian 13). Idempotente.
+# b1n dark — instalador do tema para GNOME (Debian 13). Idempotente.
 #
 # Uso: scripts/install.sh [opções]
 #
 #   --with-apps     antes do tema, roda scripts/setup-apps.sh (atualização do
 #                   sistema, Flatpak + Flathub, aplicativos e tela de login)
 #   --layout MODO   mac (padrão: barra fina no topo + dock embaixo)
-#                   ou keep (mantém os painéis do Xfce como estão)
+#                   ou keep (mantém a dock e os favoritos como estão)
 #   --no-layout     o mesmo que --layout keep
 #   --icons TEMA    kora (padrão: Kora, pastas azuis), kora-grey (Kora com
 #                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
 #                   petróleo), nordzy (pastas azul Nord) ou papirus
-#   --no-xfce       não aplica janelas, painéis, terminal e fundo do Xfce
+#   --no-gnome      não aplica Shell, dock, terminal e fundo do GNOME
 #   --no-wallpaper  mantém o papel de parede atual
-#   --keep-power    não mexe na energia (suspensão, tampa, tela)
+#   --keep-power    não mexe na energia (suspensão, tela)
 #   --no-flatpak    não aplica overrides do Flatpak
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos apps Flatpak
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
@@ -22,7 +22,7 @@
 #                   que executa a parte de sistema via pkexec)
 #   -h, --help      mostra esta ajuda
 #
-# Rode como seu usuário, dentro da sessão Xfce (o sudo é pedido só quando
+# Rode como seu usuário, dentro da sessão GNOME (o sudo é pedido só quando
 # necessário). Pode ser executado várias vezes: sempre converge para o mesmo
 # estado. Reverter: scripts/uninstall.sh
 # ==========================================================================
@@ -32,13 +32,13 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 WITH_APPS=0
-DO_XFCE=1
+DO_GNOME=1
 DO_FLATPAK=1
 DO_PROFILES=1
 NO_ROOT=0
 LAYOUT="${LAYOUT:-mac}"
 ICONS="${ICONS:-kora}"
-XFCE_ARGS=()
+GNOME_ARGS=()
 B1N_ARGS=("$@")
 
 usage() { sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; }
@@ -49,9 +49,9 @@ while [[ $# -gt 0 ]]; do
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
-        --no-xfce|--no-plasma) DO_XFCE=0 ;;
-        --no-wallpaper) XFCE_ARGS+=(--no-wallpaper) ;;
-        --keep-power)   XFCE_ARGS+=(--keep-power) ;;
+        --no-gnome|--no-xfce|--no-plasma) DO_GNOME=0 ;;
+        --no-wallpaper) GNOME_ARGS+=(--no-wallpaper) ;;
+        --keep-power)   GNOME_ARGS+=(--keep-power) ;;
         --no-flatpak)   DO_FLATPAK=0 ;;
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-profiles)  DO_PROFILES=0 ;;
@@ -75,8 +75,8 @@ run_part() { # nome comando...
     if "$@"; then PART[$name]=ok; else PART[$name]="FALHOU ($?)"; warn "$name falhou; seguindo com o resto"; fi
 }
 check_debian
-if [[ "${XDG_CURRENT_DESKTOP:-}" != *XFCE* ]]; then
-    warn "Sessão atual não é Xfce (${XDG_CURRENT_DESKTOP:-desconhecida}): painéis e janelas do Xfce valem quando você entrar nele."
+if [[ "${XDG_CURRENT_DESKTOP:-}" != *GNOME* ]]; then
+    warn "Sessão atual não é GNOME (${XDG_CURRENT_DESKTOP:-desconhecida}): barra e dock do GNOME valem quando você entrar nele."
 fi
 
 ROOT="$B1N_PROJECT_ROOT"
@@ -118,7 +118,7 @@ fi
 
 # ------------------------------------------------------- 3. tema GTK ---
 # Apps GTK (Firefox, Chrome, GIMP, apps GNOME e Flatpak) com o mesmo visual.
-step "Tema GTK 3/4 e xfwm4"
+step "Tema GTK 3/4 e GNOME Shell"
 mkdir -p "$HOME/.themes"
 tmp="$(mktemp -d "$HOME/.themes/.b1n-XXXXXX")"
 cp -a "$SRC_THEME/." "$tmp/"
@@ -135,13 +135,13 @@ if have fc-cache; then fc-cache -f >/dev/null 2>&1 || true; fi
 
 # --------------------------------------------- 5. CSS de usuário GTK ---
 step "CSS de usuário GTK 3/4 (cantos retos + paleta)"
-write_block "$CFG/gtk-3.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css" "$ROOT/configs/gtk/xfce-panel.css"
+write_block "$CFG/gtk-3.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css"
 write_block "$CFG/gtk-4.0/gtk.css" "$ROOT/configs/gtk/sharp-corners.css" "$ROOT/configs/gtk/libadwaita-vars.css"
 for v in gtk-3.0 gtk-4.0; do
     rm -rf "${CFG:?}/${v:?}/b1n-assets"
     cp -r "$ROOT/configs/gtk/b1n-assets" "$CFG/$v/b1n-assets"
 done
-ok "$CFG/gtk-3.0/gtk.css (inclui painel do Xfce) · $CFG/gtk-4.0/gtk.css"
+ok "$CFG/gtk-3.0/gtk.css · $CFG/gtk-4.0/gtk.css"
 
 # -------------------------------------------- 5b. apps Qt 5 e Qt 6 ---
 # qt5ct/qt6ct com a paleta b1n (21 papéis), fontes explícitas e QSS reto.
@@ -162,8 +162,10 @@ install_qtct() { # $1 qt5ct|qt6ct  $2 fonte geral  $3 fonte fixa
 install_qtct qt5ct "IBM Plex Sans,10,-1,5,50,0,0,0,0,0" "JetBrains Mono,10,-1,5,50,0,0,0,0,0"
 install_qtct qt6ct "IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 have qt5ct || have qt6ct || warn "qt5ct/qt6ct não instalados: rode a etapa 'base' (setup-apps.sh) para os apps Qt seguirem o tema."
-write_shell_block "$HOME/.xsessionrc" "$ROOT/configs/session/xsessionrc.sh"
-ok "QT_QPA_PLATFORMTHEME=qt5ct a partir do próximo login (~/.xsessionrc)"
+install -Dm0644 "$ROOT/configs/session/environment.conf" "$CFG/environment.d/90-b1n-dark.conf"
+# instalações antigas (Xfce) usavam o ~/.xsessionrc
+if [[ -f "$HOME/.xsessionrc" ]]; then strip_shell_block "$HOME/.xsessionrc"; fi
+ok "QT_QPA_PLATFORMTHEME=qt5ct a partir do próximo login (~/.config/environment.d)"
 
 # ------------------------------------------------------ 6. ícones ---
 # Papirus-Dark derivado no HOME (alternativa ao Nordzy): só aponta os nomes
@@ -327,7 +329,7 @@ build_kora() { # $1 kora | kora-grey
     sed -i -e "s/^Name=.*/Name=b1n Kora/" -e "s/^Inherits=.*/Inherits=Papirus-Dark,Adwaita,hicolor/" \
         -e "s/^Comment=.*/Comment=Kora $KORA_VERSION (b1n dark)/" "$tmp/b1n-Kora/index.theme"
     # apelidos para nomes de ícone que os pacotes do Debian usam
-    for a in dbeaver-ce:dbeaver xfce4-terminal:org.xfce.terminal xfce-settings-manager:org.xfce.settings.manager; do
+    for a in dbeaver-ce:dbeaver gnome-terminal:org.gnome.Terminal; do
         if [[ -e "$tmp/b1n-Kora/apps/scalable/${a#*:}.svg" && ! -e "$tmp/b1n-Kora/apps/scalable/${a%%:*}.svg" ]]; then
             ln -s "${a#*:}.svg" "$tmp/b1n-Kora/apps/scalable/${a%%:*}.svg"
         fi
@@ -383,9 +385,8 @@ if [[ -n "${ICON_THEME:-}" ]]; then
 fi
 
 # ------------------------------------------ 7. padrão GTK (settings) ---
-# No Xfce os apps GTK seguem as xsettings (apply-xfce.sh); settings.ini e
-# GSettings cobrem o que não lê xsettings: GTK 4/libadwaita, Flatpak, apps
-# abertos fora da sessão e o portal de configurações.
+# No GNOME os apps GTK seguem o GSettings (apply-gnome.sh); settings.ini
+# cobre apps abertos fora da sessão e alguns Flatpak.
 step "Padrão GTK (settings.ini e GSettings)"
 PT=(python3 "$ROOT/scripts/lib/profile_tools.py")
 for v in gtk-3.0 gtk-4.0; do
@@ -394,7 +395,7 @@ for v in gtk-3.0 gtk-4.0; do
     "${PT[@]}" ini-set "$ini" Settings gtk-theme-name "$B1N_THEME_NAME"
     "${PT[@]}" ini-set "$ini" Settings gtk-icon-theme-name "${ICON_THEME:-Papirus-Dark}"
     "${PT[@]}" ini-set "$ini" Settings gtk-font-name "IBM Plex Sans 10"
-    "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "icon:minimize,maximize,close"
+    "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "appmenu:minimize,maximize,close"
     "${PT[@]}" ini-set "$ini" Settings gtk-application-prefer-dark-theme 1
     ok "$ini"
 done
@@ -437,10 +438,10 @@ elif [[ $DO_FLATPAK -eq 1 ]]; then
     log "Flatpak não instalado; overrides ignorados (use --with-apps para instalar)."
 fi
 
-# ---------------------------------------------------------- 9. Xfce ---
-if [[ $DO_XFCE -eq 1 ]]; then
-    run_part "Xfce (janelas, painéis, terminal, fundo)" \
-        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-xfce.sh" --layout "$LAYOUT" "${XFCE_ARGS[@]}"
+# --------------------------------------------------------- 9. GNOME ---
+if [[ $DO_GNOME -eq 1 ]]; then
+    run_part "GNOME (Shell, dock, terminal, fundo)" \
+        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-gnome.sh" --layout "$LAYOUT" "${GNOME_ARGS[@]}"
 fi
 
 # ------------------------------------------------ 10. perfis de apps ---
@@ -473,9 +474,9 @@ done
 echo
 if [[ ${#FAILED_PARTS[@]} -eq 0 ]]; then
     cat <<MSG
-  Tema b1n dark instalado no Xfce.
-  • Saia e entre de novo na sessão (apps abertos, grupo wireshark e Flatpak).
-  • Layout: $( [[ $LAYOUT == mac ]] && printf 'barra no topo + dock embaixo' || printf 'painéis mantidos' ) · mudar: scripts/apply-xfce.sh --layout mac|keep
+  Tema b1n dark instalado no GNOME.
+  • Saia e entre de novo na sessão (extensões do Shell, apps abertos, grupo wireshark e Flatpak).
+  • Layout: $( [[ $LAYOUT == mac ]] && printf 'barra suspensa no topo + dock embaixo' || printf 'dock mantida' ) · mudar: scripts/apply-gnome.sh --layout mac|keep
   • Conferir tudo: ./b1n-dark-installer --check
   • Reverter tudo: scripts/uninstall.sh
 MSG

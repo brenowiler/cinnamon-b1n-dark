@@ -4,7 +4,7 @@
 #
 #   dist/b1n-dark-installer_VERSÃO_all.deb   pacote Debian: instala em
 #        /opt/b1n-dark, comando b1n-dark-installer e atalho "Central b1n"
-#        no menu do Xfce
+#        no menu do GNOME
 #   dist/b1n-dark-installer-VERSÃO.run       executável autoextraível: não
 #        instala nada no sistema; extrai em um diretório temporário e abre
 #        a Central (aceita as mesmas opções do lançador, ex.: --full)
@@ -28,7 +28,7 @@ mkdir -p "$DIST"
 # Árvore da aplicação (só o necessário em tempo de execução).
 APP="$WORK/app"
 mkdir -p "$APP"
-cp -a "$ROOT/themes" "$ROOT/xfce" "$ROOT/configs" "$ROOT/scripts" "$ROOT/installer" \
+cp -a "$ROOT/themes" "$ROOT/gnome" "$ROOT/configs" "$ROOT/scripts" "$ROOT/installer" \
       "$ROOT/b1n-dark-installer" "$ROOT/VERSION" "$ROOT/LICENSE" "$ROOT/README.md" "$APP/"
 rm -f "$APP/scripts/build-dist.sh"
 find "$APP" -name '__pycache__' -prune -exec rm -rf {} +
@@ -53,11 +53,11 @@ Priority: optional
 Architecture: all
 Installed-Size: $SIZE
 Depends: bash, python3, python3-gi, gir1.2-gtk-3.0, pkexec | policykit-1, fontconfig, libglib2.0-bin
-Recommends: fonts-ibm-plex, fonts-jetbrains-mono, xfce4-docklike-plugin, xfce4-whiskermenu-plugin, qt6ct, flatpak
-Suggests: task-xfce-desktop
+Recommends: fonts-ibm-plex, fonts-jetbrains-mono, gnome-shell-extensions, gnome-shell-extension-dashtodock, gnome-shell-extension-appindicator, dconf-cli, qt6ct, flatpak
+Suggests: task-gnome-desktop
 Maintainer: b1n dark <noreply@localhost>
-Description: Central de Instalação do tema b1n dark para Debian Xfce
- Loja gráfica que instala o tema b1n dark (xfwm4, painéis do Xfce,
+Description: Central de Instalação do tema b1n dark para Debian GNOME
+ Loja gráfica que instala o tema b1n dark (GNOME Shell, barra e dock,
  GTK 3/4, libadwaita, Qt e Flatpak), perfis visuais dos aplicativos
  e um catálogo de aplicativos (Chrome, VS Code, DBeaver, Wireshark, Discord,
  Spotify e outros), item a item ou em uma instalação completa.

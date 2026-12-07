@@ -327,7 +327,7 @@ class Installer(Gtk.Application):
 
         hb = Gtk.HeaderBar(show_close_button=True)
         hb.set_title(APP_TITLE)
-        hb.set_subtitle("tema e aplicativos · Xfce")
+        hb.set_subtitle("tema e aplicativos · GNOME")
         self.search = Gtk.SearchEntry(placeholder_text="Buscar no catálogo")
         self.search.set_size_request(280, -1)
         self.search.connect("search-changed", self.on_search)
@@ -704,7 +704,7 @@ class Installer(Gtk.Application):
         for iid, item in self.items.items():
             # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam
             if iid in ("system", "theme", "profiles") or not self.status.get(iid):
-                if iid == "login" and not shutil.which("lightdm"):
+                if iid == "login" and not (shutil.which("gdm3") or os.path.exists("/usr/sbin/gdm3")):
                     continue
                 self.queue[iid] = "install"
         self.after_queue()

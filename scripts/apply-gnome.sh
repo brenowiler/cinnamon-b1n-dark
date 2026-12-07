@@ -1,0 +1,421 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# b1n dark — aplica o visual no GNOME 46–48 (Debian 13, Wayland ou X11).
+#
+#   apply-gnome.sh                 tema + layout (barra suspensa + dock)
+#   apply-gnome.sh --layout keep   só o tema; dock e favoritos ficam como estão
+#   apply-gnome.sh --restore       volta tudo ao estado anterior
+#   apply-gnome.sh --keep-power    não mexe na energia (suspensão, tela)
+#   apply-gnome.sh --no-wallpaper  não troca o papel de parede
+#
+# Tema: GTK b1n-dark, tema do GNOME Shell b1n-dark (barra superior suspensa
+# a 8 px das bordas, cantos retos, na disposição do Flat Remix GNOME: áreas
+# de trabalho à esquerda · data e hora no centro abrindo notificações e
+# calendário · ícones de sistema à direita), modo escuro, destaque âmbar,
+# fontes IBM Plex Sans / JetBrains Mono, ícones, GNOME Terminal com a paleta
+# b1n, Arquivos em lista e o mapa tático de fundo.
+#
+# Layout: dock (Dash to Dock) embaixo, translúcida, quadrada, ícones juntos,
+# que se esconde quando uma janela encosta; ícones de bandeja (AppIndicator).
+#
+# Tudo é gravado pelo dconf (o mesmo caminho das Configurações). Antes da
+# primeira mudança, as árvores tocadas são salvas em
+# ~/.local/state/b1n-dark/backup/ e o --restore as devolve.
+#
+# Energia (notebook): nunca suspende por inatividade e a tela não apaga nem
+# bloqueia sozinha (a tampa fica na etapa "power" do setup-apps.sh).
+#
+# Variáveis: ICON_THEME (padrão: o instalado pelo install.sh, senão Papirus-Dark)
+# ==========================================================================
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib/common.sh
+source "$ROOT/scripts/lib/common.sh"
+
+ACTION=apply
+B1N_ARGS=("$@")
+LAYOUT=mac
+DO_WALLPAPER=1
+DO_POWER=1
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --restore)      ACTION=restore ;;
+        --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
+        --no-layout)    LAYOUT=keep ;;
+        --no-wallpaper) DO_WALLPAPER=0 ;;
+        --keep-power)   DO_POWER=0 ;;
+        -h|--help)      sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) die "Opção desconhecida: $1" ;;
+    esac
+    shift
+done
+[[ $LAYOUT == mac || $LAYOUT == keep ]] || die "--layout aceita mac ou keep."
+[[ $EUID -ne 0 ]] || die "Execute como seu usuário, não como root."
+b1n_log_start "gnome-$ACTION" "${B1N_ARGS[@]}"
+
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+WALL_SRC="$ROOT/gnome/wallpaper"
+WALL_DIR="$DATA/backgrounds/b1n-dark"
+EXT_UUID="b1n-dark@b1n-dark"
+EXT_SRC="$ROOT/gnome/extension/$EXT_UUID"
+EXT_DIR="$DATA/gnome-shell/extensions/$EXT_UUID"
+STATE_LAYOUT="$B1N_STATE_DIR/gnome-layout"
+
+# árvores do dconf que este script altera (cada uma é salva uma vez)
+DCONF_TREES=(
+    "desktop:/org/gnome/desktop/"
+    "shell:/org/gnome/shell/"
+    "mutter:/org/gnome/mutter/"
+    "power:/org/gnome/settings-daemon/plugins/power/"
+    "terminal:/org/gnome/terminal/legacy/"
+    "nautilus:/org/gnome/nautilus/"
+)
+
+EXT_USER_THEME="user-theme@gnome-shell-extensions.gcampax.github.com"
+EXT_DOCKS="dash-to-dock@micxgx.gmail.com ubuntu-dock@ubuntu.com"
+EXT_TRAYS="appindicatorsupport@rgcjonas.gmail.com ubuntu-appindicators@ubuntu.com"
+
+# ------------------------------------------------------------- dconf ---
+dset() { dconf write "$1" "$2"; }
+q() { local s="${1//\\/\\\\}"; printf "'%s'" "${s//\'/\\\'}"; }   # string GVariant
+
+backup_gnome() {
+    local t name path dst
+    mkdir -p "$B1N_STATE_DIR/backup"
+    for t in "${DCONF_TREES[@]}"; do
+        name="${t%%:*}"; path="${t#*:}"
+        dst="$B1N_STATE_DIR/backup/dconf-$name.ini"
+        [[ -e "$dst" ]] || dconf dump "$path" > "$dst"
+    done
+}
+
+ext_installed() {
+    local d
+    for d in "$DATA/gnome-shell/extensions" /usr/share/gnome-shell/extensions \
+             /usr/local/share/gnome-shell/extensions; do
+        [[ -f "$d/$1/metadata.json" ]] && return 0
+    done
+    return 1
+}
+first_installed() { local u; for u in "$@"; do ext_installed "$u" && { printf '%s' "$u"; return 0; }; done; return 1; }
+
+# Liga extensões: soma ao enabled-extensions (sem duplicar), tira das
+# desligadas e, com a sessão no ar, pede ao Shell para ligar já.
+enable_extensions() {
+    local cur dis out
+    cur="$(dconf read /org/gnome/shell/enabled-extensions || true)"
+    dis="$(dconf read /org/gnome/shell/disabled-extensions || true)"
+    mapfile -t out < <(python3 - "$cur" "$dis" "$@" <<'PY'
+import ast, sys
+def parse(s):
+    s = s.strip()
+    if s.startswith('@as'): s = s[3:].strip()
+    try: return list(ast.literal_eval(s)) if s else []
+    except Exception: return []
+cur, dis, add = parse(sys.argv[1]), parse(sys.argv[2]), sys.argv[3:]
+for u in add:
+    if u not in cur: cur.append(u)
+dis = [u for u in dis if u not in add]
+fmt = lambda l: ('[' + ', '.join(repr(x) for x in l) + ']') if l else '@as []'
+print(fmt(cur)); print(fmt(dis))
+PY
+)
+    dset /org/gnome/shell/enabled-extensions "${out[0]}"
+    dset /org/gnome/shell/disabled-extensions "${out[1]}"
+    dset /org/gnome/shell/disable-user-extensions false
+    if have gnome-extensions; then
+        local u; for u in "$@"; do gnome-extensions enable "$u" >/dev/null 2>&1 || true; done
+    fi
+}
+
+icon_theme() {
+    local t="${ICON_THEME:-}"
+    if [[ -z "$t" ]]; then
+        for t in b1n-Kora b1n-Nordzy b1n-Papirus-Dark Papirus-Dark Adwaita; do
+            [[ -f "$DATA/icons/$t/index.theme" || -f "$HOME/.icons/$t/index.theme" \
+               || -f "/usr/share/icons/$t/index.theme" ]] && break
+        done
+    fi
+    printf '%s' "$t"
+}
+
+# --------------------------------------------------------- arquivos ---
+install_assets() {
+    step "Arquivos do tema GNOME"
+    mkdir -p "$WALL_DIR"
+    cp -f "$WALL_SRC"/*.jpg "$WALL_DIR/"
+    rm -rf "$EXT_DIR"; mkdir -p "$EXT_DIR"
+    cp -f "$EXT_SRC"/* "$EXT_DIR/"
+    if [[ ! -f "$HOME/.themes/$B1N_THEME_NAME/gnome-shell/gnome-shell.css" ]]; then
+        mkdir -p "$HOME/.themes/$B1N_THEME_NAME"
+        cp -a "$ROOT/themes/$B1N_THEME_NAME/gnome-shell" "$HOME/.themes/$B1N_THEME_NAME/"
+    fi
+    ok "papel de parede, tema do Shell e extensão de estilo da dock"
+}
+
+# ------------------------------------------------------ aparência ---
+apply_settings() {
+    local icons; icons="$(icon_theme)"
+    local i=/org/gnome/desktop/interface
+    step "Aparência (GTK, ícones, fontes)"
+    dset $i/gtk-theme "$(q "$B1N_THEME_NAME")"
+    dset $i/icon-theme "$(q "$icons")"
+    dset $i/color-scheme "'prefer-dark'"
+    dset $i/accent-color "'yellow'" 2>/dev/null || true   # GNOME 47+
+    dset $i/font-name "'IBM Plex Sans 10'"
+    dset $i/document-font-name "'IBM Plex Sans 10'"
+    dset $i/monospace-font-name "'JetBrains Mono 10'"
+    dset $i/font-hinting "'slight'"
+    dset $i/font-antialiasing "'rgba'"
+    dset $i/clock-format "'24h'"
+    dset $i/clock-show-weekday true
+    dset $i/enable-hot-corners false
+    dset $i/show-battery-percentage true
+    ok "GTK b1n-dark · modo escuro · ícones $icons · IBM Plex Sans 10 · JetBrains Mono 10"
+
+    step "Janelas"
+    dset /org/gnome/desktop/wm/preferences/button-layout "'appmenu:minimize,maximize,close'"
+    dset /org/gnome/desktop/wm/preferences/titlebar-font "'IBM Plex Sans SemiBold 10'"
+    dset /org/gnome/mutter/center-new-windows true
+    dset /org/gnome/mutter/edge-tiling true
+    ok "— □ × à direita · janelas novas no centro · encaixe nas bordas"
+
+    step "GNOME Shell (barra superior suspensa)"
+    if ext_installed "$EXT_USER_THEME"; then
+        enable_extensions "$EXT_USER_THEME" "$EXT_UUID"
+        dset /org/gnome/shell/extensions/user-theme/name "$(q "$B1N_THEME_NAME")"
+        ok "tema do Shell b1n-dark: barra a 8 px das bordas, cantos retos, calendário no centro"
+    else
+        enable_extensions "$EXT_UUID"
+        warn "extensão User Themes ausente (pacote gnome-shell-extensions): o Shell fica no tema padrão"
+    fi
+
+    step "Toque (touchpad)"
+    local tp=/org/gnome/desktop/peripherals/touchpad
+    dset $tp/tap-to-click true
+    dset $tp/tap-and-drag true
+    dset $tp/disable-while-typing true
+    dset $tp/natural-scroll true
+    ok "toque para clicar, toque duplo arrasta, ignora a palma ao digitar (tela sensível: nativo no GNOME)"
+
+    apply_terminal
+
+    step "Arquivos (Nautilus)"
+    dset /org/gnome/nautilus/preferences/default-folder-viewer "'list-view'"
+    dset /org/gnome/nautilus/list-view/use-tree-view true
+    ok "lista com pastas expansíveis"
+
+    if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi
+    if [[ $DO_POWER -eq 1 ]]; then apply_power; fi
+}
+
+# GNOME Terminal: perfil padrão com a paleta b1n (cria um se não houver).
+apply_terminal() {
+    step "Terminal (GNOME Terminal)"
+    local base=/org/gnome/terminal/legacy/profiles: id p
+    id="$(dconf read $base/default 2>/dev/null | tr -d "'" || true)"
+    if [[ -z "$id" ]]; then
+        id="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid;print(uuid.uuid4())')"
+        dset $base/default "$(q "$id")"
+        dset $base/list "[$(q "$id")]"
+    fi
+    p="$base/:$id"
+    dset "$p/visible-name" "'b1n dark'"
+    dset "$p/use-system-font" false
+    dset "$p/font" "'JetBrains Mono 11'"
+    dset "$p/use-theme-colors" false
+    dset "$p/foreground-color" "'#d5dbe0'"
+    dset "$p/background-color" "'#121619'"
+    dset "$p/palette" "['#181d22','#d0505a','#8fcf4f','#e3c84a','#4f8fc0','#a77fc2','#2ec4b6','#c4ccd3','#3a4550','#e8707a','#a9e06c','#f0da74','#79b0dc','#c4a0dc','#5fe0d2','#f2f5f7']"
+    dset "$p/bold-is-bright" false
+    dset "$p/cursor-colors-set" true
+    dset "$p/cursor-background-color" "'#e0a23a'"
+    dset "$p/cursor-foreground-color" "'#121619'"
+    dset "$p/cursor-shape" "'ibeam'"
+    dset "$p/highlight-colors-set" true
+    dset "$p/highlight-background-color" "'#2f3a42'"
+    dset "$p/highlight-foreground-color" "'#d5dbe0'"
+    dset "$p/scrollbar-policy" "'never'"
+    dset "$p/default-size-columns" 100
+    dset "$p/default-size-rows" 28
+    dset /org/gnome/terminal/legacy/theme-variant "'dark'"
+    dset /org/gnome/terminal/legacy/default-show-menubar false
+    ok "JetBrains Mono 11 com a paleta b1n e cursor âmbar"
+}
+
+wallpaper_file() {
+    if [[ -f "$WALL_DIR/b1n-dark-3840x2160.jpg" ]]; then
+        printf '%s' "$WALL_DIR/b1n-dark-3840x2160.jpg"   # o GNOME reduz sozinho
+    else
+        printf '%s' "$WALL_DIR/b1n-dark-1920x1080.jpg"
+    fi
+}
+
+apply_wallpaper() {
+    step "Papel de parede"
+    local uri; uri="file://$(wallpaper_file)"
+    dset /org/gnome/desktop/background/picture-uri "$(q "$uri")"
+    dset /org/gnome/desktop/background/picture-uri-dark "$(q "$uri")"
+    dset /org/gnome/desktop/background/picture-options "'zoom'"
+    dset /org/gnome/desktop/background/primary-color "'#121619'"
+    dset /org/gnome/desktop/screensaver/picture-uri "$(q "$uri")"
+    dset /org/gnome/desktop/screensaver/picture-options "'zoom'"
+    ok "mapa tático no fundo e na tela de bloqueio"
+}
+
+# Energia: o notebook fica sempre ligado e com a tela acesa. Suspender continua
+# possível pelo menu do canto. A tampa é do systemd-logind (setup-apps power).
+apply_power() {
+    step "Energia (suspensão e tela)"
+    local pw=/org/gnome/settings-daemon/plugins/power
+    dset $pw/sleep-inactive-ac-type "'nothing'"
+    dset $pw/sleep-inactive-battery-type "'nothing'"
+    dset $pw/idle-dim false
+    dset $pw/power-button-action "'interactive'"
+    dset /org/gnome/desktop/session/idle-delay "uint32 0"
+    dset /org/gnome/desktop/screensaver/lock-enabled false
+    dset /org/gnome/desktop/screensaver/idle-activation-enabled false
+    if [[ -f /etc/systemd/logind.conf.d/90-b1n-lid.conf ]]; then
+        ok "sem suspensão por inatividade · tela sempre acesa · tampa fechada não faz nada"
+    else
+        ok "sem suspensão por inatividade · tela sempre acesa"
+        warn "falta a parte do sistema para a tampa: sudo scripts/setup-apps.sh --only power --no-upgrade"
+    fi
+}
+
+# -------------------------------------------------------- layout ---
+# Apps da dock: o primeiro que existir de cada linha (IDs .desktop)
+DOCK_APPS=(
+    "org.gnome.Nautilus"
+    "google-chrome|firefox-esr|firefox|org.mozilla.firefox"
+    "org.gnome.Terminal|org.gnome.Console"
+    "code|com.visualstudio.code"
+    "org.telegram.desktop|telegramdesktop"
+    "com.discordapp.Discord"
+    "com.github.IsmaelMartinez.teams_for_linux"
+    "com.ktechpit.whatsie"
+    "chatgpt"
+    "claude-desktop"
+    "com.spotify.Client"
+    "com.obsproject.Studio"
+    "dbeaver-ce|io.dbeaver.DBeaverCommunity"
+    "org.gnome.Settings"
+)
+
+desktop_exists() {
+    local d
+    for d in "$DATA/applications" /usr/share/applications /usr/local/share/applications \
+             "$DATA/flatpak/exports/share/applications" /var/lib/flatpak/exports/share/applications; do
+        [[ -f "$d/$1.desktop" ]] && return 0
+    done
+    return 1
+}
+
+dock_ids() {
+    local entry alt alts
+    for entry in "${DOCK_APPS[@]}"; do
+        IFS='|' read -ra alts <<<"$entry"
+        for alt in "${alts[@]}"; do
+            if desktop_exists "$alt"; then printf '%s.desktop\n' "$alt"; break; fi
+        done
+    done
+}
+
+apply_layout() {
+    step "Layout (dock + bandeja)"
+    local apps=() a list="" dock tray d=/org/gnome/shell/extensions/dash-to-dock
+    mapfile -t apps < <(dock_ids)
+    for a in "${apps[@]}"; do list+="${list:+,}$(q "$a")"; done
+    dset /org/gnome/shell/favorite-apps "[$list]"
+    ok "${#apps[@]} app(s) fixado(s) na dock"
+
+    if dock="$(first_installed $EXT_DOCKS)"; then
+        dset $d/dock-position "'BOTTOM'"
+        dset $d/extend-height false
+        dset $d/dock-fixed false
+        dset $d/intellihide true
+        dset $d/intellihide-mode "'FOCUS_APPLICATION_WINDOWS'"
+        dset $d/autohide true
+        dset $d/dash-max-icon-size 44
+        dset $d/icon-size-fixed true
+        dset $d/custom-theme-shrink true
+        dset $d/apply-custom-theme false
+        dset $d/transparency-mode "'DEFAULT'"
+        dset $d/show-trash false
+        dset $d/show-mounts false
+        dset $d/show-apps-button true
+        dset $d/show-apps-at-top false
+        dset $d/running-indicator-style "'DASHES'"
+        dset $d/custom-theme-customize-running-dots true
+        dset $d/custom-theme-running-dots-color "'#e0a23a'"
+        dset $d/custom-theme-running-dots-border-color "'#e0a23a'"
+        dset $d/click-action "'focus-minimize-or-previews'"
+        dset $d/scroll-action "'cycle-windows'"
+        dset $d/hot-keys false
+        dset $d/multi-monitor false
+        dset $d/height-fraction 0.9
+        enable_extensions "$dock"
+        ok "dock embaixo, translúcida e quadrada, ícones de 44 px, some quando uma janela encosta"
+    else
+        warn "Dash to Dock ausente (pacote gnome-shell-extension-dashtodock): sem dock fixa"
+    fi
+    if tray="$(first_installed $EXT_TRAYS)"; then
+        enable_extensions "$tray"
+        ok "ícones de bandeja (AppIndicator) na barra superior"
+    else
+        warn "AppIndicator ausente (pacote gnome-shell-extension-appindicator): sem ícones de bandeja"
+    fi
+    mkdir -p "$STATE_LAYOUT"; touch "$STATE_LAYOUT/applied"
+}
+
+# Extensões instaladas com a sessão no ar só carregam após sair e entrar
+# (no Wayland o Shell não reinicia sozinho).
+report_session() {
+    have gnome-extensions || return 0
+    [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]] || return 0
+    local u st pend=()
+    for u in "$EXT_USER_THEME" "$EXT_UUID"; do
+        ext_installed "$u" || continue
+        st="$(gnome-extensions info "$u" 2>/dev/null | sed -n 's/^ *\(State\|Estado\): *//p' | head -1 || true)"
+        [[ "$st" == ACTIVE || "$st" == ENABLED ]] || pend+=("$u")
+    done
+    if [[ ${#pend[@]} -gt 0 ]]; then
+        warn "saia e entre de novo na sessão para o GNOME carregar: ${pend[*]}"
+    else
+        ok "visual valendo nesta sessão"
+    fi
+}
+
+# ----------------------------------------------------- restaurar ---
+restore() {
+    step "Restaurando o GNOME"
+    local t name path bk any=0
+    for t in "${DCONF_TREES[@]}"; do
+        name="${t%%:*}"; path="${t#*:}"
+        bk="$B1N_STATE_DIR/backup/dconf-$name.ini"
+        [[ -e "$bk" ]] || continue
+        dconf reset -f "$path"
+        dconf load "$path" < "$bk"
+        rm -f "$bk"; ok "$path"; any=1
+    done
+    rm -rf "$EXT_DIR" "$WALL_DIR" "$STATE_LAYOUT"
+    rmdir "$DATA/backgrounds" 2>/dev/null || true
+    if [[ $any -eq 1 ]]; then ok "configurações do GNOME como antes (saia e entre para o Shell voltar ao padrão)"
+    else log "nada salvo para restaurar"; fi
+}
+
+case "$ACTION" in
+    apply)
+        have dconf || die "dconf não encontrado (pacote dconf-cli)."
+        have python3 || die "python3 não encontrado."
+        dconf read /org/gnome/desktop/interface/gtk-theme >/dev/null 2>&1 \
+            || die "o dconf não respondeu (sem sessão D-Bus?): rode dentro da sessão GNOME."
+        mkdir -p "$B1N_STATE_DIR"
+        backup_gnome
+        install_assets
+        apply_settings
+        if [[ $LAYOUT == mac ]]; then apply_layout; fi
+        report_session
+        ;;
+    restore) restore ;;
+esac

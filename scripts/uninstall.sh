@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — desinstalador. Devolve o Xfce ao estado anterior.
+# b1n dark — desinstalador. Devolve o GNOME ao estado anterior.
 #
-# Uso: scripts/uninstall.sh [--keep-xfce]
-#   --keep-xfce     mantém janelas, painéis, terminal e fundo do Xfce
+# Uso: scripts/uninstall.sh [--keep-gnome]
+#   --keep-gnome    mantém Shell, dock, terminal e fundo do GNOME
 #
-# Restaura as configurações salvas na instalação (xfconf, painel, GTK, Qt,
-# Flatpak, perfis de apps), remove o tema GTK/xfwm4 e os ícones b1n.
+# Restaura as configurações salvas na instalação (dconf, GTK, Qt, Flatpak,
+# perfis de apps), remove o tema GTK/Shell e os ícones b1n.
 # Os aplicativos instalados não são removidos.
 # ==========================================================================
 set -euo pipefail
@@ -14,10 +14,10 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-KEEP_XFCE=0
+KEEP_GNOME=0
 for arg in "$@"; do
     case "$arg" in
-        --keep-xfce|--keep-plasma) KEEP_XFCE=1 ;;
+        --keep-gnome|--keep-xfce|--keep-plasma) KEEP_GNOME=1 ;;
         -h|--help) sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $arg" ;;
     esac
@@ -29,9 +29,9 @@ ROOT="$B1N_PROJECT_ROOT"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 
-# ------------------------------------------------------------ 1. Xfce ---
-if [[ $KEEP_XFCE -eq 0 ]]; then
-    bash "$ROOT/scripts/apply-xfce.sh" --restore
+# ----------------------------------------------------------- 1. GNOME ---
+if [[ $KEEP_GNOME -eq 0 ]]; then
+    bash "$ROOT/scripts/apply-gnome.sh" --restore
 fi
 
 # ------------------------------------------------- 2. perfis de apps ---
@@ -90,7 +90,9 @@ for q in qt5ct qt6ct; do
     if restore_backup "$CFG/$q/$q.conf" "$q-conf"; then ok "$q restaurado"; fi
     rmdir "$CFG/$q" 2>/dev/null || true
 done
-if [[ -f "$HOME/.xsessionrc" ]]; then strip_shell_block "$HOME/.xsessionrc"; ok "bloco b1n-dark removido de ~/.xsessionrc"; fi
+if [[ -f "$CFG/environment.d/90-b1n-dark.conf" ]]; then rm -f "$CFG/environment.d/90-b1n-dark.conf"; ok "variáveis Qt removidas (~/.config/environment.d)"; fi
+rmdir "$CFG/environment.d" 2>/dev/null || true
+if [[ -f "$HOME/.xsessionrc" ]]; then strip_shell_block "$HOME/.xsessionrc"; fi
 
 # ------------------------------------------------------- 6. Flatpak ---
 step "Restaurando overrides do Flatpak"

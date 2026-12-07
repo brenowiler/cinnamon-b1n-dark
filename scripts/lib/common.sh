@@ -86,17 +86,15 @@ b1n_sysinfo() {
     _b1n_kv "sessão" 'tipo=%s desktop=%s wayland=%s display=%s\n' "${XDG_SESSION_TYPE:--}" \
         "${XDG_CURRENT_DESKTOP:--}" "${WAYLAND_DISPLAY:--}" "${DISPLAY:--}"
     _b1n_kv "idioma" '%s\n' "${LANG:--}"
-    for t in xfce4-session xfce4-panel xfwm4; do
-        v="$(timeout 5 "$t" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1 || true)"
-        _b1n_kv "$t" '%s\n' "${v:-ausente}"
-    done
+    v="$(timeout 5 gnome-shell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1 || true)"
+    _b1n_kv "gnome-shell" '%s\n' "${v:-ausente}"
     v="$( (timeout 5 qtpaths6 --qt-version || timeout 5 /usr/lib/qt6/bin/qtpaths6 --qt-version || timeout 5 qtpaths --qt-version) 2>/dev/null | head -1 || true)"
     _b1n_kv "qt" '%s\n' "${v:-?}"
     for t in firefox-esr firefox google-chrome-stable; do
         if have "$t"; then _b1n_kv "$t" '%s\n' "$(timeout 10 "$t" --version 2>/dev/null | head -1 || echo '?')"; fi
     done
     local miss=()
-    for t in xfconf-query xfce4-panel xfwm4 xfdesktop xrandr dbus-send gsettings flatpak \
+    for t in gnome-shell gnome-extensions dconf dbus-send gsettings flatpak \
              python3 curl fc-cache qt5ct qt6ct; do
         have "$t" || miss+=("$t")
     done
@@ -173,7 +171,7 @@ write_block() {
     _write_block "$file" "$B1N_MARK_BEGIN" "$B1N_MARK_END" "$@"
 }
 
-# Idem, com marcadores de shell (# ...), para ~/.xsessionrc e afins.
+# Idem, com marcadores de shell (# ...), para arquivos de shell.
 write_shell_block() {
     local file="$1"; shift
     _write_block "$file" "$B1N_SH_MARK_BEGIN" "$B1N_SH_MARK_END" "$@"
@@ -236,7 +234,7 @@ b1n_flatpak_override_args() {
         --filesystem="xdg-config/gtk-3.0:ro"
         --filesystem="xdg-config/gtk-4.0:ro"
         --filesystem="xdg-config/fontconfig:ro"
-        # Qt em sandbox (OBS, Telegram…) segue a escala do Xfce, como no host
+        # Qt em sandbox (OBS, Telegram…) segue a escala do GNOME, como no host
         --env=QT_ENABLE_HIGHDPI_SCALING=1
         --env=QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough
         --env=QT_AUTO_SCREEN_SCALE_FACTOR=0
