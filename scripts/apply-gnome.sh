@@ -184,7 +184,7 @@ apply_settings() {
     if ext_installed "$EXT_USER_THEME"; then
         enable_extensions "$EXT_USER_THEME" "$EXT_UUID"
         dset /org/gnome/shell/extensions/user-theme/name "$(q "$B1N_THEME_NAME")"
-        ok "tema do Shell b1n-dark: barra a 8 px das bordas, cantos retos, calendário no centro"
+        ok "tema do Shell b1n-dark: barra de vidro a 8 px das bordas, cantos retos, calendário no centro"
     else
         enable_extensions "$EXT_UUID"
         warn "extensão User Themes ausente (pacote gnome-shell-extensions): o Shell fica no tema padrão"

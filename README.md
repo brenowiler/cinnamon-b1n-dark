@@ -187,7 +187,7 @@ passa a **clicar com um toque** (tap-to-click, arrastar com toque duplo, palma i
 telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o chama.
 
 - **Barra superior suspensa** (tema do Shell `~/.themes/b1n-dark/gnome-shell`, carregado pela extensão
-  *User Themes*): 32 px, solta 8 px do topo e das laterais, translúcida, contorno de 1 px e cantos
+  *User Themes*): 28 px, solta 8 px do topo e das laterais, vidro discreto (pouco fundo, contorno de luz fino e sombra suave) e cantos
   retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome): áreas de
   trabalho à esquerda, data e hora no centro (abre notificações à esquerda e calendário à direita, com
   o dia de hoje em âmbar) e ícones de sistema à direita. Janelas maximizadas ficam abaixo dela.
