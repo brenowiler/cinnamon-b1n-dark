@@ -1,10 +1,30 @@
 {
   "policies": {
     "Preferences": {
-      "browser.tabs.inTitlebar": { "Value": 1, "Status": "default" },
-      "browser.theme.toolbar-theme": { "Value": 2, "Status": "default" },
-      "layout.css.prefers-color-scheme.content-override": { "Value": 2, "Status": "default" },
-      "toolkit.legacyUserProfileCustomizations.stylesheets": { "Value": true, "Status": "default" }
+      "browser.tabs.inTitlebar": {
+        "Value": 1,
+        "Status": "default"
+      },
+      "browser.theme.toolbar-theme": {
+        "Value": 2,
+        "Status": "default"
+      },
+      "layout.css.prefers-color-scheme.content-override": {
+        "Value": 2,
+        "Status": "default"
+      },
+      "toolkit.legacyUserProfileCustomizations.stylesheets": {
+        "Value": true,
+        "Status": "default"
+      },
+      "browser.compactmode.show": {
+        "Value": true,
+        "Status": "default"
+      },
+      "browser.uidensity": {
+        "Value": 1,
+        "Status": "default"
+      }
     }
   }
 }

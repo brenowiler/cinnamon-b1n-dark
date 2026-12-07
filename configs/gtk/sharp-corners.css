@@ -257,3 +257,65 @@ button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):no
   border-color: #2a323a;
   color: #5c6873;
 }
+
+/* ---------------------------------------------------------------------------
+ * Barra das janelas compacta (~28 px, a altura da barra superior). Vale para
+ * GTK 3, GTK 4/libadwaita (Arquivos, Configurações, Texto…) e para a moldura
+ * que o GNOME desenha nos apps X11. Botões, campos e menus da barra encolhem
+ * junto, sem mudar o tamanho dos ícones.
+ * ------------------------------------------------------------------------- */
+headerbar, .titlebar:not(headerbar) {
+  min-height: 28px;
+  padding: 0 4px;
+}
+headerbar.default-decoration, .titlebar.default-decoration {
+  min-height: 0;
+  padding: 2px 4px 2px 10px;
+}
+headerbar button, headerbar .linked > button,
+headerbar menubutton > button, headerbar splitbutton > button,
+headerbar dropdown > button, headerbar togglebutton {
+  min-height: 22px;
+  min-width: 22px;
+  padding: 0 5px;
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+headerbar menubutton > button, headerbar splitbutton > button,
+headerbar dropdown > button { margin-top: 0; margin-bottom: 0; }
+headerbar menubutton, headerbar splitbutton, headerbar dropdown {
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+headerbar entry, headerbar spinbutton, headerbar searchbar entry {
+  min-height: 22px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+headerbar .title, headerbar windowtitle { min-height: 0; }
+windowcontrols { margin: 0; }
+windowcontrols button { margin: 0 1px; padding: 0; }
+windowcontrols button > image { padding: 0; min-height: 16px; min-width: 16px; }
+/* GTK 4/libadwaita: a folga fica na caixa interna da barra */
+headerbar > windowhandle > box,
+window > headerbar.titlebar > windowhandle > box,
+window > .titlebar headerbar > windowhandle > box,
+toolbarview > .top-bar .collapse-spacing headerbar > windowhandle > box {
+  padding: 0 4px;
+}
+headerbar.default-decoration > windowhandle > box,
+window > headerbar.titlebar.default-decoration > windowhandle > box {
+  padding: 2px 4px 2px 8px;
+}
+window > headerbar.titlebar, window > .titlebar headerbar,
+window > headerbar.titlebar.default-decoration, window > .titlebar headerbar.default-decoration,
+headerbar.default-decoration,
+toolbarview > .top-bar .collapse-spacing headerbar {
+  min-height: 28px;
+}
+headerbar.default-decoration windowcontrols > button { min-height: 22px; min-width: 26px; padding: 0; }
+/* Arquivos (Nautilus): barra de caminho na mesma altura dos botões */
+#NautilusPathBar { min-height: 22px; margin-top: 0; margin-bottom: 0; }
+headerbar stack { margin-top: 0; margin-bottom: 0; }
+#NautilusPathBar > menubutton > button { min-height: 22px; }
+#NautilusPathButton { margin: 1px 2px; min-height: 18px; padding-top: 0; padding-bottom: 0; }
