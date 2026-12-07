@@ -391,7 +391,7 @@ contraste baixo para não competir com as janelas. Vale na área de trabalho e n
 | Qt (`.deb`): qBittorrent, Wireshark, Flameshot | `qt5ct`/`qt6ct` com a paleta b1n (21 papéis), fontes b1n e QSS de cantos retos; `QT_QPA_PLATFORMTHEME=qt5ct` em `~/.config/environment.d` |
 | GTK 3/4 (`.deb`) | tema `b1n-dark` pelo GSettings do GNOME, `settings.ini` + `gtk.css` |
 | libadwaita | `~/.config/gtk-4.0/gtk.css` (cores nomeadas) e `color-scheme=prefer-dark` |
-| Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark` |
+| Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark`. Teams for Linux e Whatsie rodam em X11 (XWayland) para o GNOME desenhar a moldura reta do b1n; Discord e Telegram desenham a própria barra arredondada mesmo em X11, e o OBS fica em Wayland para não perder a captura de tela |
 | Firefox | tema "Sistema" com as cores do GTK b1n-dark, abas na barra de título, cantos retos ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
 | Chrome / Chromium | tema GTK com as cores do b1n-dark e abas na barra de título ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
 | Electron (VS Code, Discord, Teams, ChatGPT, Claude) | barra de título do sistema quando o app a usa (o perfil do VS Code já ativa); ajustes em [`docs/app-overrides.md`](docs/app-overrides.md) |

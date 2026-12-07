@@ -245,6 +245,17 @@ b1n_flatpak_override_args() {
     printf '%s\n' "${args[@]}"
 }
 
+# Apps Flatpak que rodam em X11 (XWayland) para o GNOME desenhar a moldura
+# reta do b1n: no Wayland eles mesmos desenham uma moldura arredondada.
+# Ficam de fora os que desenham a própria barra também em X11 (Discord,
+# Telegram) e o OBS, que perde a captura de tela do PipeWire em X11.
+# Formato: ID|variável=valor (diz ao toolkit do app para usar X11)
+# shellcheck disable=SC2034  # usado por install.sh e uninstall.sh
+B1N_FLATPAK_X11_APPS=(
+    "com.github.IsmaelMartinez.teams_for_linux|XDG_SESSION_TYPE=x11"
+    "com.ktechpit.whatsie|QT_QPA_PLATFORM=xcb"
+)
+
 # Verifica sistema Debian (ou derivado); só avisa se não for.
 check_debian() {
     if [[ -r /etc/os-release ]]; then

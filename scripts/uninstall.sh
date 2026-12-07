@@ -96,6 +96,10 @@ if [[ -f "$HOME/.xsessionrc" ]]; then strip_shell_block "$HOME/.xsessionrc"; fi
 
 # ------------------------------------------------------- 6. Flatpak ---
 step "Restaurando overrides do Flatpak"
+for spec in "${B1N_FLATPAK_X11_APPS[@]}"; do
+    app="${spec%%|*}"
+    if restore_backup "$DATA/flatpak/overrides/$app" "flatpak-user-$app"; then ok "$app de volta ao Wayland"; fi
+done
 if restore_backup "$DATA/flatpak/overrides/global" flatpak-user-global; then
     ok "override --user restaurado"
     rmdir "$DATA/flatpak/overrides" "$DATA/flatpak" 2>/dev/null || true

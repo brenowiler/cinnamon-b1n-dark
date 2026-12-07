@@ -434,6 +434,17 @@ if [[ $DO_FLATPAK -eq 1 ]] && have flatpak; then
     backup_once "$DATA/flatpak/overrides/global" flatpak-user-global
     flatpak override --user "${FP_ARGS[@]}"
     ok "override --user aplicado"
+    # moldura reta: apps que arredondam a própria moldura no Wayland vão para
+    # o X11, onde o GNOME desenha a do b1n (só se o app aceitar X11)
+    for spec in "${B1N_FLATPAK_X11_APPS[@]}"; do
+        app="${spec%%|*}"
+        flatpak info --user "$app" >/dev/null 2>&1 || flatpak info --system "$app" >/dev/null 2>&1 || continue
+        socks="$(flatpak info --show-permissions "$app" 2>/dev/null | sed -n 's/^sockets=//p')"
+        [[ ";$socks" == *";x11;"* || ";$socks" == *";fallback-x11;"* ]] || { log "$app não aceita X11; mantido em Wayland"; continue; }
+        backup_once "$DATA/flatpak/overrides/$app" "flatpak-user-$app"
+        flatpak override --user --nosocket=wayland --env="${spec#*|}" "$app"
+        ok "$app em X11: moldura reta do b1n"
+    done
 elif [[ $DO_FLATPAK -eq 1 ]]; then
     log "Flatpak não instalado; overrides ignorados (use --with-apps para instalar)."
 fi
