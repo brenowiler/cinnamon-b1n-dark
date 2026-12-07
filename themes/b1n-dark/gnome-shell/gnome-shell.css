@@ -48,10 +48,17 @@ stage {
   border: none;
   border-bottom: 2px solid transparent;
   box-shadow: none;
-  -natural-hpadding: 12px;
-  -minimum-hpadding: 6px;
+  -natural-hpadding: 7px;   /* ícones da bandeja juntos (padrão do GNOME: 12px) */
+  -minimum-hpadding: 4px;
   font-weight: 600;
 }
+/* data e hora no centro: mais folga que os ícones */
+#panel .panel-button.clock-display,
+#panel #panelDateMenu.panel-button {
+  -natural-hpadding: 12px;
+  -minimum-hpadding: 6px;
+}
+#panel .panel-status-indicators-box { spacing: 6px; }
 #panel .panel-button:hover,
 #panel .panel-button:focus {
   background-color: #252d34;
