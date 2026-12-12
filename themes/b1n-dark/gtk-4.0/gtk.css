@@ -12,22 +12,22 @@
 /* --------------------------------------------------------------------------
  * Paleta
  * -------------------------------------------------------------------------- */
-@define-color b1n_bg0        #121619;
-@define-color b1n_bg1        #181d22;
-@define-color b1n_bg2        #1e252b;
-@define-color b1n_bg3        #252d34;
-@define-color b1n_border     #2a323a;
-@define-color b1n_border_hi  #3a4550;
-@define-color b1n_fg         #d5dbe0;
-@define-color b1n_fg_dim     #8b97a2;
-@define-color b1n_fg_muted   #5c6873;
-@define-color b1n_cyan       #2ec4b6;
-@define-color b1n_amber      #e0a23a;
-@define-color b1n_red        #d0505a;
-@define-color b1n_green      #8fcf4f;  /* ok / online (Ping_OK)              */
-@define-color b1n_yellow     #e3c84a;  /* aviso / sem resultado              */
-@define-color b1n_sel        #2f3a42;  /* linha selecionada (grafite claro)  */
-@define-color b1n_chip       #183d40;  /* filtro ligado (fundo petróleo)     */
+@define-color b1n_bg0        #161618;
+@define-color b1n_bg1        #1c1c1e;
+@define-color b1n_bg2        #232326;
+@define-color b1n_bg3        #2a2a2d;
+@define-color b1n_border     #2c2c30;
+@define-color b1n_border_hi  #3d3f43;
+@define-color b1n_fg         #e1ebf7;
+@define-color b1n_fg_dim     #9ba7b5;
+@define-color b1n_fg_muted   #5e6068;
+@define-color b1n_cyan       #e1ebf7;
+@define-color b1n_amber      #e1ebf7;
+@define-color b1n_red        #fa6d80;
+@define-color b1n_green      #cef058;  /* ok / online (Ping_OK)              */
+@define-color b1n_yellow     #ffd330;  /* aviso / sem resultado              */
+@define-color b1n_sel        #333438;  /* linha selecionada (grafite claro)  */
+@define-color b1n_chip       #2e3036;  /* filtro ligado (grafite claro)      */
 
 /* Cores nomeadas (GTK 4 / libadwaita) */
 @define-color accent_color            @b1n_amber;
@@ -155,8 +155,8 @@ button:focus-visible { outline: 1px solid @b1n_amber; }
 button:disabled { background-color: @b1n_bg1; color: @b1n_fg_muted; border-color: @b1n_border; }
 button.flat, headerbar button.image-button { background: transparent; border-color: transparent; }
 button.flat:hover, headerbar button.image-button:hover { background: @b1n_bg3; border-color: @b1n_border_hi; }
-button.suggested-action { background-color: rgba(46, 196, 182, 0.14); border-color: @b1n_cyan; color: @b1n_cyan; }
-button.destructive-action { background-color: rgba(208, 80, 90, 0.14); border-color: @b1n_red; color: #f08890; }
+button.suggested-action { background-color: rgba(225, 235, 247, 0.14); border-color: @b1n_cyan; color: @b1n_cyan; }
+button.destructive-action { background-color: rgba(250, 109, 128, 0.14); border-color: @b1n_red; color: #ff8d9c; }
 
 entry, spinbutton, dropdown > button, combobox > box > button {
   background-color: @b1n_bg1;
@@ -246,21 +246,21 @@ check:checked, check:indeterminate, radio:checked {
   color: @b1n_bg0;
 }
 switch { background-color: @b1n_bg3; border: 1px solid @b1n_border_hi; }
-switch:checked { background-color: rgba(46, 196, 182, 0.25); border-color: @b1n_cyan; }
+switch:checked { background-color: rgba(225, 235, 247, 0.25); border-color: @b1n_cyan; }
 switch > slider { background-color: @b1n_fg_dim; box-shadow: none; border: none; }
 switch:checked > slider { background-color: @b1n_cyan; }
 scale > trough, progressbar > trough, levelbar > trough { background-color: @b1n_bg3; }
 scale > trough > highlight, progressbar > trough > progress { background-color: @b1n_cyan; }
 scale > trough > slider { background-color: @b1n_fg; box-shadow: none; border: 1px solid @b1n_bg0; }
-scrollbar slider { background-color: #3a4550; border-radius: 0; }
-scrollbar slider:hover { background-color: #4f5d6a; }
+scrollbar slider { background-color: #3d3f43; border-radius: 0; }
+scrollbar slider:hover { background-color: #55575e; }
 scrollbar slider:active { background-color: @b1n_amber; }
 
 /* --------------------------------------------------------------------------
  * Avisos e tooltips
  * -------------------------------------------------------------------------- */
 tooltip, tooltip.background {
-  background-color: #0c0f11;
+  background-color: #0e0e0f;
   border: 1px solid @b1n_border_hi;
   box-shadow: none;
   color: @b1n_fg;
@@ -362,7 +362,7 @@ notebook > stack:not(:only-child), notebook > stack:not(:only-child):backdrop { 
 }
 
 /* botões — mesmos estados da janela focada, texto um degrau abaixo no backdrop */
-button:hover { background-color: @b1n_bg3; border-color: #4a5763; }
+button:hover { background-color: @b1n_bg3; border-color: #4b4d53; }
 button:active, button:checked, button:checked:hover {
   background-color: @b1n_border;
   border-color: @b1n_cyan;
@@ -376,15 +376,15 @@ button:checked:backdrop, button:active:backdrop {
 button.flat, button.flat:backdrop, headerbar button.image-button:backdrop { background-color: transparent; border-color: transparent; }
 
 button.suggested-action, button.suggested-action:backdrop {
-  background-color: rgba(46, 196, 182, 0.14); border-color: @b1n_cyan; color: @b1n_cyan;
+  background-color: rgba(225, 235, 247, 0.14); border-color: @b1n_cyan; color: @b1n_cyan;
 }
-button.suggested-action:hover { background-color: rgba(46, 196, 182, 0.24); }
-button.suggested-action:active, button.suggested-action:checked { background-color: rgba(46, 196, 182, 0.34); color: #ffffff; }
+button.suggested-action:hover { background-color: rgba(225, 235, 247, 0.24); }
+button.suggested-action:active, button.suggested-action:checked { background-color: rgba(225, 235, 247, 0.34); color: #ffffff; }
 button.destructive-action, button.destructive-action:backdrop {
-  background-color: rgba(208, 80, 90, 0.14); border-color: @b1n_red; color: #f08890;
+  background-color: rgba(250, 109, 128, 0.14); border-color: @b1n_red; color: #ff8d9c;
 }
-button.destructive-action:hover { background-color: rgba(208, 80, 90, 0.26); }
-button.destructive-action:active, button.destructive-action:checked { background-color: rgba(208, 80, 90, 0.38); color: #ffffff; }
+button.destructive-action:hover { background-color: rgba(250, 109, 128, 0.26); }
+button.destructive-action:active, button.destructive-action:checked { background-color: rgba(250, 109, 128, 0.38); color: #ffffff; }
 
 /* check / radio */
 check, radio, check:hover, radio:hover, check:active, radio:active, check:backdrop, radio:backdrop {
@@ -401,7 +401,7 @@ radio:indeterminate:hover, check:checked:backdrop, radio:checked:backdrop {
 
 /* switch */
 switch, switch:backdrop { background-color: @b1n_bg3; border: 1px solid @b1n_border_hi; color: transparent; font-size: 0; }
-switch:checked, switch:checked:backdrop { background-color: rgba(46, 196, 182, 0.25); border-color: @b1n_cyan; }
+switch:checked, switch:checked:backdrop { background-color: rgba(225, 235, 247, 0.25); border-color: @b1n_cyan; }
 switch > slider, switch:hover > slider, switch:backdrop > slider {
   background-color: @b1n_fg_dim;
   border: none;
@@ -425,7 +425,7 @@ scale > trough > slider, scale > trough > slider:backdrop {
 }
 scale > trough > slider:hover, scale > trough > slider:active { background-color: @b1n_amber; }
 
-/* abas: traço âmbar do lado do conteúdo, igual ao GTK 3 */
+/* abas: traço branco-gelo do lado do conteúdo, igual ao GTK 3 */
 notebook > header.top > tabs > tab:checked    { box-shadow: inset 0 2px @b1n_amber; }
 notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 -2px @b1n_amber; }
 notebook > header.left > tabs > tab:checked   { box-shadow: inset 2px 0 @b1n_amber; }
@@ -437,42 +437,42 @@ notebook > header.bottom > tabs > tab:hover:not(:checked) { box-shadow: inset 0 
 headerbar:backdrop { background-color: @b1n_bg0; color: @b1n_fg_dim; border-color: @b1n_border; }
 entry:backdrop { background-color: @b1n_bg1; border-color: @b1n_border_hi; color: @b1n_fg_dim; }
 listview > row:selected:backdrop, list > row:selected:backdrop, *:selected:backdrop, selection:backdrop {
-  background-color: #8a6528;
+  background-color: #5e6068;
   color: @b1n_fg;
 }
 
 /* --------------------------------------------------------------------------
- * Seleção de linhas: grafite claro com marcador âmbar, como nos painéis de
- * rastreamento. Texto selecionado (entradas, editores) continua em âmbar.
+ * Seleção de linhas: grafite claro com marcador branco-gelo, como nos painéis de
+ * rastreamento. Texto selecionado (entradas, editores) continua em branco-gelo.
  * -------------------------------------------------------------------------- */
 listview > row:selected, list > row:selected, columnview > listview > row:selected,
 gridview > child:selected {
   background-color: @b1n_sel;
-  color: #f2f5f7;
+  color: #f4f8fc;
 }
 listview > row:selected:backdrop, list > row:selected:backdrop,
 columnview > listview > row:selected:backdrop, gridview > child:selected:backdrop {
-  background-color: #262f36;
+  background-color: #2a2a2d;
   color: @b1n_fg;
 }
 listview > row:selected, list > row:selected { box-shadow: inset 3px 0 @b1n_amber; }
 columnview > listview > row:selected { box-shadow: inset 0 1px @b1n_amber, inset 0 -1px @b1n_amber; }
 gridview > child:selected { box-shadow: inset 0 0 0 1px @b1n_amber; }
-listview > row:selected:backdrop, list > row:selected:backdrop { box-shadow: inset 3px 0 #8a6528; }
-columnview > listview > row:selected:backdrop { box-shadow: inset 0 1px #8a6528, inset 0 -1px #8a6528; }
+listview > row:selected:backdrop, list > row:selected:backdrop { box-shadow: inset 3px 0 #5e6068; }
+columnview > listview > row:selected:backdrop { box-shadow: inset 0 1px #5e6068, inset 0 -1px #5e6068; }
 
 /* --------------------------------------------------------------------------
- * Alternâncias ligadas (filtros, seletores): chip azul-petróleo
+ * Alternâncias ligadas (filtros, seletores): chip grafite claro
  * -------------------------------------------------------------------------- */
 button:checked, button.toggle:checked, stackswitcher button:checked {
   background-color: @b1n_chip;
   background-image: none;
-  border-color: rgba(46, 196, 182, 0.55);
-  color: #5fe0d2;
+  border-color: rgba(225, 235, 247, 0.55);
+  color: #f4f8fc;
   box-shadow: none;
 }
-button:checked:hover { background-color: #1f4a4d; }
-button:checked:backdrop { background-color: #15302f; color: #3fa7b0; border-color: rgba(46, 196, 182, 0.3); }
+button:checked:hover { background-color: #3a3c41; }
+button:checked:backdrop { background-color: #26272b; color: #c4cfdc; border-color: rgba(225, 235, 247, 0.3); }
 
 /* Status: verde ok, amarelo aviso, vermelho erro */
 label.success, label.ok { color: @b1n_green; }

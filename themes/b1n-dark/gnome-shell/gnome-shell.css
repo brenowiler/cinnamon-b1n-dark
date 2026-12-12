@@ -2,15 +2,15 @@
  * b1n dark — tema do GNOME Shell (GNOME 46–48, Debian 13).
  *
  * Parte do tema escuro do próprio GNOME e troca só o que é do b1n: paleta
- * grafite com âmbar/ciano/vermelho, cantos retos, contorno de 1 px, IBM Plex
+ * grafite quase preto com branco-gelo e tons pastel (Europa), cantos retos, contorno de 1 px, IBM Plex
  * Sans e a barra superior suspensa (solta 8 px do topo e das laterais), na
  * disposição do Flat Remix GNOME: áreas de trabalho à esquerda, data e hora
  * no centro (abre notificações + calendário) e ícones de sistema à direita.
  * A dock (Dash to Dock) fica compacta e translúcida.
  *
- * Paleta: fundo #121619 / #181d22 / #1e252b · hover #252d34 · seleção #2f3a42
- *         borda #3a4550 · texto #d5dbe0 / #8b97a2 / #6f7c87
- *         âmbar #e0a23a · ciano #2ec4b6 · vermelho #d0505a
+ * Paleta: fundo #161618 / #1c1c1e / #232326 · hover #2a2a2d · seleção #333438
+ *         borda #3d3f43 · texto #e1ebf7 / #9ba7b5 / #787b84
+ *         destaque branco-gelo #e1ebf7 · vermelho #fa6d80
  * ========================================================================== */
 @import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
 
@@ -20,7 +20,7 @@
 stage {
   font-family: "IBM Plex Sans", sans-serif;
   font-size: 10.5pt;
-  color: #d5dbe0;
+  color: #e1ebf7;
 }
 
 /* ----------------------------------------------- barra superior suspensa --- */
@@ -33,7 +33,7 @@ stage {
 #panel.solid {
   /* vidro discreto, como a dock: pouco fundo, contorno de luz fino e sombra
    * suave; mais baixa e com peso médio, no jeito da barra do macOS */
-  background-color: rgba(30, 36, 42, 0.30);
+  background-color: rgba(35, 35, 38, 0.30);
   border: 1px solid rgba(255, 255, 255, 0.09);
   height: 28px;
   font-weight: 500;
@@ -46,7 +46,7 @@ stage {
 }
 
 #panel .panel-button {
-  color: #d5dbe0;
+  color: #e1ebf7;
   border: none;
   border-bottom: 2px solid transparent;
   box-shadow: none;
@@ -71,61 +71,61 @@ stage {
 #panel .panel-button:active:hover,
 #panel .panel-button:checked:hover {
   background-color: rgba(255, 255, 255, 0.10);
-  border-bottom-color: #e0a23a;
-  color: #f2f5f7;
+  border-bottom-color: #e1ebf7;
+  color: #f4f8fc;
   box-shadow: none;
 }
-#panel .panel-button .system-status-icon { color: #c4ccd3; }
+#panel .panel-button .system-status-icon { color: #c4cfdc; }
 #panel .panel-button:hover .system-status-icon,
-#panel .panel-button:checked .system-status-icon { color: #f2f5f7; }
+#panel .panel-button:checked .system-status-icon { color: #f4f8fc; }
 
-/* áreas de trabalho (botão Atividades): quadradinhos, o atual em âmbar */
+/* áreas de trabalho (botão Atividades): quadradinhos, o atual em branco-gelo */
 #panel .panel-button#panelActivities .workspace-dot {
-  background-color: #6f7c87;
+  background-color: #787b84;
   min-width: 6px;
   min-height: 6px;
 }
 #panel .panel-button#panelActivities .workspace-dot:active,
-#panel .panel-button#panelActivities:hover .workspace-dot { background-color: #d5dbe0; }
+#panel .panel-button#panelActivities:hover .workspace-dot { background-color: #e1ebf7; }
 
 /* relógio no centro */
 .clock-display-box .clock { font-feature-settings: "tnum"; letter-spacing: 0.2px; }
 
 /* ------------------------------------------------- menus e popovers --- */
-.popup-menu { color: #d5dbe0; }
+.popup-menu { color: #e1ebf7; }
 .popup-menu-content,
 .candidate-popup-content {
-  background-color: #181d22;
-  border: 1px solid #3a4550;
+  background-color: #1c1c1e;
+  border: 1px solid #3d3f43;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   padding: 6px;
 }
-.popup-menu-item { color: #d5dbe0; }
+.popup-menu-item { color: #e1ebf7; }
 .popup-menu-item:hover,
 .popup-menu-item:focus,
 .popup-menu-item.selected {
-  background-color: #2f3a42;
-  color: #d5dbe0;
-  box-shadow: inset 2px 0 #e0a23a;
+  background-color: #333438;
+  color: #e1ebf7;
+  box-shadow: inset 2px 0 #e1ebf7;
 }
-.popup-menu-item:active { background-color: #252d34; }
-.popup-menu-item:checked { background-color: #1e252b; }
-.popup-separator-menu-item .popup-separator-menu-item-separator { background-color: #3a4550; }
-.popup-sub-menu { background-color: #121619; }
+.popup-menu-item:active { background-color: #2a2a2d; }
+.popup-menu-item:checked { background-color: #232326; }
+.popup-separator-menu-item .popup-separator-menu-item-separator { background-color: #3d3f43; }
+.popup-sub-menu { background-color: #161618; }
 
 /* ------------------------------- data e hora: notificações + calendário --- */
 .datemenu-popover { padding: 4px; }
-.datemenu-today-button .day-label { color: #8b97a2; font-weight: 600; }
-.datemenu-today-button .date-label { color: #d5dbe0; font-weight: 300; font-size: 1.6em; }
+.datemenu-today-button .day-label { color: #9ba7b5; font-weight: 600; }
+.datemenu-today-button .date-label { color: #e1ebf7; font-weight: 300; font-size: 1.6em; }
 .datemenu-today-button:hover,
-.datemenu-today-button:focus { background-color: #252d34; }
+.datemenu-today-button:focus { background-color: #2a2a2d; }
 
 .calendar { background-color: transparent; }
-.calendar .calendar-month-label { color: #d5dbe0 !important; font-weight: 600; }
-.calendar .calendar-day-heading { color: #6f7c87; font-weight: 600; font-size: 0.8em; }
+.calendar .calendar-month-label { color: #e1ebf7 !important; font-weight: 600; }
+.calendar .calendar-day-heading { color: #787b84; font-weight: 600; font-size: 0.8em; }
 .calendar .calendar-month-header .pager-button,
-.calendar .calendar-month-label { background-color: transparent; border: none; color: #8b97a2; }
-.calendar .calendar-month-header .pager-button:hover { background-color: #252d34; color: #e0a23a; }
+.calendar .calendar-month-label { background-color: transparent; border: none; color: #9ba7b5; }
+.calendar .calendar-month-header .pager-button:hover { background-color: #2a2a2d; color: #e1ebf7; }
 .calendar .calendar-day,
 .calendar .calendar-day-heading {
   background-color: transparent;
@@ -133,134 +133,143 @@ stage {
   box-shadow: none;
 }
 .calendar .calendar-day {
-  color: #d5dbe0;
+  color: #e1ebf7;
   font-weight: 500;
   font-feature-settings: "tnum";
 }
 .calendar .calendar-day:hover,
-.calendar .calendar-day:focus { background-color: #252d34; }
-.calendar .calendar-day.calendar-weekend { color: #8b97a2; }
-.calendar .calendar-day.calendar-other-month { color: #4a5661; }
+.calendar .calendar-day:focus { background-color: #2a2a2d; }
+.calendar .calendar-day.calendar-weekend { color: #9ba7b5; }
+.calendar .calendar-day.calendar-other-month { color: #4b4d53; }
 .calendar .calendar-day.calendar-today,
-.calendar .calendar-day.calendar-today:selected {
-  background-color: #e0a23a;
-  color: #121619;
+.calendar .calendar-day.calendar-today:selected,
+.calendar .calendar-day.calendar-today:focus,
+.calendar .calendar-day.calendar-today:hover,
+.calendar .calendar-day.calendar-today:active {
+  background-color: #e1ebf7;
+  color: #161618 !important;  /* o tema base força #ffffff !important */
   font-weight: 700;
 }
-.calendar .calendar-day:selected { background-color: #2f3a42; color: #d5dbe0; }
+.calendar .calendar-day.calendar-today:hover,
+.calendar .calendar-day.calendar-today:focus { background-color: #c4cfdc; }
+.calendar .calendar-day:selected { background-color: #333438; color: #e1ebf7; }
 .calendar .calendar-day.calendar-day-with-events { background-image: none; text-decoration: underline; }
-.calendar .calendar-week-number { color: #4a5661; background-color: transparent; }
+.calendar .calendar-week-number { color: #4b4d53; background-color: transparent; }
 
 .events-button, .world-clocks-button, .weather-button {
-  background-color: #1e252b;
-  border: 1px solid #2f3a42;
+  background-color: #232326;
+  border: 1px solid #333438;
 }
-.events-button:hover, .world-clocks-button:hover, .weather-button:hover { background-color: #252d34; }
+.events-button:hover, .world-clocks-button:hover, .weather-button:hover { background-color: #2a2a2d; }
 .events-button .events-title, .world-clocks-button .world-clocks-header,
-.weather-button .weather-header { color: #8b97a2; font-weight: 600; }
+.weather-button .weather-header { color: #9ba7b5; font-weight: 600; }
 
 /* notificações (na lista do relógio e nos avisos que descem da barra) */
-.message-list-placeholder { color: #6f7c87; }
+.message-list-placeholder { color: #787b84; }
 .message {
-  background-color: #1e252b;
-  border: 1px solid #2f3a42;
-  color: #d5dbe0;
+  background-color: #232326;
+  border: 1px solid #333438;
+  color: #e1ebf7;
 }
-.message:hover, .message:focus { background-color: #252d34; }
-.message .message-header .message-source-title { color: #8b97a2; font-weight: 600; }
-.message .message-title { color: #d5dbe0; font-weight: 600; }
-.message .message-body { color: #aab4bd; }
+.message:hover, .message:focus { background-color: #2a2a2d; }
+.message .message-header .message-source-title { color: #9ba7b5; font-weight: 600; }
+.message .message-title { color: #e1ebf7; font-weight: 600; }
+.message .message-body { color: #aab5c3; }
 .message-list-controls .button,
-.message-list-clear-button { background-color: #1e252b; border: 1px solid #3a4550; color: #d5dbe0; }
-.message-list-clear-button:hover { background-color: #252d34; }
+.message-list-clear-button { background-color: #232326; border: 1px solid #3d3f43; color: #e1ebf7; }
+.message-list-clear-button:hover { background-color: #2a2a2d; }
 .notification-banner {
-  background-color: #181d22;
-  border: 1px solid #3a4550;
+  background-color: #1c1c1e;
+  border: 1px solid #3d3f43;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
-.notification-banner:hover, .notification-banner:focus { background-color: #1e252b; }
+.notification-banner:hover, .notification-banner:focus { background-color: #232326; }
 
 /* ---------------------------------------------- configurações rápidas --- */
-.quick-settings { background-color: #181d22; padding: 14px; }
+.quick-settings { background-color: #1c1c1e; padding: 14px; }
 .quick-toggle, .quick-menu-toggle .quick-toggle {
-  background-color: #1e252b;
-  border: 1px solid #2f3a42;
-  color: #d5dbe0;
+  background-color: #232326;
+  border: 1px solid #333438;
+  color: #e1ebf7;
 }
-.quick-toggle:hover { background-color: #252d34; }
-.quick-toggle:checked, .quick-menu-toggle .quick-toggle:checked {
-  background-color: rgba(224, 162, 58, 0.14);
-  border-color: #e0a23a;
-  color: #e0a23a;
+.quick-toggle:hover { background-color: #2a2a2d; }
+.quick-toggle:checked, .quick-menu-toggle .quick-toggle:checked,
+.quick-toggle:checked:focus, .quick-toggle:focus:checked, .quick-toggle:active:checked {
+  background-color: #e1ebf7 !important;
+  border-color: #e1ebf7;
+  color: #161618 !important;
 }
-.quick-toggle:checked:hover { background-color: rgba(224, 162, 58, 0.22); }
-.quick-menu-toggle .quick-toggle-arrow { background-color: #1e252b; border: 1px solid #2f3a42; border-left: none; }
-.quick-menu-toggle .quick-toggle-arrow:checked { background-color: rgba(224, 162, 58, 0.14); border-color: #e0a23a; color: #e0a23a; }
+.quick-toggle:checked:hover, .quick-toggle:hover:checked, .quick-toggle:focus:hover:checked {
+  background-color: #c4cfdc !important;
+  color: #161618 !important;
+}
+.quick-menu-toggle .quick-toggle-arrow { background-color: #232326; border: 1px solid #333438; border-left: none; }
+.quick-menu-toggle .quick-toggle-arrow:checked { background-color: #c4cfdc; border-color: #e1ebf7; color: #161618; }
 .quick-toggle-menu {
-  background-color: #121619;
-  border: 1px solid #3a4550;
+  background-color: #161618;
+  border: 1px solid #3d3f43;
 }
-.quick-toggle-menu .header .icon { background-color: #2f3a42; color: #e0a23a; }
+.quick-toggle-menu .header .icon { background-color: #333438; color: #e1ebf7; }
 .quick-settings-system-item .icon-button,
 .quick-settings .button,
 .quick-settings .icon-button {
-  background-color: #1e252b;
-  border: 1px solid #2f3a42;
+  background-color: #232326;
+  border: 1px solid #333438;
 }
-.quick-settings .icon-button:hover, .quick-settings .button:hover { background-color: #252d34; }
-.quick-settings-system-item .power-item:checked { background-color: #2f3a42; }
+.quick-settings .icon-button:hover, .quick-settings .button:hover { background-color: #2a2a2d; }
+.quick-settings-system-item .power-item:checked { background-color: #333438; }
 
 /* sliders (volume, brilho) e interruptores */
 .slider {
   -barlevel-height: 4px;
-  -barlevel-background-color: #2f3a42;
-  -barlevel-active-background-color: #e0a23a;
-  -barlevel-overdrive-color: #d0505a;
+  -barlevel-background-color: #333438;
+  -barlevel-active-background-color: #e1ebf7;
+  -barlevel-overdrive-color: #fa6d80;
   -barlevel-border-width: 0;
   -slider-handle-radius: 7px;
   -slider-handle-border-width: 0;
-  color: #d5dbe0;
+  color: #e1ebf7;
 }
-.toggle-switch { background-image: none; background-color: #2f3a42; }
-.toggle-switch:checked { background-color: #e0a23a; }
+.toggle-switch { background-image: none; background-color: #333438; }
+.toggle-switch:checked { background-color: #e1ebf7; }
 
 /* ------------------------------------------------- visão geral e busca --- */
-#overviewGroup { background-color: #0e1114; }
-.workspace-animation { background-color: #0e1114; }
+#overviewGroup { background-color: #111112; }
+.workspace-animation { background-color: #111112; }
 .workspace-background {
   border-radius: 0;
-  border: 1px solid #3a4550;
+  border: 1px solid #3d3f43;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 .search-entry {
-  background-color: #121619;
-  border: 1px solid #3a4550;
-  color: #d5dbe0;
-  caret-color: #e0a23a;
-  selection-background-color: #2f3a42;
-  selected-color: #d5dbe0;
+  background-color: #161618;
+  border: 1px solid #3d3f43;
+  color: #e1ebf7;
+  caret-color: #e1ebf7;
+  selection-background-color: #333438;
+  selected-color: #e1ebf7;
 }
-.search-entry:focus, .search-entry:hover { border-color: #e0a23a; background-color: #121619; }
-.search-entry .search-entry-icon { color: #8b97a2; }
+.search-entry:focus, .search-entry:hover { border-color: #e1ebf7; background-color: #161618; }
+.search-entry .search-entry-icon { color: #9ba7b5; }
 
-.workspace-thumbnail-indicator { border: 2px solid #e0a23a; }
+.workspace-thumbnail-indicator { border: 2px solid #e1ebf7; }
 .window-picker .window-caption,
 .window-caption {
-  background-color: #181d22;
-  border: 1px solid #3a4550;
-  color: #d5dbe0;
+  background-color: #1c1c1e;
+  border: 1px solid #3d3f43;
+  color: #e1ebf7;
 }
-.window-close { background-color: #1e252b; color: #d5dbe0; border: 1px solid #3a4550; }
-.window-close:hover { background-color: #d0505a; color: #121619; }
+.window-close { background-color: #232326; color: #e1ebf7; border: 1px solid #3d3f43; }
+.window-close:hover { background-color: #fa6d80; color: #161618; }
 
 .overview-tile:hover, .overview-tile:focus, .overview-tile:selected,
 .grid-search-result:hover, .grid-search-result:focus,
 .list-search-result:hover, .list-search-result:focus, .list-search-result:selected {
-  background-color: rgba(213, 219, 224, 0.08);
+  background-color: rgba(225, 235, 247, 0.08);
 }
-.app-folder-dialog { background-color: #181d22; border: 1px solid #3a4550; }
-.page-indicator .page-indicator-icon { background-color: #6f7c87; }
-.page-indicator:checked .page-indicator-icon { background-color: #e0a23a; }
+.app-folder-dialog { background-color: #1c1c1e; border: 1px solid #3d3f43; }
+.page-indicator .page-indicator-icon { background-color: #787b84; }
+.page-indicator:checked .page-indicator-icon { background-color: #e1ebf7; }
 
 /* ------------------------------------------------------------- dock --- */
 /* dash da visão geral e Dash to Dock: fundo bem translúcido, ícones juntos */
@@ -268,8 +277,8 @@ stage {
  * (a folha de uma extensão vale mais que a do tema) */
 #dash .dash-background {
   border-radius: 0;
-  background-color: rgba(18, 22, 25, 0.55);
-  border: 1px solid rgba(58, 69, 80, 0.85);
+  background-color: rgba(22, 22, 24, 0.55);
+  border: 1px solid rgba(61, 63, 67, 0.85);
   box-shadow: none;
 }
 #dash { padding: 4px 6px; }
@@ -286,40 +295,40 @@ stage {
   margin: 0;
 }
 #dash .dash-separator,
-#dashtodockContainer .dash-separator { background-color: #3a4550; width: 1px; }
+#dashtodockContainer .dash-separator { background-color: #3d3f43; width: 1px; }
 .dash-label {
-  background-color: #181d22;
-  border: 1px solid #3a4550;
-  color: #d5dbe0;
+  background-color: #1c1c1e;
+  border: 1px solid #3d3f43;
+  color: #e1ebf7;
   font-weight: 500;
 }
-/* indicador de app aberto: ponto âmbar (Dash to Dock desenha o seu) */
-.app-grid-running-dot, .app-well-app-running-dot { background-color: #e0a23a; height: 3px; width: 10px; }
+/* indicador de app aberto: ponto branco-gelo (Dash to Dock desenha o seu) */
+.app-grid-running-dot, .app-well-app-running-dot { background-color: #e1ebf7; height: 3px; width: 10px; }
 
 /* ------------------------------------------------- avisos e diálogos --- */
 .osd-window {
-  background-color: rgba(24, 29, 34, 0.94);
-  border: 1px solid #3a4550;
-  color: #d5dbe0;
+  background-color: rgba(28, 28, 30, 0.94);
+  border: 1px solid #3d3f43;
+  color: #e1ebf7;
 }
-.osd-window .level { -barlevel-active-background-color: #e0a23a; -barlevel-background-color: #2f3a42; }
+.osd-window .level { -barlevel-active-background-color: #e1ebf7; -barlevel-background-color: #333438; }
 .modal-dialog {
-  background-color: #181d22;
-  border: 1px solid #3a4550;
-  color: #d5dbe0;
+  background-color: #1c1c1e;
+  border: 1px solid #3d3f43;
+  color: #e1ebf7;
 }
 .modal-dialog-linked-button {
-  background-color: #1e252b;
-  border-top: 1px solid #3a4550;
-  color: #d5dbe0;
+  background-color: #232326;
+  border-top: 1px solid #3d3f43;
+  color: #e1ebf7;
 }
-.modal-dialog-linked-button:hover, .modal-dialog-linked-button:focus { background-color: #252d34; }
-.modal-dialog-linked-button.default { color: #e0a23a; }
+.modal-dialog-linked-button:hover, .modal-dialog-linked-button:focus { background-color: #2a2a2d; }
+.modal-dialog-linked-button.default { color: #e1ebf7; }
 .switcher-list {
-  background-color: #181d22;
-  border: 1px solid #3a4550;
+  background-color: #1c1c1e;
+  border: 1px solid #3d3f43;
 }
-.switcher-list .item-box:selected { background-color: #2f3a42; box-shadow: inset 0 -2px #e0a23a; }
-.switcher-list .item-box:hover { background-color: #252d34; }
-.tile-preview { background-color: rgba(224, 162, 58, 0.12); border: 1px solid #e0a23a; }
-.select-area-rubberband { background-color: rgba(224, 162, 58, 0.12); border: 1px solid #e0a23a; }
+.switcher-list .item-box:selected { background-color: #333438; box-shadow: inset 0 -2px #e1ebf7; }
+.switcher-list .item-box:hover { background-color: #2a2a2d; }
+.tile-preview { background-color: rgba(225, 235, 247, 0.12); border: 1px solid #e1ebf7; }
+.select-area-rubberband { background-color: rgba(225, 235, 247, 0.12); border: 1px solid #e1ebf7; }

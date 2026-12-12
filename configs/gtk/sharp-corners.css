@@ -7,44 +7,44 @@
  * ========================================================================== */
 
 /* Paleta b1n exposta como cores nomeadas (GTK 3, GTK 4 e libadwaita) */
-@define-color accent_color              #e0a23a;
-@define-color accent_bg_color           #e0a23a;
-@define-color accent_fg_color           #121619;
-@define-color destructive_color         #d0505a;
-@define-color destructive_bg_color      #d0505a;
+@define-color accent_color              #e1ebf7;
+@define-color accent_bg_color           #e1ebf7;
+@define-color accent_fg_color           #161618;
+@define-color destructive_color         #fa6d80;
+@define-color destructive_bg_color      #fa6d80;
 @define-color destructive_fg_color      #ffffff;
-@define-color success_color             #8fcf4f;
-@define-color success_bg_color          #8fcf4f;
-@define-color success_fg_color          #121619;
-@define-color warning_color             #e3c84a;
-@define-color warning_bg_color          #e3c84a;
-@define-color warning_fg_color          #121619;
-@define-color error_color               #d0505a;
-@define-color error_bg_color            #d0505a;
+@define-color success_color             #cef058;
+@define-color success_bg_color          #cef058;
+@define-color success_fg_color          #161618;
+@define-color warning_color             #ffd330;
+@define-color warning_bg_color          #ffd330;
+@define-color warning_fg_color          #161618;
+@define-color error_color               #fa6d80;
+@define-color error_bg_color            #fa6d80;
 @define-color error_fg_color            #ffffff;
-@define-color window_bg_color           #121619;
-@define-color window_fg_color           #d5dbe0;
-@define-color view_bg_color             #181d22;
-@define-color view_fg_color             #d5dbe0;
-@define-color headerbar_bg_color        #181d22;
-@define-color headerbar_fg_color        #d5dbe0;
-@define-color headerbar_border_color    #2a323a;
-@define-color headerbar_backdrop_color  #121619;
-@define-color headerbar_shade_color     #2a323a;
-@define-color sidebar_bg_color          #121619;
-@define-color sidebar_fg_color          #d5dbe0;
-@define-color sidebar_backdrop_color    #121619;
-@define-color sidebar_shade_color       #2a323a;
-@define-color secondary_sidebar_bg_color #181d22;
-@define-color card_bg_color             #181d22;
-@define-color card_fg_color             #d5dbe0;
-@define-color card_shade_color          #2a323a;
-@define-color dialog_bg_color           #181d22;
-@define-color dialog_fg_color           #d5dbe0;
-@define-color popover_bg_color          #181d22;
-@define-color popover_fg_color          #d5dbe0;
-@define-color thumbnail_bg_color        #1e252b;
-@define-color thumbnail_fg_color        #d5dbe0;
+@define-color window_bg_color           #161618;
+@define-color window_fg_color           #e1ebf7;
+@define-color view_bg_color             #1c1c1e;
+@define-color view_fg_color             #e1ebf7;
+@define-color headerbar_bg_color        #1c1c1e;
+@define-color headerbar_fg_color        #e1ebf7;
+@define-color headerbar_border_color    #2c2c30;
+@define-color headerbar_backdrop_color  #161618;
+@define-color headerbar_shade_color     #2c2c30;
+@define-color sidebar_bg_color          #161618;
+@define-color sidebar_fg_color          #e1ebf7;
+@define-color sidebar_backdrop_color    #161618;
+@define-color sidebar_shade_color       #2c2c30;
+@define-color secondary_sidebar_bg_color #1c1c1e;
+@define-color card_bg_color             #1c1c1e;
+@define-color card_fg_color             #e1ebf7;
+@define-color card_shade_color          #2c2c30;
+@define-color dialog_bg_color           #1c1c1e;
+@define-color dialog_fg_color           #e1ebf7;
+@define-color popover_bg_color          #1c1c1e;
+@define-color popover_fg_color          #e1ebf7;
+@define-color thumbnail_bg_color        #232326;
+@define-color thumbnail_fg_color        #e1ebf7;
 @define-color shade_color               rgba(0, 0, 0, 0.45);
 @define-color scrollbar_outline_color   rgba(0, 0, 0, 0.5);
 
@@ -87,14 +87,14 @@ button.titlebutton, windowcontrols button {
   padding: 0;
 }
 button.titlebutton:hover, windowcontrols button:hover {
-  background-color: #252d34;
-  border-color: #3a4550;
+  background-color: #2a2a2d;
+  border-color: #3d3f43;
 }
-button.titlebutton:active, windowcontrols button:active { background-color: #2a323a; }
+button.titlebutton:active, windowcontrols button:active { background-color: #2c2c30; }
 button.titlebutton.close:hover, windowcontrols button.close:hover,
 button.titlebutton.close:active, windowcontrols button.close:active {
-  background-color: #d0505a;
-  border-color: #d0505a;
+  background-color: #fa6d80;
+  border-color: #fa6d80;
 }
 
 /* --------------------------------------------------------------------------
@@ -159,59 +159,59 @@ window.tiled windowcontrols button.maximize:active { background-image: url("b1n-
 
 /* ---------------------------------------------------------------------------
  * Semântica de cor única (GTK 3, GTK 4, libadwaita):
- *   âmbar = seleção/foco · ciano = ação/ativo · vermelho = destrutivo/alerta
- * A libadwaita usa a cor de destaque (âmbar) em ações e switches; aqui elas
+ *   branco-gelo = seleção, foco e ativo · vermelho = destrutivo/alerta
+ * A libadwaita usa a cor de destaque (branco-gelo) em ações e switches; aqui elas
  * voltam ao padrão b1n, idêntico ao dos apps GTK 3.
  * ------------------------------------------------------------------------- */
 button.suggested-action, button.suggested-action:backdrop {
   background-image: none;
-  background-color: rgba(46, 196, 182, 0.14);
-  border: 1px solid #2ec4b6;
+  background-color: rgba(225, 235, 247, 0.14);
+  border: 1px solid #e1ebf7;
   box-shadow: none;
-  color: #2ec4b6;
+  color: #e1ebf7;
 }
-button.suggested-action:hover { background-color: rgba(46, 196, 182, 0.24); }
+button.suggested-action:hover { background-color: rgba(225, 235, 247, 0.24); }
 button.suggested-action:active, button.suggested-action:checked {
-  background-color: rgba(46, 196, 182, 0.34);
+  background-color: rgba(225, 235, 247, 0.34);
   color: #ffffff;
 }
 button.destructive-action, button.destructive-action:backdrop {
   background-image: none;
-  background-color: rgba(208, 80, 90, 0.14);
-  border: 1px solid #d0505a;
+  background-color: rgba(250, 109, 128, 0.14);
+  border: 1px solid #fa6d80;
   box-shadow: none;
-  color: #f08890;
+  color: #ff8d9c;
 }
-button.destructive-action:hover { background-color: rgba(208, 80, 90, 0.26); }
+button.destructive-action:hover { background-color: rgba(250, 109, 128, 0.26); }
 button.destructive-action:active, button.destructive-action:checked {
-  background-color: rgba(208, 80, 90, 0.38);
+  background-color: rgba(250, 109, 128, 0.38);
   color: #ffffff;
 }
 
 switch, switch:backdrop {
   background-image: none;
-  background-color: #252d34;
-  border: 1px solid #3a4550;
+  background-color: #2a2a2d;
+  border: 1px solid #3d3f43;
   box-shadow: none;
 }
 switch:checked, switch:checked:backdrop {
-  background-color: rgba(46, 196, 182, 0.25);
-  border-color: #2ec4b6;
+  background-color: rgba(225, 235, 247, 0.25);
+  border-color: #e1ebf7;
 }
 switch slider, switch:backdrop slider {
   background-image: none;
-  background-color: #8b97a2;
+  background-color: #9ba7b5;
   border: none;
   box-shadow: none;
 }
-switch:checked slider, switch:checked:backdrop slider { background-color: #2ec4b6; }
+switch:checked slider, switch:checked:backdrop slider { background-color: #e1ebf7; }
 
 check:checked, radio:checked, check:indeterminate,
 check:checked:backdrop, radio:checked:backdrop {
   background-image: none;
-  background-color: #2ec4b6;
-  border-color: #2ec4b6;
-  color: #121619;
+  background-color: #e1ebf7;
+  border-color: #e1ebf7;
+  color: #161618;
 }
 
 /* Pesos: 400 texto/botões · 500 títulos de janela · 600 cabeçalhos */
@@ -219,13 +219,13 @@ button, button label, .text-button, button.text-button label { font-weight: 400;
 .heading, .title-4, preferencesgroup .heading, list > row .heading { font-weight: 600; }
 .title-1, .title-2, .title-3 { font-weight: 500; }
 
-/* Borda de janela CSD = moldura do Muffin (1px #3a4550 focada, #2a323a sem foco) */
+/* Borda de janela CSD = moldura do Muffin (1px #3d3f43 focada, #2c2c30 sem foco) */
 window.csd {
-  box-shadow: 0 0 0 1px #3a4550, 0 3px 12px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px #3d3f43, 0 3px 12px rgba(0, 0, 0, 0.55);
   outline: none;
 }
 window.csd:backdrop {
-  box-shadow: 0 0 0 1px #2a323a, 0 2px 6px rgba(0, 0, 0, 0.40);
+  box-shadow: 0 0 0 1px #2c2c30, 0 2px 6px rgba(0, 0, 0, 0.40);
 }
 window.csd.maximized, window.csd.fullscreen, window.csd.tiled,
 window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right, window.csd.tiled-bottom {
@@ -237,25 +237,25 @@ window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right, window.csd.
  * seletor genérico "button" afetaria também botões planos e de barra. */
 button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link) {
   background-image: none;
-  background-color: #1e252b;
-  border: 1px solid #3a4550;
+  background-color: #232326;
+  border: 1px solid #3d3f43;
   box-shadow: none;
-  color: #d5dbe0;
+  color: #e1ebf7;
 }
 button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):hover {
-  background-color: #252d34;
-  border-color: #4a5763;
+  background-color: #2a2a2d;
+  border-color: #4b4d53;
 }
 button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):checked,
 button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):active {
-  background-color: #2a323a;
-  border-color: #2ec4b6;
-  box-shadow: inset 0 -2px #2ec4b6;
+  background-color: #2c2c30;
+  border-color: #e1ebf7;
+  box-shadow: inset 0 -2px #e1ebf7;
 }
 button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.link):disabled {
-  background-color: #181d22;
-  border-color: #2a323a;
-  color: #5c6873;
+  background-color: #1c1c1e;
+  border-color: #2c2c30;
+  color: #5e6068;
 }
 
 /* ---------------------------------------------------------------------------

@@ -6,7 +6,7 @@ baseados em **Chromium/Electron/CEF** desenham a própria interface.
 
 > **Automatizado:** o item **Perfis visuais dos apps** da Central (ou `scripts/apply-app-profiles.sh`)
 > já aplica, com backup e reversão (`--restore`): VS Code (barra nativa, JetBrains Mono, paleta b1n),
-> Chrome (tema GTK e abas na barra de título), Flameshot (âmbar/vermelho), Wireshark (JetBrains Mono) e
+> Chrome (tema GTK e abas na barra de título), Flameshot (branco-gelo/vermelho), Wireshark (JetBrains Mono) e
 > DBeaver (fonte do editor). Os passos abaixo cobrem o que ainda é manual (Discord, Spotify, tema GTK
 > do Chrome) ou servem para conferir/ajustar à mão.
 
@@ -48,10 +48,10 @@ sed 's|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --
 > `userChrome.css` em cada perfil) já aplicam tudo isto.
 
 - **Tema:** em *Extensões e temas → Temas*, deixe **Sistema**. O Firefox desenha com as cores do GTK
-  b1n-dark: grafite, acento âmbar e modo escuro.
+  b1n-dark: grafite, acento branco-gelo e modo escuro.
 - **Barra de título:** *Personalizar barra de ferramentas → Barra de título* desligada: as abas ficam na
   barra de título, como nos apps do GNOME.
-- **Cantos retos e aba atual com marcador âmbar:** vêm do `userChrome.css` (pasta `chrome/` do perfil),
+- **Cantos retos e aba atual com marcador branco-gelo:** vêm do `userChrome.css` (pasta `chrome/` do perfil),
   liberado pela opção `toolkit.legacyUserProfileCustomizations.stylesheets`.
 - **Fontes:** *Configurações → Geral → Fontes*: padrão *Sans Serif*, IBM Plex Sans, e monoespaçada JetBrains Mono.
 - Confira as políticas em `about:policies`.
@@ -80,48 +80,48 @@ Abra **Preferences: Open User Settings (JSON)** e acrescente:
   "workbench.colorTheme": "Default Dark Modern",
   "workbench.colorCustomizations": {
     "[Default Dark Modern]": {
-      "editor.background": "#121619",
-      "editorGutter.background": "#121619",
-      "sideBar.background": "#121619",
-      "sideBar.border": "#2a323a",
-      "activityBar.background": "#121619",
-      "activityBar.border": "#2a323a",
-      "activityBar.activeBorder": "#e0a23a",
-      "activityBarBadge.background": "#e0a23a",
-      "activityBarBadge.foreground": "#121619",
-      "titleBar.activeBackground": "#181d22",
-      "titleBar.border": "#2a323a",
-      "statusBar.background": "#121619",
-      "statusBar.border": "#2a323a",
-      "statusBar.foreground": "#8b97a2",
-      "statusBarItem.remoteBackground": "#2ec4b6",
-      "statusBarItem.remoteForeground": "#121619",
-      "tab.activeBackground": "#181d22",
-      "tab.inactiveBackground": "#121619",
-      "tab.activeBorderTop": "#e0a23a",
-      "tab.border": "#2a323a",
-      "editorGroupHeader.tabsBackground": "#121619",
-      "panel.background": "#121619",
-      "panel.border": "#2a323a",
-      "terminal.background": "#121619",
-      "focusBorder": "#e0a23a",
-      "list.activeSelectionBackground": "#252d34",
-      "list.inactiveSelectionBackground": "#1e252b",
-      "list.hoverBackground": "#1e252b",
-      "editor.selectionBackground": "#e0a23a44",
-      "editor.lineHighlightBackground": "#181d22",
-      "editorCursor.foreground": "#e0a23a",
-      "button.background": "#2ec4b622",
-      "button.foreground": "#2ec4b6",
-      "button.border": "#2ec4b6",
-      "input.background": "#181d22",
-      "input.border": "#3a4550",
-      "errorForeground": "#d0505a",
-      "editorError.foreground": "#d0505a",
-      "editorWarning.foreground": "#e0a23a",
-      "gitDecoration.addedResourceForeground": "#2ec4b6",
-      "gitDecoration.modifiedResourceForeground": "#e0a23a",
-      "gitDecoration.deletedResourceForeground": "#d0505a"
+      "editor.background": "#161618",
+      "editorGutter.background": "#161618",
+      "sideBar.background": "#161618",
+      "sideBar.border": "#2c2c30",
+      "activityBar.background": "#161618",
+      "activityBar.border": "#2c2c30",
+      "activityBar.activeBorder": "#e1ebf7",
+      "activityBarBadge.background": "#e1ebf7",
+      "activityBarBadge.foreground": "#161618",
+      "titleBar.activeBackground": "#1c1c1e",
+      "titleBar.border": "#2c2c30",
+      "statusBar.background": "#161618",
+      "statusBar.border": "#2c2c30",
+      "statusBar.foreground": "#9ba7b5",
+      "statusBarItem.remoteBackground": "#e1ebf7",
+      "statusBarItem.remoteForeground": "#161618",
+      "tab.activeBackground": "#1c1c1e",
+      "tab.inactiveBackground": "#161618",
+      "tab.activeBorderTop": "#e1ebf7",
+      "tab.border": "#2c2c30",
+      "editorGroupHeader.tabsBackground": "#161618",
+      "panel.background": "#161618",
+      "panel.border": "#2c2c30",
+      "terminal.background": "#161618",
+      "focusBorder": "#e1ebf7",
+      "list.activeSelectionBackground": "#2a2a2d",
+      "list.inactiveSelectionBackground": "#232326",
+      "list.hoverBackground": "#232326",
+      "editor.selectionBackground": "#e1ebf744",
+      "editor.lineHighlightBackground": "#1c1c1e",
+      "editorCursor.foreground": "#e1ebf7",
+      "button.background": "#e1ebf722",
+      "button.foreground": "#e1ebf7",
+      "button.border": "#e1ebf7",
+      "input.background": "#1c1c1e",
+      "input.border": "#3d3f43",
+      "errorForeground": "#fa6d80",
+      "editorError.foreground": "#fa6d80",
+      "editorWarning.foreground": "#ffd330",
+      "gitDecoration.addedResourceForeground": "#cef058",
+      "gitDecoration.modifiedResourceForeground": "#ffd330",
+      "gitDecoration.deletedResourceForeground": "#fa6d80"
     }
   }
 }
@@ -135,7 +135,7 @@ Reinicie o VS Code depois de mudar `window.titleBarStyle`.
   oferecer a opção de **barra de título nativa/do sistema** (procure por "title bar" ou "barra de título" nas
   configurações), ative-a e reinicie o app para usar a barra de título do sistema.
 - Tema: **Configurações de Usuário → Aparência → Escuro** (ou o tom mais escuro disponível, como
-  *Midnight*), que fica mais próximo de `#121619`.
+  *Midnight*), que fica mais próximo de `#161618`.
 - Fontes e escala: **Aparência → Escala da fonte** ou **Acessibilidade**.
 - O override global do Flatpak já dá ao app acesso a `~/.themes`, `~/.config/gtk-3.0` e às fontes,
   então diálogos nativos (abrir/salvar arquivo, via portal) seguem o b1n dark.
@@ -199,9 +199,9 @@ passa a valer nos apps Qt.
 
 ```ini
 [General]
-uiColor=#e0a23a
-contrastUiColor=#121619
-drawColor=#d0505a
+uiColor=#e1ebf7
+contrastUiColor=#161618
+drawColor=#fa6d80
 ```
 
 ## Whatsie e HopToDesk

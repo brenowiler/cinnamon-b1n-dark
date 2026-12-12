@@ -565,7 +565,7 @@ power_restore() {
 XORG_INPUT_CONF=/etc/X11/xorg.conf.d/40-b1n-touchpad.conf
 input_restore() { rm -f "$XORG_INPUT_CONF"; }
 
-# Tela de login (GDM): modo escuro, destaque âmbar, IBM Plex Sans, relógio de
+# Tela de login (GDM): modo escuro, destaque branco-gelo, IBM Plex Sans, relógio de
 # 24 h e toque para clicar no touchpad, pelo banco de dados "gdm" do dconf.
 # O fundo da tela de login faz parte do tema do Shell do GDM e não muda por
 # aqui. Remover: --remove login
@@ -586,7 +586,7 @@ step_login() {
 # b1n-dark (gerado por setup-apps.sh; remova com --remove login)
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'
-accent-color='yellow'
+accent-color='slate'
 font-name='IBM Plex Sans 11'
 clock-format='24h'
 clock-show-weekday=true

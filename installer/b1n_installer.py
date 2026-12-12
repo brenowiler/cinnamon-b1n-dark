@@ -41,7 +41,7 @@ STATE_DIR = os.path.join(
     os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "b1n-dark")
 APP_TITLE = "Central b1n"
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-PALETTE = ["#121619", "#181d22", "#252d34", "#2a323a", "#d5dbe0", "#2ec4b6", "#e0a23a", "#d0505a"]
+PALETTE = ["#161618", "#1c1c1e", "#2a2a2d", "#2c2c30", "#e1ebf7", "#8fd8d2", "#93b6f2", "#fa6d80"]
 
 
 # ---------------------------------------------------------------- estado ---
@@ -511,10 +511,10 @@ class Installer(Gtk.Application):
                                                  wrap_mode=Gtk.WrapMode.WORD_CHAR), "b1n-log")
         self.log_view.set_monospace(True)
         buf = self.log_view.get_buffer()
-        buf.create_tag("head", foreground="#e0a23a")
-        buf.create_tag("ok", foreground="#2ec4b6")
-        buf.create_tag("bad", foreground="#d0505a")
-        buf.create_tag("dim", foreground="#8b97a2")
+        buf.create_tag("head", foreground="#e1ebf7")
+        buf.create_tag("ok", foreground="#cef058")
+        buf.create_tag("bad", foreground="#fa6d80")
+        buf.create_tag("dim", foreground="#9ba7b5")
         self.log_end = buf.create_mark("end", buf.get_end_iter(), False)
         self.log_sw = css_classes(Gtk.ScrolledWindow(), "b1n-frame")
         self.log_sw.add(self.log_view)

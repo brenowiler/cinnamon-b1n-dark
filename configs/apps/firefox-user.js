@@ -1,9 +1,9 @@
-// Tema do sistema: o Firefox segue o GTK b1n-dark (cores, escuro, acento âmbar)
+// Tema do sistema: o Firefox segue o GTK b1n-dark (cores, escuro, acento branco-gelo)
 user_pref("browser.theme.toolbar-theme", 2);
 user_pref("layout.css.prefers-color-scheme.content-override", 2);
 // abas na barra de título, como os apps do GNOME (— □ × do tema b1n-dark)
 user_pref("browser.tabs.inTitlebar", 1);
-// libera o userChrome.css (cantos retos e marcador âmbar)
+// libera o userChrome.css (cantos retos e marcador branco-gelo)
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 // tipografia b1n
 user_pref("font.default.x-western", "sans-serif");

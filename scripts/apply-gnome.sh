@@ -11,9 +11,9 @@
 # Tema: GTK b1n-dark, tema do GNOME Shell b1n-dark (barra superior suspensa
 # a 8 px das bordas, cantos retos, na disposição do Flat Remix GNOME: áreas
 # de trabalho à esquerda · data e hora no centro abrindo notificações e
-# calendário · ícones de sistema à direita), modo escuro, destaque âmbar,
+# calendário · ícones de sistema à direita), modo escuro, destaque branco-gelo,
 # fontes IBM Plex Sans / JetBrains Mono, ícones, GNOME Terminal com a paleta
-# b1n, Arquivos em lista e o mapa tático de fundo.
+# b1n, Arquivos em lista e o papel de parede Europa.
 #
 # Layout: dock (Dash to Dock) embaixo, translúcida, quadrada, ícones juntos,
 # que se esconde quando uma janela encosta; ícones de bandeja (AppIndicator).
@@ -161,7 +161,7 @@ apply_settings() {
     dset $i/gtk-theme "$(q "$B1N_THEME_NAME")"
     dset $i/icon-theme "$(q "$icons")"
     dset $i/color-scheme "'prefer-dark'"
-    dset $i/accent-color "'yellow'" 2>/dev/null || true   # GNOME 47+
+    dset $i/accent-color "'slate'" 2>/dev/null || true   # GNOME 47+
     dset $i/font-name "'IBM Plex Sans 10'"
     dset $i/document-font-name "'IBM Plex Sans 10'"
     dset $i/monospace-font-name "'JetBrains Mono 10'"
@@ -224,23 +224,23 @@ apply_terminal() {
     dset "$p/use-system-font" false
     dset "$p/font" "'JetBrains Mono 11'"
     dset "$p/use-theme-colors" false
-    dset "$p/foreground-color" "'#d5dbe0'"
-    dset "$p/background-color" "'#121619'"
-    dset "$p/palette" "['#181d22','#d0505a','#8fcf4f','#e3c84a','#4f8fc0','#a77fc2','#2ec4b6','#c4ccd3','#3a4550','#e8707a','#a9e06c','#f0da74','#79b0dc','#c4a0dc','#5fe0d2','#f2f5f7']"
+    dset "$p/foreground-color" "'#e1ebf7'"
+    dset "$p/background-color" "'#161618'"
+    dset "$p/palette" "['#1c1c1e','#fa6d80','#cef058','#ffd330','#93b6f2','#cba6f7','#8fd8d2','#c4cfdc','#5e6068','#ff8d9c','#dcf585','#ffe170','#b3cdf7','#dcc2fa','#b0e6e1','#f4f8fc']"
     dset "$p/bold-is-bright" false
     dset "$p/cursor-colors-set" true
-    dset "$p/cursor-background-color" "'#e0a23a'"
-    dset "$p/cursor-foreground-color" "'#121619'"
+    dset "$p/cursor-background-color" "'#e1ebf7'"
+    dset "$p/cursor-foreground-color" "'#161618'"
     dset "$p/cursor-shape" "'ibeam'"
     dset "$p/highlight-colors-set" true
-    dset "$p/highlight-background-color" "'#2f3a42'"
-    dset "$p/highlight-foreground-color" "'#d5dbe0'"
+    dset "$p/highlight-background-color" "'#333438'"
+    dset "$p/highlight-foreground-color" "'#e1ebf7'"
     dset "$p/scrollbar-policy" "'never'"
     dset "$p/default-size-columns" 100
     dset "$p/default-size-rows" 28
     dset /org/gnome/terminal/legacy/theme-variant "'dark'"
     dset /org/gnome/terminal/legacy/default-show-menubar false
-    ok "JetBrains Mono 11 com a paleta b1n e cursor âmbar"
+    ok "JetBrains Mono 11 com a paleta Europa e cursor branco-gelo"
 }
 
 wallpaper_file() {
@@ -257,10 +257,10 @@ apply_wallpaper() {
     dset /org/gnome/desktop/background/picture-uri "$(q "$uri")"
     dset /org/gnome/desktop/background/picture-uri-dark "$(q "$uri")"
     dset /org/gnome/desktop/background/picture-options "'zoom'"
-    dset /org/gnome/desktop/background/primary-color "'#121619'"
+    dset /org/gnome/desktop/background/primary-color "'#161618'"
     dset /org/gnome/desktop/screensaver/picture-uri "$(q "$uri")"
     dset /org/gnome/desktop/screensaver/picture-options "'zoom'"
-    ok "mapa tático no fundo e na tela de bloqueio"
+    ok "Europa (lua de Júpiter) no fundo e na tela de bloqueio"
 }
 
 # Energia: o notebook fica sempre ligado e com a tela acesa. Suspender continua
@@ -347,8 +347,8 @@ apply_layout() {
         dset $d/show-apps-at-top false
         dset $d/running-indicator-style "'DOTS'"
         dset $d/custom-theme-customize-running-dots true
-        dset $d/custom-theme-running-dots-color "'#e0a23a'"
-        dset $d/custom-theme-running-dots-border-color "'#e0a23a'"
+        dset $d/custom-theme-running-dots-color "'#e1ebf7'"
+        dset $d/custom-theme-running-dots-border-color "'#e1ebf7'"
         dset $d/click-action "'focus-minimize-or-previews'"
         dset $d/scroll-action "'cycle-windows'"
         dset $d/hot-keys false

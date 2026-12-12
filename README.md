@@ -3,8 +3,10 @@
 Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayland ou X11), com
 provisionamento pós-instalação automatizado. Não gera ISO: roda sobre um sistema já instalado.
 
-Interface técnica, escura e de alta legibilidade, inspirada em centros de comando,
-análise forense, monitoramento de feeds/CCTV, biometria, logs e geolocalização. Barra superior
+Interface escura e de alta legibilidade com o visual do tema
+[Europa](https://github.com/donnes/omarchy-europa-theme) (do Omarchy): grafite quase preto, texto
+branco-azulado, destaque **branco-gelo** e tons pastel para os estados, com o papel de parede da lua
+Europa. Mantém os cantos retos e o contorno de 1 px do b1n. Barra superior
 suspensa com cantos retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome),
 e dock translúcida embaixo.
 
@@ -179,8 +181,8 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 ```
 
 Aplica só a parte do GNOME, toda pelo `dconf` (o mesmo caminho das Configurações): tema GTK, modo
-escuro, destaque âmbar, ícones e fontes, botões — □ × nas janelas, janelas novas no centro, GNOME
-Terminal com a paleta b1n, Arquivos em lista, papel de parede (fundo e tela de bloqueio), energia,
+escuro, destaque branco-gelo (acento *slate* do GNOME), ícones e fontes, botões — □ × nas janelas, janelas novas no centro, GNOME
+Terminal com a paleta Europa, Arquivos em lista, papel de parede (fundo e tela de bloqueio), energia,
 toque e o layout. Na energia, o notebook nunca suspende por inatividade e a tela não apaga nem bloqueia
 sozinha (a tampa é do logind, etapa `power`); `--keep-power` deixa a energia como está. O touchpad
 passa a **clicar com um toque** (tap-to-click, arrastar com toque duplo, palma ignorada ao digitar);
@@ -190,11 +192,11 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   *User Themes*): 28 px, solta 8 px do topo e das laterais, vidro discreto (pouco fundo, contorno de luz fino e sombra suave) e cantos
   retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome): áreas de
   trabalho à esquerda, data e hora no centro (abre notificações à esquerda e calendário à direita, com
-  o dia de hoje em âmbar) e ícones de sistema à direita. Janelas maximizadas ficam abaixo dela.
+  o dia de hoje em branco-gelo) e ícones de sistema à direita. Janelas maximizadas ficam abaixo dela.
   Menus, calendário, menu do sistema, notificações, visão geral e diálogos seguem a paleta b1n, todos
   retos.
 - **Dock** (Dash to Dock) embaixo, centralizada, do tamanho do conteúdo, fundo bem translúcido e
-  quadrado, ícones de 36 px juntos e pontos âmbar nos apps abertos. Ela se esconde quando uma janela
+  quadrado, ícones de 36 px juntos e pontos branco-gelo nos apps abertos. Ela se esconde quando uma janela
   encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark` (só CSS), porque o GNOME dá prioridade
   ao CSS das extensões sobre o tema do Shell. Recebe os apps instalados que existirem: Arquivos,
   Chrome/Firefox, terminal, VS Code, Telegram, Discord, Teams, Spotify, OBS, DBeaver e Configurações.
@@ -237,7 +239,7 @@ A etapa `base` acrescenta `contrib` às fontes oficiais do Debian (cópia do ori
 A etapa `base` instala também as extensões do GNOME Shell (User Themes, Dash to Dock, AppIndicator), o
 GNOME Terminal, o Ajustes e o `qt5ct`/`qt6ct`.
 
-A etapa `login` ajusta a **tela de login** (GDM): modo escuro, destaque âmbar, IBM Plex Sans, relógio de
+A etapa `login` ajusta a **tela de login** (GDM): modo escuro, destaque *slate*, IBM Plex Sans, relógio de
 24 h, toque para clicar no touchpad e sem suspensão por inatividade, por um arquivo próprio no banco de
 dados `gdm` do dconf (`/etc/dconf/db/gdm.d/90-b1n-dark`). O fundo da tela de login faz parte do tema do
 Shell do GDM e continua o padrão. `--remove login` desfaz.
@@ -266,11 +268,11 @@ Os navegadores pegam o tema sozinhos, em duas camadas:
 
 | | Sistema (etapa `browsers`, vale para perfis novos) | Seus perfis (perfil `firefox` / `chrome`) |
 |---|---|---|
-| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes IBM Plex Sans / JetBrains Mono, mais um `userChrome.css` com cantos retos e o marcador âmbar na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
+| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes IBM Plex Sans / JetBrains Mono, mais um `userChrome.css` com cantos retos e o marcador branco-gelo na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
 | **Chrome** | `/opt/google/chrome/initial_preferences`: tema **GTK**, que usa as cores do tema b1n-dark, e abas na barra de título | os mesmos ajustes nas `Preferences` de cada perfil (Chrome e Chromium), com o navegador fechado |
 
 - **Cores:** o Firefox, no tema "Sistema", e o Chrome, no tema GTK, desenham com as cores do GTK
-  b1n-dark (grafite, acento âmbar, modo escuro).
+  b1n-dark (grafite, acento branco-gelo, modo escuro).
 - **Reverter:** `uninstall.sh` tira o `user.js`, o `userChrome.css` e só as chaves do b1n no `prefs.js`,
   e devolve as `Preferences` do Chrome. As políticas de sistema saem com
   `sudo scripts/setup-apps.sh --remove browsers`.
@@ -308,7 +310,7 @@ themes/b1n-dark/                     tema GTK 3/4 + GNOME Shell
 └── gnome-shell/gnome-shell.css      barra suspensa, calendário, menu do sistema, visão geral
 gnome/
 ├── extension/b1n-dark@b1n-dark/     extensão só de CSS: dock quadrada e translúcida
-└── wallpaper/                       mapa tático (3840×2160 e 1920×1080)
+└── wallpaper/                       Europa (3840×2160 e 1920×1080)
 configs/
 ├── fontconfig/99-b1n-typography.conf
 ├── gtk/                             cantos retos, variáveis libadwaita e botões de janela
@@ -339,27 +341,29 @@ docs/app-overrides.md                Chrome, VS Code, Discord, Spotify, DBeaver�
 
 | Papel | Cor | Uso |
 |---|---|---|
-| `bg0` | `#121619` | fundo principal (grafite) |
-| `bg1` | `#181d22` | painéis, barras de título, listas (azul-petróleo escuro) |
-| `bg2` / `bg3` | `#1e252b` / `#252d34` | hover, campos, pressionado |
-| `border` | `#2a323a` | divisórias de 1px |
-| `fg` / `fg-dim` | `#d5dbe0` / `#8b97a2` | texto principal / secundário |
-| **ciano** | `#2ec4b6` | ativo, hover de decoração, progresso |
-| **âmbar** | `#e0a23a` | seleção, foco, item corrente |
-| **vermelho** | `#d0505a` | bloqueio, alerta, fechar |
-| **verde** | `#8fcf4f` | ok, online, sucesso |
-| **amarelo** | `#e3c84a` | aviso, sem resultado |
+| `bg0` | `#161618` | fundo principal (grafite quase preto) |
+| `bg1` | `#1c1c1e` | painéis, barras de título, listas |
+| `bg2` / `bg3` | `#232326` / `#2a2a2d` | hover, campos, pressionado |
+| `border` | `#2c2c30` / `#3d3f43` | divisórias de 1px / contorno de controles |
+| `fg` / `fg-dim` | `#e1ebf7` / `#9ba7b5` | texto principal (branco-azulado) / secundário |
+| **branco-gelo** | `#e1ebf7` | destaque: seleção, foco, ativo, progresso |
+| **vermelho** | `#fa6d80` | bloqueio, alerta, fechar |
+| **verde** | `#cef058` | ok, online, sucesso |
+| **amarelo** | `#ffd330` | aviso, sem resultado |
+
+Os tons vêm do tema [Europa](https://github.com/donnes/omarchy-europa-theme) (MIT), incluindo as
+cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
 
 - **Geometria:** cantos retos em janelas, painéis, popups, menus, dicas e no GTK (`border-radius: 0`).
   Painéis e menus têm uma única borda de 1px.
-- **Seleção:** âmbar em texto e listas Qt/GTK. Nos menus do Shell, grafite com marcador âmbar; na barra,
-  traço âmbar embaixo do item aberto; na dock, traços âmbar nos apps abertos.
+- **Seleção:** branco-gelo com texto escuro em texto e listas Qt/GTK. Nos menus do Shell, grafite com
+  marcador branco-gelo; na barra, traço embaixo do item aberto; na dock, pontos nos apps abertos.
 - **Janelas:** barras de título do tema GTK b1n-dark com botões — □ × de traço fino à direita; o fechar
   fica vermelho no hover.
 - **Tipografia:** *IBM Plex Sans* 10 na interface e *JetBrains Mono* 10 no terminal e em campos de largura fixa,
   aplicadas no GNOME (dconf), no Shell, no qt5ct/qt6ct e no fontconfig. Algarismos tabulares e zero cortado via
   fontconfig.
-- **Arquivos:** lista com pastas expansíveis; GNOME Terminal com JetBrains Mono 11 e cursor âmbar.
+- **Arquivos:** lista com pastas expansíveis; GNOME Terminal com JetBrains Mono 11 e cursor branco-gelo.
 
 ### Ícones
 
@@ -378,9 +382,9 @@ para GTK, Qt e Flatpak. Se o download falhar, o instalador cai no Papirus-Dark c
 
 ![Estados](docs/img/preview-estados.png)
 
-O papel de parede é um **mapa tático vetorial** (`tools/gen_wallpaper.py`, rasterizado em 4K por
-`tools/raster-wallpaper.js`): malha de ruas, rio, curvas de nível, geofence em ciano e marcadores, com
-contraste baixo para não competir com as janelas. Vale na área de trabalho e na tela de bloqueio.
+O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpiter, MIT), em 4K e
+1920×1080. Vale na área de trabalho e na tela de bloqueio. O mapa tático antigo continua no gerador
+`tools/gen_wallpaper.py`.
 
 ![Papel de parede](docs/img/preview-wallpaper.jpg)
 
@@ -432,4 +436,5 @@ contraste baixo para não competir com as janelas. Vale na área de trabalho e n
 
 ## Licença
 
-MIT
+MIT. A paleta e o papel de parede Europa vêm do tema
+[omarchy-europa-theme](https://github.com/donnes/omarchy-europa-theme), também MIT.

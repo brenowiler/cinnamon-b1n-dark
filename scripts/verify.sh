@@ -119,8 +119,8 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
     v="$(dr "/org/gnome/terminal/legacy/profiles:/:$v/font")"
     [[ "$v" == "JetBrains Mono"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão}"
-    if dconf read /org/gnome/desktop/background/picture-uri-dark 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "mapa tático"
-    else r_warn "papel de parede" "não é o mapa tático (opção --no-wallpaper ou alterado depois)"; fi
+    if dconf read /org/gnome/desktop/background/picture-uri-dark 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "Europa"
+    else r_warn "papel de parede" "não é o Europa (opção --no-wallpaper ou alterado depois)"; fi
     pw=/org/gnome/settings-daemon/plugins/power
     if [[ "$(dr $pw/sleep-inactive-ac-type)" == nothing && "$(dr $pw/sleep-inactive-battery-type)" == nothing \
           && "$(dconf read /org/gnome/desktop/session/idle-delay 2>/dev/null)" == "uint32 0" ]]; then

@@ -205,7 +205,7 @@ p_flameshot() {
     [[ -n "$pics" && "$pics" != "$HOME" ]] || pics="$HOME/Pictures"
     mkdir -p "$pics/Capturas"
     "${PT[@]}" ini-set "$f" General savePath "$pics/Capturas"
-    ok "Flameshot: interface âmbar/grafite, capturas em ${pics/#$HOME/\~}/Capturas"
+    ok "Flameshot: interface branco-gelo/grafite, capturas em ${pics/#$HOME/\~}/Capturas"
     flameshot_keys
 }
 

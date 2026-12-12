@@ -12,7 +12,7 @@
 #uiGroup #dashtodockContainer.right.shrink #dash .dash-background {
   border-radius: 0;
   /* vidro discreto: pouco fundo, contorno de luz fino e sombra suave */
-  background-color: rgba(30, 36, 42, 0.28);
+  background-color: rgba(35, 35, 38, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
   spacing: 0;

@@ -39,7 +39,7 @@
       "name": "b1n dark",
       "monogram": "b1",
       "summary": "GNOME Shell, GTK 3/4, libadwaita, Qt, Flatpak, ícones Kora e dock",
-      "description": "Tema GTK e do GNOME Shell com contorno de 1px e cantos retos, paleta grafite com ciano/âmbar/vermelho e tipografia IBM Plex Sans + JetBrains Mono no GTK e no Qt. Barra superior suspensa no estilo Flat Remix (áreas de trabalho à esquerda, data e hora no centro abrindo notificações e calendário, ícones de sistema à direita) e dock translúcida embaixo com os seus apps, ícones Kora, papel de parede de mapa tático, GNOME Terminal e Arquivos no estilo b1n, toque para clicar no touchpad. Tudo é salvo antes e volta ao remover.",
+      "description": "Tema GTK e do GNOME Shell com contorno de 1px e cantos retos, paleta Europa (grafite quase preto, destaque branco-gelo) e tipografia IBM Plex Sans + JetBrains Mono no GTK e no Qt. Barra superior suspensa no estilo Flat Remix (áreas de trabalho à esquerda, data e hora no centro abrindo notificações e calendário, ícones de sistema à direita) e dock translúcida embaixo com os seus apps, ícones Kora, papel de parede Europa (lua de Júpiter), GNOME Terminal e Arquivos no estilo b1n, toque para clicar no touchpad. Tudo é salvo antes e volta ao remover.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"
@@ -172,7 +172,7 @@
       "name": "Tela de login (GDM)",
       "monogram": "Lg",
       "summary": "Tela de login escura, IBM Plex e toque para clicar",
-      "description": "Configura o GDM pelo banco de dados \"gdm\" do dconf: modo escuro, destaque âmbar, IBM Plex Sans, relógio de 24 h, toque para clicar no touchpad e sem suspensão por inatividade na tela de login. Um arquivo próprio em /etc/dconf/db/gdm.d (a configuração original fica intacta). Vale no próximo login e sai ao remover.",
+      "description": "Configura o GDM pelo banco de dados \"gdm\" do dconf: modo escuro, destaque branco-gelo, IBM Plex Sans, relógio de 24 h, toque para clicar no touchpad e sem suspensão por inatividade na tela de login. Um arquivo próprio em /etc/dconf/db/gdm.d (a configuração original fica intacta). Vale no próximo login e sai ao remover.",
       "method": "dconf (GDM)",
       "check": {
         "file": "/etc/dconf/db/gdm.d/90-b1n-dark"
@@ -419,7 +419,7 @@
       "name": "Flameshot",
       "monogram": "Fs",
       "summary": "Captura e anotação de tela",
-      "description": "Pacote oficial da distribuição. O perfil b1n liga a tecla Print Screen ao Flameshot (Shift+Print captura a tela inteira), usa âmbar na interface e vermelho para anotações, e salva as capturas em Imagens/Capturas.",
+      "description": "Pacote oficial da distribuição. O perfil b1n liga a tecla Print Screen ao Flameshot (Shift+Print captura a tela inteira), usa branco-gelo na interface e vermelho para anotações, e salva as capturas em Imagens/Capturas.",
       "method": "APT",
       "check": {
         "deb": "flameshot"

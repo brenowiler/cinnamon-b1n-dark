@@ -5,11 +5,11 @@ com a MESMA geometria de traço 1px usada no metacity-theme-3.xml (Muffin),
 para que — e □ e × sejam idênticos em janelas SSD e CSD.
 
 Uso: python3 tools/gen-titlebutton-assets.py <diretório-de-saída> [...]
-Estados: normal (#c4ccd3), backdrop (#5c6873), hover (#ffffff).
+Estados: normal (#c4cfdc), backdrop (#5e6068), hover (#ffffff).
 """
 import os, sys
 
-COLORS = {"normal": "#c4ccd3", "backdrop": "#5c6873", "hover": "#ffffff"}
+COLORS = {"normal": "#c4cfdc", "backdrop": "#5e6068", "hover": "#ffffff"}
 S = 12  # caixa 12×12 px, centro em (6,6) — como width/2, height/2 no Metacity
 
 def svg(body, color):

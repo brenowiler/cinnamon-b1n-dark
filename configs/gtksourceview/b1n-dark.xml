@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- b1n dark — esquema GtkSourceView (xed, gedit, Text Editor, Builder…)
-     Paleta: bg #121619 · painel #181d22 · borda #2a323a · texto #d5dbe0
-             ciano #2ec4b6 · âmbar #e0a23a · vermelho #d0505a -->
+     Paleta: bg #161618 · painel #1c1c1e · borda #2c2c30 · texto #e1ebf7
+             ciano #8fd8d2 · laranja #ff9f67 · vermelho #fa6d80 (Europa) -->
 <style-scheme id="b1n-dark" name="b1n dark" version="1.0">
   <author>debian-cinnamon-b1n-dark</author>
   <description>Esquema escuro técnico do tema b1n dark</description>
 
-  <color name="bg0" value="#121619"/>
-  <color name="bg1" value="#181d22"/>
-  <color name="bg2" value="#1e252b"/>
-  <color name="bg3" value="#252d34"/>
-  <color name="border" value="#2a323a"/>
-  <color name="fg" value="#d5dbe0"/>
-  <color name="fg_dim" value="#8b97a2"/>
-  <color name="fg_mute" value="#5c6873"/>
-  <color name="cyan" value="#2ec4b6"/>
-  <color name="cyan_dim" value="#1f7f76"/>
-  <color name="amber" value="#e0a23a"/>
-  <color name="amber_sel" value="#5a4320"/>
-  <color name="red" value="#d0505a"/>
-  <color name="blue" value="#6fa8dc"/>
-  <color name="violet" value="#b48ead"/>
-  <color name="green" value="#8fbf7f"/>
+  <color name="bg0" value="#161618"/>
+  <color name="bg1" value="#1c1c1e"/>
+  <color name="bg2" value="#232326"/>
+  <color name="bg3" value="#2a2a2d"/>
+  <color name="border" value="#2c2c30"/>
+  <color name="fg" value="#e1ebf7"/>
+  <color name="fg_dim" value="#9ba7b5"/>
+  <color name="fg_mute" value="#5e6068"/>
+  <color name="cyan" value="#8fd8d2"/>
+  <color name="cyan_dim" value="#5a9994"/>
+  <color name="amber" value="#ff9f67"/>
+  <color name="amber_sel" value="#3d3f43"/>
+  <color name="red" value="#fa6d80"/>
+  <color name="blue" value="#93b6f2"/>
+  <color name="violet" value="#cba6f7"/>
+  <color name="green" value="#cef058"/>
 
   <!-- interface -->
   <style name="text" foreground="fg" background="bg0"/>
