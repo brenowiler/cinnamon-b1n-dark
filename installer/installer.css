@@ -4,11 +4,11 @@
    Escala tipográfica idêntica à do tema: sans 10/9pt · mono 9.5/8.5pt · display 20pt;
    pesos 400/500/600. */
 
-window, .background { font-family: "IBM Plex Sans", "Inter", sans-serif; font-size: 10pt; }
+window, .background { font-family: "Adwaita Sans", "Cantarell", sans-serif; font-size: 10.5pt; }
 
 .b1n-mono, .b1n-mono-dim, .b1n-kicker, .b1n-badge, .b1n-stat, .b1n-nav-count,
 .b1n-tile, .b1n-tile-big, .b1n-brand-title, .b1n-plan-mark, .b1n-log, .b1n-nav-glyph {
-    font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
 }
 .b1n-mono { font-size: 9.5pt; color: #e1ebf7; }
 .b1n-mono-dim { font-size: 8.5pt; color: #9ba7b5; }

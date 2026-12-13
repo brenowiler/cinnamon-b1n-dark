@@ -12,7 +12,8 @@
 # a 8 px das bordas, cantos retos, na disposição do Flat Remix GNOME: áreas
 # de trabalho à esquerda · data e hora no centro abrindo notificações e
 # calendário · ícones de sistema à direita), modo escuro, destaque branco-gelo,
-# fontes IBM Plex Sans / JetBrains Mono, ícones, GNOME Terminal com a paleta
+# fontes do Omarchy (JetBrainsMono Nerd Font no Shell, terminal e títulos;
+# Adwaita Sans nos apps), ícones, GNOME Terminal com a paleta
 # b1n, Arquivos em lista e o papel de parede Europa.
 #
 # Áreas de trabalho: 5 fixas (B1N_WORKSPACES), numeradas no canto esquerdo
@@ -160,27 +161,28 @@ install_assets() {
 
 # ------------------------------------------------------ aparência ---
 apply_settings() {
-    local icons; icons="$(icon_theme)"
+    local icons ui; icons="$(icon_theme)"; ui="$(b1n_ui_font)"
     local i=/org/gnome/desktop/interface
     step "Aparência (GTK, ícones, fontes)"
     dset $i/gtk-theme "$(q "$B1N_THEME_NAME")"
     dset $i/icon-theme "$(q "$icons")"
     dset $i/color-scheme "'prefer-dark'"
     dset $i/accent-color "'slate'" 2>/dev/null || true   # GNOME 47+
-    dset $i/font-name "'IBM Plex Sans 10'"
-    dset $i/document-font-name "'IBM Plex Sans 10'"
-    dset $i/monospace-font-name "'JetBrains Mono 10'"
+    dset $i/font-name "$(q "$ui 11")"
+    dset $i/document-font-name "$(q "$ui 11")"
+    dset $i/monospace-font-name "$(q "$B1N_MONO_FONT 10")"
     dset $i/font-hinting "'slight'"
     dset $i/font-antialiasing "'rgba'"
     dset $i/clock-format "'24h'"
     dset $i/clock-show-weekday true
     dset $i/enable-hot-corners false
     dset $i/show-battery-percentage true
-    ok "GTK b1n-dark · modo escuro · ícones $icons · IBM Plex Sans 10 · JetBrains Mono 10"
+    ok "GTK b1n-dark · modo escuro · ícones $icons · $ui 11 nos apps · $B1N_MONO_FONT 10"
 
     step "Janelas"
     dset /org/gnome/desktop/wm/preferences/button-layout "'appmenu:minimize,maximize,close'"
-    dset /org/gnome/desktop/wm/preferences/titlebar-font "'IBM Plex Sans SemiBold 10'"
+    dset /org/gnome/desktop/wm/preferences/titlebar-font "$(q "$B1N_MONO_FONT Bold 10")"
+    dset /org/gnome/desktop/wm/preferences/titlebar-uses-system-font false
     dset /org/gnome/mutter/center-new-windows true
     dset /org/gnome/mutter/edge-tiling true
     ok "— □ × à direita · janelas novas no centro · encaixe nas bordas"
@@ -254,7 +256,7 @@ apply_terminal() {
     p="$base/:$id"
     dset "$p/visible-name" "'b1n dark'"
     dset "$p/use-system-font" false
-    dset "$p/font" "'JetBrains Mono 11'"
+    dset "$p/font" "$(q "$B1N_MONO_FONT 10")"
     dset "$p/use-theme-colors" false
     dset "$p/foreground-color" "'#e1ebf7'"
     dset "$p/background-color" "'#161618'"
@@ -272,7 +274,7 @@ apply_terminal() {
     dset "$p/default-size-rows" 28
     dset /org/gnome/terminal/legacy/theme-variant "'dark'"
     dset /org/gnome/terminal/legacy/default-show-menubar false
-    ok "JetBrains Mono 11 com a paleta Europa e cursor branco-gelo"
+    ok "$B1N_MONO_FONT 10 com a paleta Europa e cursor branco-gelo"
 }
 
 wallpaper_file() {

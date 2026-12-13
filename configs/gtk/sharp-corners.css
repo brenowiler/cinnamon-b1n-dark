@@ -48,13 +48,14 @@
 @define-color shade_color               rgba(0, 0, 0, 0.45);
 @define-color scrollbar_outline_color   rgba(0, 0, 0, 0.5);
 
-/* Tipografia: mesmo peso de título da barra do Muffin (IBM Plex Sans Medium)
- * e mono secundária a 8.5pt — escala em README › Consistência */
+/* Tipografia do Omarchy: títulos das janelas na JetBrainsMono Nerd Font (como
+ * as barras de título do Hyprland) e subtítulo mono a 8.5pt */
 headerbar .title, .titlebar .title, windowtitle .title {
-  font-weight: 500;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-weight: 600;
 }
 headerbar .subtitle, windowtitle .subtitle {
-  font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-size: 8.5pt;
 }
 

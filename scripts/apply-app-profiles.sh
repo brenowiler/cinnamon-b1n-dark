@@ -74,7 +74,7 @@ p_vscode() {
     guard vscode
     local f; f="$(files_for vscode)"; f="${f#*|}"
     if "${PT[@]}" json-merge "$f" "$ROOT/configs/apps/vscode-settings.json"; then
-        ok "VS Code: barra nativa, JetBrains Mono, paleta b1n"
+        ok "VS Code: barra nativa, JetBrainsMono Nerd Font, paleta b1n"
     else
         warn "VS Code: settings.json não pôde ser lido com segurança; veja docs/app-overrides.md"
     fi
@@ -160,7 +160,7 @@ p_firefox() {
         write_block "$d/chrome/userChrome.css" "$ROOT/configs/apps/firefox-userChrome.css"
         n=$((n + 1))
     done <<<"$profiles"
-    ok "Firefox: tema do sistema, abas na barra de título, IBM Plex/JetBrains Mono e cantos retos ($n perfil(is))"
+    ok "Firefox: tema do sistema, abas na barra de título, Adwaita Sans/JetBrainsMono Nerd Font e cantos retos ($n perfil(is))"
     if firefox_running; then log "  o Firefox está aberto: vale ao reiniciá-lo"; fi
 }
 
@@ -275,16 +275,16 @@ p_wireshark() {
     have wireshark || { log "  Wireshark não instalado"; return 0; }
     guard wireshark
     local f; f="$(files_for wireshark)"; f="${f#*|}"
-    "${PT[@]}" kv-set "$f" gui.qt.font_name "JetBrains Mono,10,-1,5,50,0,0,0,0,0"
-    ok "Wireshark: JetBrains Mono 10 nos painéis de pacotes"
+    "${PT[@]}" kv-set "$f" gui.qt.font_name "JetBrainsMono Nerd Font,10,-1,5,50,0,0,0,0,0"
+    ok "Wireshark: JetBrainsMono Nerd Font 10 nos painéis de pacotes"
 }
 
 p_dbeaver() {
     have dbeaver-ce || have dbeaver || { log "  DBeaver não instalado"; return 0; }
     guard dbeaver
     local f; f="$(files_for dbeaver)"; f="${f#*|}"
-    "${PT[@]}" eq-set "$f" org.eclipse.jface.textfont "1|JetBrains Mono|10.0|0|GTK|1|;"
-    ok "DBeaver: JetBrains Mono 10 no editor SQL"
+    "${PT[@]}" eq-set "$f" org.eclipse.jface.textfont "1|JetBrainsMono Nerd Font|10.0|0|GTK|1|;"
+    ok "DBeaver: JetBrainsMono Nerd Font 10 no editor SQL"
 }
 
 restore_all() {

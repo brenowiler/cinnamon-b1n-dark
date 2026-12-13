@@ -74,7 +74,9 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dr $i/color-scheme)"
     [[ "$v" == prefer-dark ]] && r_ok "modo escuro" "$v" || r_fail "modo escuro" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/font-name)"
-    [[ "$v" == "IBM Plex Sans"* ]] && r_ok "fonte da interface" "$v" || r_fail "fonte da interface" "atual: ${v:-padrão} · $fix_gnome"
+    [[ "$v" == "Adwaita Sans"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
+    v="$(dr /org/gnome/desktop/wm/preferences/titlebar-font)"
+    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/icon-theme)"
     want="$(installed_env B1N_ICON_THEME)"
     case "$v" in
@@ -123,7 +125,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
         && r_fail "extensões" "desligadas no app Extensões · ligue a chave geral"
     v="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
     v="$(dr "/org/gnome/terminal/legacy/profiles:/:$v/font")"
-    [[ "$v" == "JetBrains Mono"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão}"
+    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão} · $fix_gnome"
     if dconf read /org/gnome/desktop/background/picture-uri-dark 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "Europa"
     else r_warn "papel de parede" "não é o Europa (opção --no-wallpaper ou alterado depois)"; fi
     pw=/org/gnome/settings-daemon/plugins/power
@@ -143,7 +145,7 @@ if grep -qs '^HandleLidSwitch=ignore' /etc/systemd/logind.conf.d/90-b1n-lid.conf
 else
     r_warn "tampa do notebook" "padrão do sistema (suspende) · sudo scripts/setup-apps.sh --only power --no-upgrade"
 fi
-if [[ -f /etc/dconf/db/gdm.d/90-b1n-dark ]]; then r_ok "tela de login (GDM)" "escura, IBM Plex, toque para clicar"
+if [[ -f /etc/dconf/db/gdm.d/90-b1n-dark ]]; then r_ok "tela de login (GDM)" "escura, Adwaita Sans, toque para clicar"
 elif have gdm3 || [[ -x /usr/sbin/gdm3 ]]; then r_warn "tela de login (GDM)" "padrão · sudo scripts/setup-apps.sh --only login --no-upgrade"; fi
 grep -qs 'QT_QPA_PLATFORMTHEME=qt5ct' "$CFG/environment.d/90-b1n-dark.conf" && r_ok "apps Qt" "qt5ct/qt6ct pelo ~/.config/environment.d" \
     || r_fail "apps Qt" "$CFG/environment.d/90-b1n-dark.conf ausente · $fix_theme"
@@ -158,7 +160,10 @@ fi
 # --------------------------------------------------------- fontes e GTK ---
 section "Fontes e GTK"
 fonts="$(fc-list : family 2>/dev/null || true)"
-grep -qi "IBM Plex Sans" <<<"$fonts" && r_ok "IBM Plex Sans" "" || r_fail "IBM Plex Sans" "sudo apt install fonts-ibm-plex"
+grep -qi "JetBrainsMono Nerd Font" <<<"$fonts" && r_ok "JetBrainsMono Nerd Font" "a do Omarchy" \
+    || r_fail "JetBrainsMono Nerd Font" "$fix_theme (baixa da release oficial das Nerd Fonts)"
+grep -qiE "Adwaita Sans|Cantarell" <<<"$fonts" && r_ok "fonte dos apps" "$(grep -oiE -m1 'Adwaita Sans|Cantarell' <<<"$fonts")" \
+    || r_fail "fonte dos apps" "sudo apt install fonts-adwaita"
 grep -qi "JetBrains Mono" <<<"$fonts" && r_ok "JetBrains Mono" "" || r_fail "JetBrains Mono" "sudo apt install fonts-jetbrains-mono"
 [[ -f "$CFG/fontconfig/conf.d/99-b1n-typography.conf" ]] && r_ok "fontconfig b1n" "" || r_fail "fontconfig b1n" "$fix_theme"
 [[ -f "$HOME/.themes/b1n-dark/index.theme" ]] && r_ok "tema GTK" "$HOME/.themes/b1n-dark" || r_fail "tema GTK" "$fix_theme"

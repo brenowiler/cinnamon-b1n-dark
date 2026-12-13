@@ -36,6 +36,49 @@ die()   { printf '%s  ✗%s %s\n' "$_c_red" "$_c_off" "$*" >&2; exit 1; }
 
 have()  { command -v "$1" >/dev/null 2>&1; }
 
+# --------------------------------------------------------------- fontes ---
+# Tipografia do Omarchy: JetBrainsMono Nerd Font na interface do Shell, no
+# terminal e nos títulos; Adwaita Sans (padrão do GNOME) dentro dos apps.
+B1N_MONO_FONT="JetBrainsMono Nerd Font"
+# O Debian não empacota as Nerd Fonts: vêm da release oficial no GitHub,
+# conferidas pelo SHA-256 publicado na mesma release.
+B1N_NERD_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download"
+B1N_NERD_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/JetBrainsMonoNerdFont"
+
+b1n_has_font() { fc-list : family 2>/dev/null | grep -qiF "$1"; }
+
+# Fonte da interface dos apps: Adwaita Sans (GNOME 48); em GNOME mais antigo, Cantarell.
+b1n_ui_font() {
+    local f
+    for f in "Adwaita Sans" "Cantarell" "DejaVu Sans"; do
+        b1n_has_font "$f" && { printf '%s' "$f"; return 0; }
+    done
+    printf 'Sans'
+}
+
+# Baixa a JetBrainsMono Nerd Font para a pasta do usuário (vale também para
+# os apps Flatpak). Retorna 1 sem mexer em nada se o download ou o SHA-256 falhar.
+b1n_install_nerd_font() {
+    local dest="${1:-$B1N_NERD_DIR}" tmp sum
+    have curl && have tar && have sha256sum || return 1
+    tmp="$(mktemp -d)"
+    if ! curl -fsSL --retry 2 --max-time 300 -o "$tmp/f.tar.xz" "$B1N_NERD_URL/JetBrainsMono.tar.xz" \
+        || ! curl -fsSL --retry 2 --max-time 60 -o "$tmp/sha.txt" "$B1N_NERD_URL/SHA-256.txt"; then
+        rm -rf "$tmp"; return 1
+    fi
+    sum="$(awk '$2 == "JetBrainsMono.tar.xz" { print $1 }' "$tmp/sha.txt")"
+    if [[ -z "$sum" || "$(sha256sum "$tmp/f.tar.xz" | cut -d' ' -f1)" != "$sum" ]]; then
+        rm -rf "$tmp"; return 1
+    fi
+    mkdir -p "$dest"
+    if ! tar -xJf "$tmp/f.tar.xz" -C "$dest" --wildcards 'JetBrainsMonoNerdFont-*.ttf' 'OFL.txt'; then
+        rm -rf "$tmp"; return 1
+    fi
+    : > "$dest/.b1n-dark"   # marca: o uninstall.sh só remove a pasta que ele mesmo criou
+    rm -rf "$tmp"
+    fc-cache -f "$dest" >/dev/null 2>&1 || true
+}
+
 # ------------------------------------------------------------------ log ---
 # Cada execução grava um log completo (com a saída de apt, flatpak, curl…):
 #   usuário: ~/.local/state/b1n-dark/logs/AAAAMMDD-HHMMSS-NOME.log

@@ -101,7 +101,7 @@ switch, switch > slider, check, radio, calendar {
  * Tipografia
  * -------------------------------------------------------------------------- */
 .monospace, .numeric, .tabular, textview.monospace, vte-terminal {
-  font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-feature-settings: "tnum" 1, "zero" 1;
 }
 

@@ -86,7 +86,7 @@ radio { border-radius: 0; }
  * -------------------------------------------------------------------------- */
 .monospace, textview.monospace, terminal, vte-terminal,
 .dim-label.numeric, .numeric, label.numeric, .tabular {
-  font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-feature-settings: "tnum 1, zero 1";
 }
 
@@ -126,11 +126,13 @@ headerbar:backdrop, .titlebar:backdrop {
   color: @b1n_fg_dim;
 }
 headerbar .title {
-  font-weight: 500;  /* = "IBM Plex Sans Medium" da barra do Muffin */
+  /* títulos das janelas na fonte do Omarchy, como as barras do Hyprland */
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-weight: 600;
 }
 headerbar .subtitle {
   color: @b1n_fg_dim;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-size: 8.5pt;
 }
 headerbar entry, headerbar button, headerbar spinbutton {
@@ -330,7 +332,7 @@ menu menuitem:hover, .menu menuitem:hover {
 menu menuitem:disabled { color: @b1n_fg_muted; }
 menu menuitem accelerator {
   color: @b1n_fg_dim;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-size: 8.5pt;
 }
 menu separator, popover separator, .menu separator {
@@ -441,7 +443,7 @@ statusbar {
   background-color: @b1n_bg0;
   border-top: 1px solid @b1n_border;
   color: @b1n_fg_dim;
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-size: 8.5pt;
 }
 infobar.info > revealer > box     { background: @b1n_bg2; border-left: 3px solid @b1n_cyan; }

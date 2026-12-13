@@ -33,7 +33,7 @@
 #         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
 #         claude browsers login power
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
-#         tema do sistema) · login (GDM escuro, IBM Plex e toque para clicar) ·
+#         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
 #         power (tampa fechada não suspende: systemd-logind)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
@@ -224,54 +224,8 @@ step_system() {
     fi
 }
 
-# O Debian empacota a IBM Plex (fonts-ibm-plex) na seção contrib, que a
-# instalação padrão não habilita (só main e non-free-firmware). Acrescenta
-# "contrib" às fontes oficiais do Debian; o arquivo original fica em
-# ARQUIVO.b1n-orig e volta com --remove contrib.
-enable_debian_contrib() {
-    [[ "$(. /etc/os-release 2>/dev/null; echo "${ID:-}")" == debian ]] || return 1
-    python3 - /etc/apt/sources.list /etc/apt/sources.list.d/*.sources <<'PY'
-import os, re, shutil, sys
-OFFICIAL = re.compile(r"https?://([a-z0-9.-]*\.)?debian\.org/debian(-security)?/?(\s|$)")
-changed = []
-for path in sys.argv[1:]:
-    if not os.path.isfile(path):
-        continue
-    text = open(path, encoding="utf-8").read()
-    out = []
-    if path.endswith(".sources"):        # formato deb822: uma estrofe por bloco
-        for block in re.split(r"(\n\s*\n)", text):
-            uris = re.search(r"^URIs:\s*(.+)$", block, re.M)
-            comp = re.search(r"^(Components:)(.*)$", block, re.M)
-            enabled = not re.search(r"^Enabled:\s*no", block, re.M | re.I)
-            if uris and comp and enabled and OFFICIAL.search(uris.group(1) + " ") \
-                    and "contrib" not in comp.group(2).split() and "main" in comp.group(2).split():
-                parts = comp.group(2).split()
-                parts.insert(parts.index("main") + 1, "contrib")
-                block = block[:comp.start()] + "Components: " + " ".join(parts) + block[comp.end():]
-            out.append(block)
-    else:                                 # sources.list clássico
-        for line in text.splitlines(keepends=True):
-            m = re.match(r"^(\s*deb(-src)?\s+(\[[^\]]*\]\s+)?)(\S+)(\s+\S+)(.*)$", line)
-            if m and OFFICIAL.search(m.group(4) + " "):
-                comps = m.group(6).split()
-                if "main" in comps and "contrib" not in comps:
-                    comps.insert(comps.index("main") + 1, "contrib")
-                    line = m.group(1) + m.group(4) + m.group(5) + " " + " ".join(comps) + "\n"
-            out.append(line)
-    new = "".join(out)
-    if new != text:
-        if not os.path.exists(path + ".b1n-orig"):
-            shutil.copy2(path, path + ".b1n-orig")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(new)
-        changed.append(path)
-for p in changed:
-    print(f"  contrib habilitado em {p} (original: {p}.b1n-orig)")
-sys.exit(0 if changed else 1)
-PY
-}
-
+# Versões anteriores habilitavam a seção contrib do Debian para a IBM Plex
+# (o original ficou em ARQUIVO.b1n-orig). --remove contrib devolve o original.
 contrib_restore() {
     local f
     for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources; do
@@ -282,20 +236,16 @@ contrib_restore() {
 
 step_base() {
     apt_updated || apt_update
-    if ! pkg_available fonts-ibm-plex; then
-        log "fonts-ibm-plex fica na seção contrib do Debian; habilitando contrib"
-        if enable_debian_contrib; then apt_update; else warn "não encontrei as fontes oficiais do Debian para habilitar contrib"; fi
-    fi
     apt_install_available \
         curl wget gpg ca-certificates apt-transport-https \
         fontconfig libglib2.0-bin dconf-cli \
-        fonts-jetbrains-mono fonts-ibm-plex fonts-inter fonts-dejavu-core \
+        fonts-jetbrains-mono fonts-adwaita fonts-cantarell fonts-dejavu-core \
         papirus-icon-theme adwaita-icon-theme dbus-bin python3 \
         gnome-shell-extensions gnome-shell-extension-dashtodock \
         gnome-shell-extension-appindicator gnome-shell-extension-prefs gnome-tweaks \
         gnome-terminal nautilus qt5ct qt6ct
     local missing=() p
-    for p in fonts-ibm-plex fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
+    for p in fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
     if [[ ${#missing[@]} -gt 0 ]]; then
         warn "não instalados: ${missing[*]}"
         return 1
@@ -565,7 +515,7 @@ power_restore() {
 XORG_INPUT_CONF=/etc/X11/xorg.conf.d/40-b1n-touchpad.conf
 input_restore() { rm -f "$XORG_INPUT_CONF"; }
 
-# Tela de login (GDM): modo escuro, destaque branco-gelo, IBM Plex Sans, relógio de
+# Tela de login (GDM): modo escuro, destaque branco-gelo, Adwaita Sans, relógio de
 # 24 h e toque para clicar no touchpad, pelo banco de dados "gdm" do dconf.
 # O fundo da tela de login faz parte do tema do Shell do GDM e não muda por
 # aqui. Remover: --remove login
@@ -587,7 +537,7 @@ step_login() {
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'
 accent-color='slate'
-font-name='IBM Plex Sans 11'
+font-name='Adwaita Sans 11'
 clock-format='24h'
 clock-show-weekday=true
 show-battery-percentage=true
@@ -605,7 +555,7 @@ CONF
     if [[ -f /etc/X11/default-display-manager ]] && ! grep -q gdm /etc/X11/default-display-manager; then
         warn "o gerenciador de login padrão é $(cat /etc/X11/default-display-manager); vale quando o GDM estiver em uso (sudo dpkg-reconfigure gdm3)"
     fi
-    ok "tela de login GDM escura, IBM Plex Sans, 24 h e toque para clicar (vale no próximo login)"
+    ok "tela de login GDM escura, Adwaita Sans, 24 h e toque para clicar (vale no próximo login)"
 }
 login_restore() {
     rm -f "$GDM_CONF"

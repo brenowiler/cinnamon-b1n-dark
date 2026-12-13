@@ -248,14 +248,13 @@ os apps indicados (os repositórios configurados são mantidos).
 A etapa `browsers` grava as políticas dos navegadores (veja [Firefox e Chrome](#firefox-e-chrome-seguem-o-tema)).
 `--remove browsers` devolve os arquivos originais.
 
-A IBM Plex (`fonts-ibm-plex`) fica na seção **contrib** do Debian, que a instalação padrão não habilita.
-A etapa `base` acrescenta `contrib` às fontes oficiais do Debian (cópia do original em `*.b1n-orig`);
-`--remove contrib` desfaz.
+Versões anteriores acrescentavam a seção **contrib** do Debian para a IBM Plex (cópia do original em
+`*.b1n-orig`); `--remove contrib` desfaz. A tipografia atual não precisa dela.
 
 A etapa `base` instala também as extensões do GNOME Shell (User Themes, Dash to Dock, AppIndicator), o
 GNOME Terminal, o Ajustes e o `qt5ct`/`qt6ct`.
 
-A etapa `login` ajusta a **tela de login** (GDM): modo escuro, destaque *slate*, IBM Plex Sans, relógio de
+A etapa `login` ajusta a **tela de login** (GDM): modo escuro, destaque *slate*, Adwaita Sans, relógio de
 24 h, toque para clicar no touchpad e sem suspensão por inatividade, por um arquivo próprio no banco de
 dados `gdm` do dconf (`/etc/dconf/db/gdm.d/90-b1n-dark`). O fundo da tela de login faz parte do tema do
 Shell do GDM e continua o padrão. `--remove login` desfaz.
@@ -284,7 +283,7 @@ Os navegadores pegam o tema sozinhos, em duas camadas:
 
 | | Sistema (etapa `browsers`, vale para perfis novos) | Seus perfis (perfil `firefox` / `chrome`) |
 |---|---|---|
-| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes IBM Plex Sans / JetBrains Mono, mais um `userChrome.css` com cantos retos e o marcador branco-gelo na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
+| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes Adwaita Sans / JetBrainsMono Nerd Font, mais um `userChrome.css` com cantos retos e o marcador branco-gelo na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
 | **Chrome** | `/opt/google/chrome/initial_preferences`: tema **GTK**, que usa as cores do tema b1n-dark, e abas na barra de título | os mesmos ajustes nas `Preferences` de cada perfil (Chrome e Chromium), com o navegador fechado |
 
 - **Cores:** o Firefox, no tema "Sistema", e o Chrome, no tema GTK, desenham com as cores do GTK
@@ -376,10 +375,22 @@ cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
   marcador branco-gelo; na barra, traço embaixo do item aberto; na dock, pontos nos apps abertos.
 - **Janelas:** barras de título do tema GTK b1n-dark com botões — □ × de traço fino à direita; o fechar
   fica vermelho no hover.
-- **Tipografia:** *IBM Plex Sans* 10 na interface e *JetBrains Mono* 10 no terminal e em campos de largura fixa,
-  aplicadas no GNOME (dconf), no Shell, no qt5ct/qt6ct e no fontconfig. Algarismos tabulares e zero cortado via
-  fontconfig.
-- **Arquivos:** lista com pastas expansíveis; GNOME Terminal com JetBrains Mono 11 e cursor branco-gelo.
+- **Tipografia igual à do Omarchy:**
+
+  | Onde | Fonte |
+  |---|---|
+  | Barra superior, menus, calendário, notificações e visão geral (GNOME Shell) | **JetBrainsMono Nerd Font** 10 |
+  | Títulos das janelas | **JetBrainsMono Nerd Font** Bold 10 |
+  | Terminal, editores, código e campos de largura fixa (`monospace`) | **JetBrainsMono Nerd Font** 10 |
+  | Texto dentro dos apps (`sans-serif`) | **Adwaita Sans** 11, o padrão do GNOME, como nos apps GTK do Omarchy |
+
+  O Debian não empacota a JetBrainsMono Nerd Font: o `install.sh` baixa a release oficial das
+  [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) (licença OFL), confere o SHA-256 publicado na mesma
+  release e instala em `~/.local/share/fonts/JetBrainsMonoNerdFont` (vale também para os Flatpak). Sem
+  internet, fica a JetBrains Mono comum até a próxima execução. Aplicadas no GNOME (dconf), no Shell, no
+  qt5ct/qt6ct, no fontconfig, no Firefox, no VS Code, no Wireshark e no DBeaver. Algarismos tabulares e zero
+  cortado via fontconfig. O `uninstall.sh` remove a fonte baixada.
+- **Arquivos:** lista com pastas expansíveis; GNOME Terminal com JetBrainsMono Nerd Font 10 e cursor branco-gelo.
 
 ### Ícones
 

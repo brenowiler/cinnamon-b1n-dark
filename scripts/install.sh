@@ -99,7 +99,15 @@ missing_fonts=()
 # captura antes do grep: com pipefail, "fc-list | grep -q" falha por SIGPIPE
 font_list="$(fc-list : family 2>/dev/null || true)"
 grep -qi "JetBrains Mono" <<<"$font_list" || missing_fonts+=(fonts-jetbrains-mono)
-grep -qi "IBM Plex Sans"  <<<"$font_list" || missing_fonts+=(fonts-ibm-plex)
+# JetBrainsMono Nerd Font (a do Omarchy): o Debian não empacota; vem da
+# release oficial das Nerd Fonts, conferida por SHA-256, para a pasta do usuário
+if grep -qiF "$B1N_MONO_FONT" <<<"$font_list"; then
+    ok "$B1N_MONO_FONT presente"
+elif b1n_install_nerd_font; then
+    ok "$B1N_MONO_FONT instalada em ${B1N_NERD_DIR/#$HOME/\~}"
+else
+    warn "não consegui baixar a $B1N_MONO_FONT (sem internet?); por enquanto fica a JetBrains Mono. Rode o install.sh de novo depois."
+fi
 if [[ ${#missing_fonts[@]} -gt 0 ]]; then
     if [[ $NO_ROOT -eq 1 ]]; then
         warn "Fontes ausentes (${missing_fonts[*]}); instale a etapa 'base' na Central."
@@ -113,7 +121,7 @@ if [[ ${#missing_fonts[@]} -gt 0 ]]; then
         fi
     fi
 else
-    ok "JetBrains Mono e IBM Plex Sans presentes"
+    ok "JetBrains Mono e $(b1n_ui_font) presentes"
 fi
 
 # ------------------------------------------------------- 3. tema GTK ---
@@ -159,8 +167,9 @@ install_qtct() { # $1 qt5ct|qt6ct  $2 fonte geral  $3 fonte fixa
     ok "$d/$1.conf"
 }
 # formatos de QFont::toString(): Qt 5 (peso 50) e Qt 6 (peso 400)
-install_qtct qt5ct "IBM Plex Sans,10,-1,5,50,0,0,0,0,0" "JetBrains Mono,10,-1,5,50,0,0,0,0,0"
-install_qtct qt6ct "IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+UI_FONT="$(b1n_ui_font)"
+install_qtct qt5ct "$UI_FONT,11,-1,5,50,0,0,0,0,0" "$B1N_MONO_FONT,10,-1,5,50,0,0,0,0,0"
+install_qtct qt6ct "$UI_FONT,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "$B1N_MONO_FONT,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 have qt5ct || have qt6ct || warn "qt5ct/qt6ct não instalados: rode a etapa 'base' (setup-apps.sh) para os apps Qt seguirem o tema."
 install -Dm0644 "$ROOT/configs/session/environment.conf" "$CFG/environment.d/90-b1n-dark.conf"
 # instalações antigas (Xfce) usavam o ~/.xsessionrc
@@ -394,7 +403,7 @@ for v in gtk-3.0 gtk-4.0; do
     backup_once "$ini" "${v/./}-settings"
     "${PT[@]}" ini-set "$ini" Settings gtk-theme-name "$B1N_THEME_NAME"
     "${PT[@]}" ini-set "$ini" Settings gtk-icon-theme-name "${ICON_THEME:-Papirus-Dark}"
-    "${PT[@]}" ini-set "$ini" Settings gtk-font-name "IBM Plex Sans 10"
+    "${PT[@]}" ini-set "$ini" Settings gtk-font-name "$(b1n_ui_font) 11"
     "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "appmenu:minimize,maximize,close"
     "${PT[@]}" ini-set "$ini" Settings gtk-application-prefer-dark-theme 1
     ok "$ini"
@@ -417,8 +426,8 @@ gs_set() { # chave valor   (schema org.gnome.desktop.interface)
 }
 gs_set gtk-theme "'$B1N_THEME_NAME'"
 gs_set icon-theme "'${ICON_THEME:-Papirus-Dark}'"
-gs_set font-name "'IBM Plex Sans 10'"
-gs_set monospace-font-name "'JetBrains Mono 10'"
+gs_set font-name "'$(b1n_ui_font) 11'"
+gs_set monospace-font-name "'$B1N_MONO_FONT 10'"
 gs_set color-scheme "'prefer-dark'"
 ok "GSettings: tema, ícones, fontes e modo escuro"
 

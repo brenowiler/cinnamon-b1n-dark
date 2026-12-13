@@ -2,8 +2,8 @@
  * b1n dark — tema do GNOME Shell (GNOME 46–48, Debian 13).
  *
  * Parte do tema escuro do próprio GNOME e troca só o que é do b1n: paleta
- * grafite quase preto com branco-gelo e tons pastel (Europa), cantos retos, contorno de 1 px, IBM Plex
- * Sans e a barra superior suspensa (solta 8 px do topo e das laterais), na
+ * grafite quase preto com branco-gelo e tons pastel (Europa), cantos retos, contorno de 1 px, a fonte do
+ * Omarchy (JetBrainsMono Nerd Font) e a barra superior suspensa (solta 8 px do topo e das laterais), na
  * disposição do Flat Remix GNOME: áreas de trabalho à esquerda, data e hora
  * no centro (abre notificações + calendário) e ícones de sistema à direita.
  * A dock (Dash to Dock) fica compacta e translúcida.
@@ -18,8 +18,9 @@
 * { border-radius: 0 !important; }
 
 stage {
-  font-family: "IBM Plex Sans", sans-serif;
-  font-size: 10.5pt;
+  /* a fonte do Omarchy: barra, menus, calendário, notificações e visão geral */
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 10pt;
   color: #e1ebf7;
 }
 

@@ -51,6 +51,9 @@ rmdir "$HOME/.themes" "$DATA/icons" 2>/dev/null || true
 step "Removendo configuração de fontes"
 FC_USER="$CFG/fontconfig/conf.d/99-b1n-typography.conf"
 if [[ -f "$FC_USER" ]]; then rm -f "$FC_USER"; ok "removido $FC_USER"; fi
+# JetBrainsMono Nerd Font baixada pelo install.sh (só a pasta com a marca dele)
+if [[ -f "$B1N_NERD_DIR/.b1n-dark" ]]; then rm -rf "${B1N_NERD_DIR:?}"; ok "removido $B1N_NERD_DIR"; fi
+rmdir "${B1N_NERD_DIR%/*}" 2>/dev/null || true
 rmdir "$CFG/fontconfig/conf.d" "$CFG/fontconfig" 2>/dev/null || true
 if have fc-cache; then fc-cache -f >/dev/null 2>&1 || true; fi
 

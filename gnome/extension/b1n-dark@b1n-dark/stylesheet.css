@@ -44,7 +44,7 @@
  * atual destacada, com janelas acesas, vazias apagadas. Cantos retos. */
 #panel .b1n-areas { spacing: 2px; padding: 0 4px; }
 #panel .b1n-area {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
   font-size: 9.5pt;
   font-weight: 500;
   min-width: 22px;
