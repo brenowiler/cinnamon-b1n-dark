@@ -39,3 +39,24 @@
   background-color: rgba(255, 255, 255, 0.08);
 }
 #uiGroup #dashtodockContainer.bottom #dash .dash-separator { background-color: rgba(255, 255, 255, 0.10); margin: 0 4px 4px 4px; }
+
+/* Áreas de trabalho no jeito do Omarchy (canto esquerdo da barra):
+ * atual destacada, com janelas acesas, vazias apagadas. Cantos retos. */
+#panel .b1n-areas { spacing: 2px; padding: 0 4px; }
+#panel .b1n-area {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5pt;
+  font-weight: 500;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 3px;
+  border-radius: 0;
+  color: rgba(225, 235, 247, 0.88);
+  background-color: transparent;
+  transition-duration: 120ms;
+}
+#panel .b1n-area:hover,
+#panel .b1n-area:focus { background-color: rgba(255, 255, 255, 0.10); color: #f4f8fc; }
+#panel .b1n-area.b1n-area-vazia { color: rgba(225, 235, 247, 0.34); }
+#panel .b1n-area.b1n-area-ativa,
+#panel .b1n-area.b1n-area-ativa:hover { background-color: #e1ebf7; color: #161618; font-weight: bold; }

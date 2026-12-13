@@ -1,7 +1,13 @@
 {
   "uuid": "b1n-dark@b1n-dark",
   "name": "b1n dark",
-  "description": "Ajustes visuais do tema b1n dark que precisam valer sobre o CSS de outras extensões (Dash to Dock: cantos retos, fundo translúcido, ícones juntos). Não tem código: só a folha de estilo.",
-  "shell-version": ["45", "46", "47", "48", "49"],
-  "version": 1
+  "description": "Parte do tema b1n dark: áreas de trabalho numeradas na barra, no jeito do Omarchy (clique troca, rodinha passa), e os ajustes visuais da dock que precisam valer sobre o CSS da Dash to Dock.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49"
+  ],
+  "version": 2
 }

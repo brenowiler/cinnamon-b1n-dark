@@ -8,7 +8,7 @@ Interface escura e de alta legibilidade com o visual do tema
 branco-azulado, destaque **branco-gelo** e tons pastel para os estados, com o papel de parede da lua
 Europa. Mantém os cantos retos e o contorno de 1 px do b1n. Barra superior
 suspensa com cantos retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome),
-e dock translúcida embaixo.
+e dock translúcida embaixo. Áreas de trabalho numeradas na barra, como no Omarchy (`Super+1…5`).
 
 ![Área de trabalho](docs/img/preview-gnome-desktop.png)
 
@@ -191,15 +191,31 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
 - **Barra superior suspensa** (tema do Shell `~/.themes/b1n-dark/gnome-shell`, carregado pela extensão
   *User Themes*): 28 px, solta 8 px do topo e das laterais, vidro discreto (pouco fundo, contorno de luz fino e sombra suave) e cantos
   retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome): áreas de
-  trabalho à esquerda, data e hora no centro (abre notificações à esquerda e calendário à direita, com
+  trabalho numeradas à esquerda, data e hora no centro (abre notificações à esquerda e calendário à direita, com
   o dia de hoje em branco-gelo) e ícones de sistema à direita. Janelas maximizadas ficam abaixo dela.
   Menus, calendário, menu do sistema, notificações, visão geral e diálogos seguem a paleta b1n, todos
   retos.
 - **Dock** (Dash to Dock) embaixo, centralizada, do tamanho do conteúdo, fundo bem translúcido e
   quadrado, ícones de 36 px juntos e pontos branco-gelo nos apps abertos. Ela se esconde quando uma janela
-  encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark` (só CSS), porque o GNOME dá prioridade
+  encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark`, porque o GNOME dá prioridade
   ao CSS das extensões sobre o tema do Shell. Recebe os apps instalados que existirem: Arquivos,
   Chrome/Firefox, terminal, VS Code, Telegram, Discord, Teams, Spotify, OBS, DBeaver e Configurações.
+- **Áreas de trabalho no jeito do Omarchy**: 5 áreas fixas, com os números **1 2 3 4 5** no canto
+  esquerdo da barra (no lugar do botão Atividades). A área atual fica destacada em branco-gelo, as que
+  têm janelas ficam acesas e as vazias, apagadas. Clique num número para ir até a área; a rodinha do
+  mouse sobre os números passa para a próxima ou a anterior. A visão geral continua na tecla **Super**.
+
+  ![Áreas de trabalho na barra](docs/img/preview-gnome-areas.png)
+
+  | Atalho | Ação |
+  |---|---|
+  | `Super+1` … `Super+5` | vai para a área 1 … 5 |
+  | `Super+Shift+1` … `Super+Shift+5` | leva a janela atual para a área 1 … 5 |
+  | `Super+Ctrl+←/→` ou `Ctrl+Alt+←/→` | área anterior / próxima |
+
+  No GNOME, `Super+1…9` abria os apps da dock; esses atalhos são desligados para dar lugar às áreas.
+  Para outra quantidade (1 a 9): `B1N_WORKSPACES=7 ./scripts/apply-gnome.sh`. O indicador mora na
+  extensão `b1n-dark@b1n-dark`; desligá-la devolve o botão Atividades.
 - **Bandeja** (AppIndicator) na barra, para Discord, Telegram, Spotify e afins.
 - As árvores do dconf tocadas (`/org/gnome/desktop/`, `shell`, `mutter`, energia, terminal, Nautilus)
   ficam no backup e voltam com `--restore` ou `uninstall.sh`.

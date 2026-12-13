@@ -96,8 +96,13 @@ if [[ $DCONF_OK -eq 1 ]]; then
         if [[ $rc -eq 1 ]]; then r_warn "barra superior suspensa" "ligada, mas carrega só depois de sair e entrar"
         else r_ok "barra superior suspensa" "tema do Shell b1n-dark"; fi
     else r_fail "barra superior suspensa" "tema do Shell não ligado · $fix_gnome"; fi
-    ext_installed b1n-dark@b1n-dark && ext_on b1n-dark@b1n-dark && r_ok "estilo da dock (b1n-dark@b1n-dark)" "" \
-        || r_fail "estilo da dock (b1n-dark@b1n-dark)" "não ligado · $fix_gnome"
+    ext_installed b1n-dark@b1n-dark && ext_on b1n-dark@b1n-dark && r_ok "extensão b1n-dark (áreas na barra e dock)" "" \
+        || r_fail "extensão b1n-dark (áreas na barra e dock)" "não ligada · $fix_gnome"
+    v="$(dconf read /org/gnome/desktop/wm/preferences/num-workspaces 2>/dev/null)"
+    if [[ "$(dconf read /org/gnome/mutter/dynamic-workspaces 2>/dev/null)" == false \
+          && "$(dr /org/gnome/desktop/wm/keybindings/switch-to-workspace-1)" == "['<Super>1']" ]]; then
+        r_ok "áreas de trabalho" "${v:-4} fixas · Super+1…${v:-4}"
+    else r_warn "áreas de trabalho" "dinâmicas do GNOME, sem Super+N · $fix_gnome"; fi
 
     layout="$(installed_env B1N_LAYOUT)"
     if [[ "$layout" == mac || -f "$B1N_STATE_DIR/gnome-layout/applied" ]]; then

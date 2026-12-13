@@ -15,6 +15,10 @@
 # fontes IBM Plex Sans / JetBrains Mono, ícones, GNOME Terminal com a paleta
 # b1n, Arquivos em lista e o papel de parede Europa.
 #
+# Áreas de trabalho: 5 fixas (B1N_WORKSPACES), numeradas no canto esquerdo
+# da barra como no Omarchy; Super+N vai para a área N e Super+Shift+N leva a
+# janela para ela.
+#
 # Layout: dock (Dash to Dock) embaixo, translúcida, quadrada, ícones juntos,
 # que se esconde quando uma janela encosta; ícones de bandeja (AppIndicator).
 #
@@ -26,6 +30,7 @@
 # bloqueia sozinha (a tampa fica na etapa "power" do setup-apps.sh).
 #
 # Variáveis: ICON_THEME (padrão: o instalado pelo install.sh, senão Papirus-Dark)
+#            B1N_WORKSPACES (padrão: 5; de 1 a 9)
 # ==========================================================================
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -44,7 +49,7 @@ while [[ $# -gt 0 ]]; do
         --no-layout)    LAYOUT=keep ;;
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
-        -h|--help)      sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -180,6 +185,8 @@ apply_settings() {
     dset /org/gnome/mutter/edge-tiling true
     ok "— □ × à direita · janelas novas no centro · encaixe nas bordas"
 
+    apply_workspaces
+
     step "GNOME Shell (barra superior suspensa)"
     if ext_installed "$EXT_USER_THEME"; then
         enable_extensions "$EXT_USER_THEME" "$EXT_UUID"
@@ -207,6 +214,31 @@ apply_settings() {
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi
     if [[ $DO_POWER -eq 1 ]]; then apply_power; fi
+}
+
+# Áreas de trabalho no jeito do Omarchy: quantidade fixa, números na barra
+# (extensão b1n-dark) e Super+N / Super+Shift+N. No GNOME, Super+1…9 abre
+# os apps da dock; esses atalhos saem para dar lugar às áreas.
+apply_workspaces() {
+    local n="${B1N_WORKSPACES:-5}" i kb=/org/gnome/desktop/wm/keybindings
+    [[ "$n" =~ ^[0-9]+$ && $n -ge 1 && $n -le 9 ]] || { warn "B1N_WORKSPACES=$n inválido (1 a 9); usando 5"; n=5; }
+    step "Áreas de trabalho"
+    dset /org/gnome/mutter/dynamic-workspaces false
+    dset /org/gnome/desktop/wm/preferences/num-workspaces "$n"
+    for i in 1 2 3 4 5 6 7 8 9; do
+        dset /org/gnome/shell/keybindings/switch-to-application-$i "@as []"
+        if [[ $i -le $n ]]; then
+            dset $kb/switch-to-workspace-$i "['<Super>$i']"
+            dset $kb/move-to-workspace-$i "['<Super><Shift>$i']"
+        else
+            dset $kb/switch-to-workspace-$i "@as []"
+            dset $kb/move-to-workspace-$i "@as []"
+        fi
+    done
+    # Super+Tab troca de app (padrão do GNOME); Super+Ctrl+setas anda entre áreas.
+    dset $kb/switch-to-workspace-left "['<Super><Control>Left', '<Control><Alt>Left']"
+    dset $kb/switch-to-workspace-right "['<Super><Control>Right', '<Control><Alt>Right']"
+    ok "$n áreas fixas · números na barra · Super+1…$n troca · Super+Shift+1…$n leva a janela"
 }
 
 # GNOME Terminal: perfil padrão com a paleta b1n (cria um se não houver).
