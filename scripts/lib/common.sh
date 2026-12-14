@@ -36,6 +36,29 @@ die()   { printf '%s  ✗%s %s\n' "$_c_red" "$_c_off" "$*" >&2; exit 1; }
 
 have()  { command -v "$1" >/dev/null 2>&1; }
 
+# -------------------------------------------------------------- desktop ---
+# gnome ou cinnamon. B1N_DESKTOP força; senão vale a sessão em curso; fora de
+# uma sessão (Central via pkexec, TTY), o desktop instalado.
+b1n_desktop() {
+    case "${B1N_DESKTOP:-}" in gnome|cinnamon) printf '%s' "$B1N_DESKTOP"; return 0 ;; esac
+    case "${XDG_CURRENT_DESKTOP:-}" in
+        *Cinnamon*) printf cinnamon; return 0 ;;
+        *GNOME*)    printf gnome; return 0 ;;
+    esac
+    if command -v cinnamon >/dev/null 2>&1 && ! command -v gnome-shell >/dev/null 2>&1; then
+        printf cinnamon
+    else
+        printf gnome
+    fi
+}
+
+# Botões das janelas: no Cinnamon o Muffin não tem "appmenu"; sem nada à
+# esquerda, a barra do Muffin e a dos apps GTK ficam idênticas.
+b1n_button_layout() {
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then printf ':minimize,maximize,close'
+    else printf 'appmenu:minimize,maximize,close'; fi
+}
+
 # --------------------------------------------------------------- fontes ---
 # Tipografia do Omarchy: JetBrainsMono Nerd Font na interface do Shell, no
 # terminal e nos títulos; Adwaita Sans (padrão do GNOME) dentro dos apps.

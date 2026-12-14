@@ -69,6 +69,15 @@ dump_log() { # arquivo
     else
         echo "(dconf ausente)"
     fi
+    if have cinnamon; then
+        title "Cinnamon: aparência, janelas, painel e energia (dconf)"
+        for t in /org/cinnamon/desktop/interface/ /org/cinnamon/desktop/wm/preferences/ /org/cinnamon/theme/ \
+                 /org/cinnamon/muffin/ /org/cinnamon/desktop/background/ /org/cinnamon/settings-daemon/plugins/power/; do
+            echo "--- $t"; dconf dump "$t" 2>/dev/null | head -n 150
+        done
+        echo; echo "tema do Cinnamon:"; ls -la "$HOME/.themes/b1n-dark/cinnamon" 2>/dev/null
+        echo; echo "erros do Cinnamon (~/.xsession-errors):"; grep -iE 'cinnamon|muffin|error' "$HOME/.xsession-errors" 2>/dev/null | tail -n 80
+    fi
     echo; echo "extensões:"; gnome-extensions list --details 2>/dev/null | head -n 120 || echo "(gnome-extensions ausente)"
     echo; echo "tema do Shell:"; ls -la "$HOME/.themes/b1n-dark/gnome-shell" 2>/dev/null
 
@@ -79,10 +88,10 @@ dump_log() { # arquivo
     title "Repositórios APT configurados"
     ls -1 /etc/apt/sources.list.d/ 2>/dev/null
     title "Pacotes relevantes"
-    dpkg-query -W -f='${Package} ${Version} ${Status}\n' gnome-shell gnome-shell-extensions mutter gdm3 \
+    dpkg-query -W -f='${Package} ${Version} ${Status}\n' gnome-shell gnome-shell-extensions mutter gdm3 cinnamon muffin nemo lightdm lightdm-gtk-greeter \
         gnome-shell-extension-dashtodock gnome-shell-extension-appindicator gnome-terminal dconf-cli \
         qt5ct qt6ct firefox-esr google-chrome-stable flatpak \
-        fonts-ibm-plex fonts-jetbrains-mono papirus-icon-theme python3-gi 2>/dev/null
+        fonts-jetbrains-mono fonts-adwaita papirus-icon-theme python3-gi 2>/dev/null
 } > "$OUT" 2>&1
 
 chmod 0600 "$OUT"

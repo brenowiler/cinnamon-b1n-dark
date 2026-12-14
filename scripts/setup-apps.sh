@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — provisionamento pós-instalação do Debian 13 GNOME (idempotente).
+# b1n dark — provisionamento pós-instalação do Debian 13 GNOME ou Cinnamon
+# (idempotente; o desktop vem da sessão ou de B1N_DESKTOP=gnome|cinnamon).
 #
 #   1. apt update && apt full-upgrade + pacotes base, fontes e extensões do GNOME
+#      (no Cinnamon: GNOME Terminal e Nemo no lugar das extensões)
 #   2. Flatpak + Flathub + overrides de tema (system)
 #   3. Aplicativos:
 #        APT (Debian)          qbittorrent, wireshark, flameshot
@@ -14,7 +16,7 @@
 #        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
 #                              Telegram, OBS Studio
 #   4. Navegadores: Firefox e Chrome seguem o tema do sistema (políticas)
-#   5. Tela de login (GDM): modo escuro, fontes b1n e toque no touchpad
+#   5. Tela de login: GDM (GNOME) ou LightDM (Cinnamon) escura, com as fontes b1n
 #   6. Energia: fechar a tampa do notebook não suspende nem desliga a tela
 #
 # Cada etapa roda isolada: o primeiro comando que falha encerra só aquela
@@ -236,14 +238,19 @@ contrib_restore() {
 
 step_base() {
     apt_updated || apt_update
+    local desk=(gnome-shell-extensions gnome-shell-extension-dashtodock
+        gnome-shell-extension-appindicator gnome-shell-extension-prefs gnome-tweaks nautilus)
+    local what="extensões do GNOME (User Themes, Dash to Dock, AppIndicator)"
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then
+        desk=(nemo cinnamon-l10n)
+        what="Nemo"
+    fi
     apt_install_available \
         curl wget gpg ca-certificates apt-transport-https \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono fonts-adwaita fonts-cantarell fonts-dejavu-core \
         papirus-icon-theme adwaita-icon-theme dbus-bin python3 \
-        gnome-shell-extensions gnome-shell-extension-dashtodock \
-        gnome-shell-extension-appindicator gnome-shell-extension-prefs gnome-tweaks \
-        gnome-terminal nautilus qt5ct qt6ct
+        "${desk[@]}" gnome-terminal qt5ct qt6ct
     local missing=() p
     for p in fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
     if [[ ${#missing[@]} -gt 0 ]]; then
@@ -251,7 +258,7 @@ step_base() {
         return 1
     fi
     fc-cache -f >/dev/null 2>&1 || true
-    ok "pacotes base, fontes, extensões do GNOME (User Themes, Dash to Dock, AppIndicator), GNOME Terminal e qt5ct/qt6ct"
+    ok "pacotes base, fontes, $what, GNOME Terminal e qt5ct/qt6ct"
 }
 
 step_cli() {
@@ -454,6 +461,16 @@ b1n_json_restore_owned() { # destino
         rmdir "$(dirname "$dst")" 2>/dev/null && rmdir "$(dirname "$(dirname "$dst")")" 2>/dev/null || true
     fi
 }
+# Cinnamon: Chrome e Firefox usam a barra de título do sistema, para o Muffin
+# desenhar a mesma moldura reta de 1 px das outras janelas (as molduras
+# próprias dos dois navegadores têm cantos arredondados).
+b1n_cinnamon_frame() { # destino json-de-ajuste
+    [[ "$(b1n_desktop)" == cinnamon ]] || return 0
+    local tmp; tmp="$(mktemp)"
+    printf '%s\n' "$2" > "$tmp"
+    python3 "$B1N_PROJECT_ROOT/scripts/lib/profile_tools.py" json-merge "$1" "$tmp"
+    rm -f "$tmp"
+}
 firefox_present() {
     pkg_installed firefox-esr || pkg_installed firefox || [[ -x /usr/lib/firefox-esr/firefox-esr || -x /usr/lib/firefox/firefox ]]
 }
@@ -462,6 +479,7 @@ step_browsers() {
     if firefox_present; then
         for d in "${FF_POLICY_DIRS[@]}"; do
             b1n_json_merge_owned "$d/policies.json" "$B1N_PROJECT_ROOT/configs/apps/firefox-policies.json"
+            b1n_cinnamon_frame "$d/policies.json" '{"policies":{"Preferences":{"browser.tabs.inTitlebar":{"Value":0,"Status":"default"}}}}'
         done
         ok "Firefox: tema do sistema e abas na barra de título (${FF_POLICY_DIRS[*]})"
         done_any=1
@@ -470,6 +488,7 @@ step_browsers() {
     fi
     if pkg_installed google-chrome-stable; then
         b1n_json_merge_owned "$CHROME_INITIAL" "$B1N_PROJECT_ROOT/configs/apps/chrome-initial-preferences.json"
+        b1n_cinnamon_frame "$CHROME_INITIAL" '{"browser":{"custom_chrome_frame":false}}'
         ok "Chrome: perfis novos com tema GTK (b1n-dark) e abas na barra de título"
         done_any=1
     else
@@ -522,7 +541,41 @@ input_restore() { rm -f "$XORG_INPUT_CONF"; }
 GDM_DB_DIR=/etc/dconf/db/gdm.d
 GDM_CONF=$GDM_DB_DIR/90-b1n-dark
 GDM_PROFILE=/etc/dconf/profile/gdm
+# LightDM (Debian Cinnamon): greeter GTK escuro e reto, Adwaita Sans, 24 h e o
+# fundo Europa. O tema b1n fica na pasta do usuário, que o greeter não lê:
+# usa o Adwaita-dark, e o fundo é copiado para /usr/share/backgrounds.
+LIGHTDM_GTK_CONF=/etc/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf
+LIGHTDM_BG=/usr/share/backgrounds/b1n-dark/b1n-dark-1920x1080.jpg
+step_login_lightdm() {
+    if ! pkg_installed lightdm-gtk-greeter; then
+        if pkg_installed slick-greeter; then
+            log "slick-greeter em uso: a tela de login segue o tema dele"
+        else
+            log "lightdm-gtk-greeter não instalado; tela de login mantida"
+        fi
+        set_result "n/a"; return 0
+    fi
+    install -D -m 0644 "$B1N_PROJECT_ROOT/gnome/wallpaper/b1n-dark-1920x1080.jpg" "$LIGHTDM_BG"
+    install -d -m 0755 "$(dirname "$LIGHTDM_GTK_CONF")"
+    cat > "$LIGHTDM_GTK_CONF" <<CONF
+# b1n dark (gerenciado por debian-cinnamon-b1n-dark; --remove login apaga)
+[greeter]
+theme-name = Adwaita-dark
+icon-theme-name = Papirus-Dark
+font-name = Adwaita Sans 11
+background = $LIGHTDM_BG
+user-background = false
+clock-format = %a %d %b  %H:%M
+indicators = ~host;~spacer;~clock;~spacer;~session;~a11y;~power
+CONF
+    chmod 0644 "$LIGHTDM_GTK_CONF"
+    ok "tela de login LightDM escura, Adwaita Sans, 24 h e fundo Europa (vale no próximo login)"
+}
+
 step_login() {
+    if [[ "$(b1n_desktop)" == cinnamon ]] && ! pkg_installed gdm3; then
+        step_login_lightdm; return
+    fi
     if ! pkg_installed gdm3; then
         log "GDM não instalado; tela de login mantida"; set_result "n/a"; return 0
     fi
@@ -558,6 +611,8 @@ CONF
     ok "tela de login GDM escura, Adwaita Sans, 24 h e toque para clicar (vale no próximo login)"
 }
 login_restore() {
+    rm -f "$LIGHTDM_GTK_CONF" "$LIGHTDM_BG"
+    rmdir "$(dirname "$LIGHTDM_BG")" "$(dirname "$LIGHTDM_GTK_CONF")" 2>/dev/null || true
     rm -f "$GDM_CONF"
     if [[ -f "$GDM_PROFILE.b1n-created" ]]; then rm -f "$GDM_PROFILE" "$GDM_PROFILE.b1n-created"; fi
     have dconf && dconf update 2>/dev/null || true

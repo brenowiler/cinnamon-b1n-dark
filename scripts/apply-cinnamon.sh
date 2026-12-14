@@ -1,0 +1,307 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# b1n dark — aplica o visual no Cinnamon (Debian 13, Cinnamon 6.x, X11).
+#
+#   apply-cinnamon.sh                 tema, janelas, fontes, terminal e fundo
+#   apply-cinnamon.sh --restore       volta tudo ao estado anterior
+#   apply-cinnamon.sh --keep-power    não mexe na energia (suspensão, tela)
+#   apply-cinnamon.sh --no-wallpaper  não troca o papel de parede
+#
+# Janelas iguais em qualquer app: no Cinnamon convivem dois tipos de moldura.
+#   • SSD: o Muffin desenha a barra (Qt, Electron, Chrome, Firefox, Nemo e
+#     outros apps sem headerbar). No Cinnamon 6 ele desenha a moldura com o
+#     CSS do tema GTK (headerbar.default-decoration) e do ~/.config/gtk-3.0.
+#   • CSD: o app desenha a barra (apps GTK 3/4 e libadwaita com headerbar).
+# O tema GTK b1n-dark e o ~/.config/gtk-{3.0,4.0}/gtk.css (install.sh) dão aos
+# dois o mesmo desenho: cantos retos, contorno de 1 px (#3d3f43 com foco,
+# #2c2c30 sem), barra de 28 px com a linha de 1 px embaixo, título
+# centralizado e os mesmos botões — □ × de 1 px.
+# Os dois usam os botões à direita (:minimize,maximize,close) e o título na
+# JetBrainsMono Nerd Font Bold 10. Chrome e Firefox passam a usar a moldura
+# do Muffin (apply-app-profiles.sh) para não desenharem a própria, que é
+# arredondada.
+#
+# Também: tema do painel e menus b1n-dark (cantos retos), fontes do Omarchy
+# (JetBrainsMono Nerd Font no painel, títulos e terminal; Adwaita Sans 11 nos
+# apps), modo escuro, ícones, 5 áreas de trabalho fixas com Super+N e
+# Super+Shift+N, GNOME Terminal com a paleta b1n, Nemo em lista, toque no
+# touchpad, papel de parede Europa e energia sempre ligada.
+#
+# Tudo vai pelo dconf. Antes da primeira mudança as árvores tocadas são salvas
+# em ~/.local/state/b1n-dark/backup/ e o --restore as devolve.
+#
+# Variáveis: ICON_THEME (padrão: o instalado pelo install.sh, senão Papirus-Dark)
+#            B1N_WORKSPACES (padrão: 5; de 1 a 9)
+# ==========================================================================
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib/common.sh
+source "$ROOT/scripts/lib/common.sh"
+
+ACTION=apply
+B1N_ARGS=("$@")
+DO_WALLPAPER=1
+DO_POWER=1
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --restore)      ACTION=restore ;;
+        --no-wallpaper) DO_WALLPAPER=0 ;;
+        --keep-power)   DO_POWER=0 ;;
+        --layout|--no-layout) [[ "$1" == --layout ]] && shift ;;   # aceito por compatibilidade (só GNOME)
+        -h|--help)      sed -n '3,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) die "Opção desconhecida: $1" ;;
+    esac
+    shift
+done
+[[ $EUID -ne 0 ]] || die "Execute como seu usuário, não como root."
+b1n_log_start "cinnamon-$ACTION" "${B1N_ARGS[@]}"
+
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+WALL_SRC="$ROOT/gnome/wallpaper"
+WALL_DIR="$DATA/backgrounds/b1n-dark"
+BUTTONS=":minimize,maximize,close"
+
+# árvores do dconf que este script altera (cada uma é salva uma vez)
+DCONF_TREES=(
+    "cinnamon:/org/cinnamon/"
+    "cinnamon-terminal:/org/gnome/terminal/legacy/"
+    "nemo:/org/nemo/"
+    "xapps:/org/x/apps/"
+)
+
+dset() { dconf write "$1" "$2"; }
+q() { local s="${1//\\/\\\\}"; printf "'%s'" "${s//\'/\\\'}"; }   # string GVariant
+
+backup_cinnamon() {
+    local t name path dst
+    mkdir -p "$B1N_STATE_DIR/backup"
+    for t in "${DCONF_TREES[@]}"; do
+        name="${t%%:*}"; path="${t#*:}"
+        dst="$B1N_STATE_DIR/backup/dconf-$name.ini"
+        [[ -e "$dst" ]] || dconf dump "$path" > "$dst"
+    done
+}
+
+icon_theme() {
+    local t="${ICON_THEME:-}"
+    if [[ -z "$t" ]]; then
+        for t in b1n-Kora b1n-Nordzy b1n-Papirus-Dark Papirus-Dark Adwaita; do
+            [[ -f "$DATA/icons/$t/index.theme" || -f "$HOME/.icons/$t/index.theme" \
+               || -f "/usr/share/icons/$t/index.theme" ]] && break
+        done
+    fi
+    printf '%s' "$t"
+}
+
+# ------------------------------------------------------------ arquivos ---
+install_assets() {
+    step "Arquivos do tema Cinnamon"
+    local t="$HOME/.themes/$B1N_THEME_NAME"
+    # o install.sh já copia o tema inteiro; aqui só cobre a execução avulsa
+    if [[ ! -f "$t/cinnamon/cinnamon.css" ]]; then
+        mkdir -p "$t"; cp -a "$ROOT/themes/$B1N_THEME_NAME/cinnamon" "$t/"
+    fi
+    mkdir -p "$WALL_DIR"
+    cp -f "$WALL_SRC"/*.jpg "$WALL_DIR/"
+    ok "tema do painel e menus e papel de parede"
+}
+
+# ----------------------------------------------------------- aparência ---
+apply_settings() {
+    local icons ui; icons="$(icon_theme)"; ui="$(b1n_ui_font)"
+    local i=/org/cinnamon/desktop/interface w=/org/cinnamon/desktop/wm/preferences
+    step "Aparência (GTK, painel, ícones, fontes)"
+    dset $i/gtk-theme "$(q "$B1N_THEME_NAME")"
+    dset $i/icon-theme "$(q "$icons")"
+    dset $i/font-name "$(q "$ui 11")"
+    dset $i/clock-use-24h true
+    dset /org/cinnamon/theme/name "$(q "$B1N_THEME_NAME")"
+    dset /org/x/apps/portal/color-scheme "'prefer-dark'"
+    local x=/org/cinnamon/settings-daemon/plugins/xsettings
+    dset $x/antialiasing "'rgba'"
+    dset $x/hinting "'slight'"
+    dset $x/rgba-order "'rgb'"
+    ok "GTK e painel b1n-dark · modo escuro · ícones $icons · $ui 11 nos apps"
+
+    step "Janelas (moldura igual em todos os apps)"
+    dset $w/theme "$(q "$B1N_THEME_NAME")"
+    dset $w/button-layout "$(q "$BUTTONS")"
+    dset $w/titlebar-font "$(q "$B1N_MONO_FONT Bold 10")"
+    dset $w/titlebar-uses-system-font false
+    dset $w/action-double-click-titlebar "'toggle-maximize'"
+    dset $w/action-middle-click-titlebar "'lower'"
+    dset /org/cinnamon/muffin/center-new-windows true
+    dset /org/cinnamon/muffin/edge-tiling true
+    dset /org/cinnamon/muffin/attach-modal-dialogs false
+    # sem efeito de "escala" ao abrir/fechar: a moldura aparece já reta e inteira
+    dset /org/cinnamon/desktop-effects-map "'none'"
+    dset /org/cinnamon/desktop-effects-close "'none'"
+    ok "moldura reta de 1 px no Muffin e nos apps GTK · — □ × à direita · títulos em $B1N_MONO_FONT Bold 10"
+
+    apply_workspaces
+
+    step "Toque (touchpad)"
+    local tp=/org/cinnamon/desktop/peripherals/touchpad
+    dset $tp/tap-to-click true
+    dset $tp/disable-while-typing true
+    dset $tp/natural-scroll true
+    ok "toque para clicar, ignora a palma ao digitar, rolagem natural"
+
+    apply_terminal
+
+    step "Arquivos (Nemo)"
+    dset /org/nemo/preferences/default-folder-viewer "'list-view'"
+    dset /org/nemo/list-view/default-zoom-level "'smaller'"
+    dset /org/nemo/preferences/ignore-view-metadata true
+    dset /org/nemo/window-state/side-pane-view "'places'"
+    ok "lista compacta, igual em todas as pastas"
+
+    if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi
+    if [[ $DO_POWER -eq 1 ]]; then apply_power; fi
+}
+
+# Áreas de trabalho no jeito do Omarchy: quantidade fixa, Super+N vai, Super+Shift+N leva.
+apply_workspaces() {
+    local n="${B1N_WORKSPACES:-5}" i kb=/org/cinnamon/desktop/keybindings/wm
+    [[ "$n" =~ ^[0-9]+$ && $n -ge 1 && $n -le 9 ]] || { warn "B1N_WORKSPACES=$n inválido (1 a 9); usando 5"; n=5; }
+    step "Áreas de trabalho"
+    dset /org/cinnamon/muffin/dynamic-workspaces false
+    dset /org/cinnamon/desktop/wm/preferences/num-workspaces "$n"
+    dset /org/cinnamon/number-workspaces "$n"
+    for i in 1 2 3 4 5 6 7 8 9; do
+        if [[ $i -le $n ]]; then
+            dset $kb/switch-to-workspace-$i "['<Super>$i']"
+            dset $kb/move-to-workspace-$i "['<Super><Shift>$i']"
+        else
+            dset $kb/switch-to-workspace-$i "@as []"
+            dset $kb/move-to-workspace-$i "@as []"
+        fi
+    done
+    free_super_numbers
+    ok "$n áreas fixas · Super+1…$n troca · Super+Shift+1…$n leva a janela"
+}
+
+# A lista de janelas do painel (grouped-window-list) usa Super+1…9 para abrir
+# os apps fixados; desliga isso para as teclas ficarem com as áreas de trabalho.
+free_super_numbers() {
+    local f n=0
+    for f in "$CFG"/cinnamon/spices/grouped-window-list@cinnamon.org/*.json; do
+        [[ -f "$f" ]] || continue
+        python3 - "$f" <<'PY' && n=$((n + 1))
+import json, sys
+p = sys.argv[1]
+d = json.load(open(p))
+k = d.get("super-num-hotkeys")
+if not isinstance(k, dict) or k.get("value") is False:
+    sys.exit(1)
+k["value"] = False
+json.dump(d, open(p, "w"), indent=4)
+PY
+    done
+    [[ $n -eq 0 ]] || log "  lista de janelas do painel: Super+número liberado para as áreas"
+}
+
+# GNOME Terminal: perfil padrão com a paleta b1n (o mesmo do GNOME).
+apply_terminal() {
+    have gnome-terminal || { log "GNOME Terminal não instalado; terminal mantido"; return 0; }
+    step "Terminal (GNOME Terminal)"
+    local base=/org/gnome/terminal/legacy/profiles: id p
+    id="$(dconf read $base/default 2>/dev/null | tr -d "'" || true)"
+    if [[ -z "$id" ]]; then
+        id="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid;print(uuid.uuid4())')"
+        dset $base/default "$(q "$id")"
+        dset $base/list "[$(q "$id")]"
+    fi
+    p="$base/:$id"
+    dset "$p/visible-name" "'b1n dark'"
+    dset "$p/use-system-font" false
+    dset "$p/font" "$(q "$B1N_MONO_FONT 10")"
+    dset "$p/use-theme-colors" false
+    dset "$p/foreground-color" "'#e1ebf7'"
+    dset "$p/background-color" "'#161618'"
+    dset "$p/palette" "['#1c1c1e','#fa6d80','#cef058','#ffd330','#93b6f2','#cba6f7','#8fd8d2','#c4cfdc','#5e6068','#ff8d9c','#dcf585','#ffe170','#b3cdf7','#dcc2fa','#b0e6e1','#f4f8fc']"
+    dset "$p/bold-is-bright" false
+    dset "$p/cursor-colors-set" true
+    dset "$p/cursor-background-color" "'#e1ebf7'"
+    dset "$p/cursor-foreground-color" "'#161618'"
+    dset "$p/cursor-shape" "'ibeam'"
+    dset "$p/highlight-colors-set" true
+    dset "$p/highlight-background-color" "'#333438'"
+    dset "$p/highlight-foreground-color" "'#e1ebf7'"
+    dset "$p/scrollbar-policy" "'never'"
+    dset "$p/default-size-columns" 100
+    dset "$p/default-size-rows" 28
+    dset /org/gnome/terminal/legacy/theme-variant "'dark'"
+    dset /org/gnome/terminal/legacy/default-show-menubar false
+    # terminal padrão do Cinnamon (Ctrl+Alt+T e "Abrir no terminal" do Nemo)
+    dset /org/cinnamon/desktop/default-applications/terminal/exec "'gnome-terminal'"
+    ok "$B1N_MONO_FONT 10 com a paleta Europa e cursor branco-gelo"
+}
+
+apply_wallpaper() {
+    step "Papel de parede"
+    local f="$WALL_DIR/b1n-dark-3840x2160.jpg" b=/org/cinnamon/desktop/background
+    [[ -f "$f" ]] || f="$WALL_DIR/b1n-dark-1920x1080.jpg"
+    dset $b/picture-uri "$(q "file://$f")"
+    dset $b/picture-options "'zoom'"
+    dset $b/primary-color "'#161618'"
+    dset $b/color-shading-type "'solid'"
+    ok "Europa (lua de Júpiter)"
+}
+
+# Energia: o notebook fica sempre ligado e com a tela acesa (a tampa é do
+# systemd-logind, etapa "power" do setup-apps.sh).
+apply_power() {
+    step "Energia (suspensão e tela)"
+    local pw=/org/cinnamon/settings-daemon/plugins/power
+    dset $pw/sleep-inactive-ac-timeout 0
+    dset $pw/sleep-inactive-battery-timeout 0
+    dset $pw/sleep-display-ac 0
+    dset $pw/sleep-display-battery 0
+    dset $pw/idle-dim-battery false
+    dset /org/cinnamon/desktop/session/idle-delay "uint32 0"
+    dset /org/cinnamon/desktop/screensaver/lock-enabled false
+    ok "sem suspensão por inatividade · tela sempre acesa"
+}
+
+# Tema do painel e do Muffin só recarregam numa sessão no ar.
+reload_session() {
+    [[ "${XDG_CURRENT_DESKTOP:-}" == *Cinnamon* ]] || { log "fora da sessão Cinnamon: vale no próximo login"; return 0; }
+    if have cinnamon-dbus-command && cinnamon-dbus-command ReloadTheme >/dev/null 2>&1; then
+        ok "tema recarregado nesta sessão"
+    else
+        log "o painel pega o tema novo no próximo login (ou Ctrl+Alt+Esc)"
+    fi
+}
+
+# ---------------------------------------------------------- restaurar ---
+restore() {
+    step "Restaurando o Cinnamon"
+    local t name path bk any=0
+    for t in "${DCONF_TREES[@]}"; do
+        name="${t%%:*}"; path="${t#*:}"
+        bk="$B1N_STATE_DIR/backup/dconf-$name.ini"
+        [[ -e "$bk" ]] || continue
+        dconf reset -f "$path"
+        dconf load "$path" < "$bk"
+        rm -f "$bk"; ok "$path"; any=1
+    done
+    if [[ $any -eq 1 ]]; then ok "configurações do Cinnamon como antes"
+    else log "nada salvo para restaurar"; fi
+}
+
+case "$ACTION" in
+    apply)
+        have dconf || die "dconf não encontrado (pacote dconf-cli)."
+        have python3 || die "python3 não encontrado."
+        dconf read /org/cinnamon/desktop/interface/gtk-theme >/dev/null 2>&1 \
+            || die "o dconf não respondeu (sem sessão D-Bus?): rode dentro da sessão Cinnamon."
+        mkdir -p "$B1N_STATE_DIR"
+        backup_cinnamon
+        install_assets
+        apply_settings
+        reload_session
+        ;;
+    restore) restore ;;
+esac

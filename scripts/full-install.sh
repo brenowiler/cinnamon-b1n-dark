@@ -2,12 +2,12 @@
 # ==========================================================================
 # b1n dark — instalação completa (aplicativos + tema), em fases.
 #
-#   Fase 0  Pré-verificação   Debian 13, sessão GNOME, sudo, internet,
+#   Fase 0  Pré-verificação   Debian 13, sessão GNOME ou Cinnamon, sudo, internet,
 #                             disco. Para aqui se algo impedir a instalação.
 #   Fase 1  Sistema e apps    apt update/full-upgrade, pacotes base, Flatpak,
-#                             aplicativos, políticas dos navegadores, GDM
+#                             aplicativos, políticas dos navegadores, login
 #   Fase 2  Tema              GTK, fontes, ícones, Qt, Flatpak, GNOME Shell
-#                             (janelas, painéis, terminal, layout macOS)
+#                             ou Cinnamon (moldura do Muffin, painel, terminal)
 #   Fase 3  Perfis dos apps   Firefox, Chrome, VS Code, Flameshot…
 #   Fase 4  Conferência       verify.sh: cada item com OK / AVISO / FALHA
 #
@@ -75,7 +75,19 @@ preflight() {
     elif [[ "$id" == debian ]]; then pre_warn "Debian ${ver:-testing/sid}: o projeto é testado no 13"
     else pre_warn "sistema '${id:-?}': o projeto é feito para o Debian 13"; fi
 
-    if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && have dconf && dconf read /org/gnome/desktop/interface/gtk-theme >/dev/null 2>&1; then
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then
+        if [[ "${XDG_CURRENT_DESKTOP:-}" == *Cinnamon* ]] && have dconf && dconf read /org/cinnamon/desktop/interface/gtk-theme >/dev/null 2>&1; then
+            pv="$(timeout 5 cinnamon --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -1)"
+            case "$pv" in
+                [6-9]*) pre_ok "sessão Cinnamon $pv (${XDG_SESSION_TYPE:-?})" ;;
+                *) pre_warn "Cinnamon ${pv:-?}: o tema foi feito para o Cinnamon 6" ;;
+            esac
+        elif [[ "${XDG_CURRENT_DESKTOP:-}" == *Cinnamon* ]]; then
+            pre_block "dconf não respondeu: sudo apt install dconf-cli"
+        else
+            pre_block "rode dentro da sessão Cinnamon (agora: ${XDG_CURRENT_DESKTOP:-sem sessão gráfica})"
+        fi
+    elif [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && have dconf && dconf read /org/gnome/desktop/interface/gtk-theme >/dev/null 2>&1; then
         pv="$(timeout 5 gnome-shell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -1)"
         case "$pv" in
             4[6-9]*|5*) pre_ok "sessão GNOME $pv (${XDG_SESSION_TYPE:-?})" ;;
@@ -89,7 +101,8 @@ preflight() {
 
     have python3 && pre_ok "python3" || pre_block "python3 ausente: sudo apt install python3"
     have curl && pre_ok "curl" || { [[ $DO_APPS -eq 1 ]] && pre_warn "curl ausente: será instalado na fase 1" || pre_block "curl ausente: sudo apt install curl"; }
-    if [[ -f /usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/metadata.json ]]; then pre_ok "dock (Dash to Dock)"
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then :
+    elif [[ -f /usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/metadata.json ]]; then pre_ok "dock (Dash to Dock)"
     elif [[ $DO_APPS -eq 1 ]]; then pre_warn "Dash to Dock ausente: será instalado na fase 1"
     else pre_warn "Dash to Dock ausente: sudo apt install gnome-shell-extension-dashtodock"; fi
 
@@ -124,11 +137,15 @@ preflight() {
 plan() {
     step "Plano"
     if [[ $DO_APPS -eq 1 ]]; then
-        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, GDM${SKIP:+ (pulando: $SKIP)}"
+        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, tela de login${SKIP:+ (pulando: $SKIP)}"
     else
         echo "  1. Sistema e apps: pulada (--skip-apps)"
     fi
-    echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, GNOME Shell, layout $LAYOUT"
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then
+        echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, Cinnamon (moldura reta do Muffin, painel, terminal)"
+    else
+        echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, GNOME Shell, layout $LAYOUT"
+    fi
     echo "  3. Perfis: Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver"
     echo "  4. Conferência"
     echo "  Log completo: $B1N_LOG_FILE"
@@ -154,7 +171,7 @@ apps_args=(--target-user "${USER:-$(id -un)}")
 [[ -n "$SKIP" ]] && apps_args+=(--skip "$SKIP")
 
 if [[ $DO_APPS -eq 1 ]]; then
-    phase 1 "Sistema e aplicativos" sudo env B1N_LOG_FILE="$B1N_LOG_FILE" B1N_COLOR="${B1N_COLOR:-}" \
+    phase 1 "Sistema e aplicativos" sudo env B1N_DESKTOP="$(b1n_desktop)" B1N_LOG_FILE="$B1N_LOG_FILE" B1N_COLOR="${B1N_COLOR:-}" \
         bash "$ROOT/scripts/setup-apps.sh" "${apps_args[@]}"
     hash -r   # comandos recém-instalados (gnome-extensions, flatpak…)
 fi
@@ -172,11 +189,13 @@ done
 echo
 if [[ ${#failed[@]} -eq 0 ]]; then
     ok "tudo instalado."
-    log "para concluir (barra suspensa e dock do Shell, apps Qt, grupos, Flatpak), saia e entre de novo."
-    if [[ $YES -eq 0 && -t 0 ]] && have gnome-session-quit && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
+    log "para concluir (painel, apps Qt, grupos, Flatpak), saia e entre de novo."
+    quit=gnome-session-quit
+    [[ "$(b1n_desktop)" == cinnamon ]] && quit=cinnamon-session-quit
+    if [[ $YES -eq 0 && -t 0 ]] && have "$quit" && [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
         read -r -p "  Sair da sessão agora? Salve o que estiver aberto antes. [s/N] " ans || ans=""
         case "${ans,,}" in
-            s|sim|y|yes) gnome-session-quit --logout --no-prompt >/dev/null 2>&1 || warn "não deu para sair: use o menu ⏻ → Sair" ;;
+            s|sim|y|yes) "$quit" --logout --no-prompt >/dev/null 2>&1 || warn "não deu para sair: use o menu → Sair" ;;
         esac
     fi
     exit 0

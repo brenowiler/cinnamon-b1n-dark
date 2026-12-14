@@ -1,7 +1,8 @@
-# b1n dark para GNOME
+# b1n dark para GNOME e Cinnamon
 
-Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayland ou X11), com
-provisionamento pós-instalação automatizado. Não gera ISO: roda sobre um sistema já instalado.
+Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayland ou X11) ou
+**com Cinnamon** ([seção própria](#cinnamon-debian-13)), com provisionamento pós-instalação
+automatizado. Não gera ISO: roda sobre um sistema já instalado.
 
 Interface escura e de alta legibilidade com o visual do tema
 [Europa](https://github.com/donnes/omarchy-europa-theme) (do Omarchy): grafite quase preto, texto
@@ -21,7 +22,7 @@ e dock translúcida embaixo. Áreas de trabalho numeradas na barra, como no Omar
 > Capturas feitas num GNOME Shell real em Xvfb (ícones Papirus no teste; na instalação o padrão é o
 > Kora). As versões anteriores continuam nos branches [`xfce-final`](../../tree/xfce-final) (Xfce),
 > [`kde-final`](../../tree/kde-final) (KDE Plasma 6) e [`cinnamon-final`](../../tree/cinnamon-final)
-> (Cinnamon/Linux Mint).
+> (Cinnamon/Linux Mint, paleta antiga).
 
 ---
 
@@ -61,6 +62,64 @@ O comando gera `~/b1n-dark-relatorio-*.txt` com os dados do sistema, a conferên
 ```bash
 ./scripts/uninstall.sh
 ```
+
+## Cinnamon (Debian 13)
+
+O mesmo projeto serve ao **Debian 13 com Cinnamon** (`task-cinnamon-desktop`, a opção "Cinnamon" do
+instalador do Debian). O instalador vê a sessão em que está rodando e aplica a parte certa. A
+pós-instalação completa é o mesmo comando, **rodado dentro da sessão Cinnamon**:
+
+```bash
+git clone https://github.com/brenowiler/cinnamon-b1n-dark.git
+```
+
+```bash
+cd cinnamon-b1n-dark && ./b1n-dark-installer --full
+```
+
+São as mesmas fases do GNOME (sistema e aplicativos, tema, perfis dos apps e conferência). A tela de
+login (LightDM com o `lightdm-gtk-greeter`) fica escura, com o fundo Europa. Só o visual, sem os aplicativos:
+`./b1n-dark-installer --theme`. Para forçar um desktop: `./scripts/install.sh --desktop cinnamon`.
+
+![Janelas no Cinnamon](docs/img/preview-cinnamon-janelas.png)
+
+**Janelas iguais em qualquer app.** No Cinnamon há dois tipos de moldura: a que o gerenciador de
+janelas (Muffin) desenha, nos apps Qt, Electron, Nemo e xterm, e a que o próprio app desenha, nos
+apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas iguais:
+
+| | Muffin (Nemo, Qt, xterm, Chrome, Firefox) | Apps GTK 3/4 e libadwaita |
+|---|---|---|
+| Cantos | retos | retos, inclusive campos, botões e a barra de caminho |
+| Contorno | 1 px `#3d3f43` com foco, `#2c2c30` sem foco | o mesmo |
+| Barra de título | 28 px, linha de 1 px embaixo, título centralizado na JetBrainsMono Nerd Font Bold 10 | o mesmo |
+| Botões | — □ × à direita, traço de 1 px, fechar em vermelho no hover | os mesmos desenhos |
+
+- **Chrome e Firefox** passam a usar a barra do sistema: as molduras próprias deles têm cantos
+  arredondados. O Muffin desenha a mesma moldura reta das outras janelas. Vale para perfis novos e
+  para os existentes (com o navegador fechado).
+- Apps GTK 3 com barra integrada e subtítulo (Discos, por exemplo) ficam um pouco mais altos, porque
+  o GTK 3 reserva a linha do subtítulo. Contorno, cantos e botões são os mesmos.
+- **Painel e menus** no tema b1n-dark, retos, com a fonte do Omarchy (JetBrainsMono Nerd Font).
+
+  ![Menu do Cinnamon](docs/img/preview-cinnamon-menu.png)
+
+- **5 áreas de trabalho fixas** com `Super+1…5` (ir) e `Super+Shift+1…5` (levar a janela). A lista de
+  janelas do painel usava `Super+número` para abrir apps; isso é desligado.
+- GNOME Terminal com a paleta Europa, Nemo em lista compacta, toque para clicar no touchpad, papel de
+  parede Europa e energia sempre ligada (`--keep-power` mantém a sua).
+
+Só a parte do Cinnamon, ou desfazê-la (as árvores `/org/cinnamon/`, terminal e Nemo voltam do backup):
+
+```bash
+./scripts/apply-cinnamon.sh
+```
+
+```bash
+./scripts/apply-cinnamon.sh --restore
+```
+
+> Testado num Cinnamon 6.0 real em Xvfb (capturas acima; o fundo cinza é do teste). O Debian 13 traz
+> o Cinnamon 6.4, da mesma geração: a moldura continua vindo do CSS do tema GTK.
 
 ## Instalação completa em fases
 
@@ -423,8 +482,8 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | GTK 3/4 (`.deb`) | tema `b1n-dark` pelo GSettings do GNOME, `settings.ini` + `gtk.css` |
 | libadwaita | `~/.config/gtk-4.0/gtk.css` (cores nomeadas) e `color-scheme=prefer-dark` |
 | Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark`. Teams for Linux e Whatsie rodam em X11 (XWayland) para o GNOME desenhar a moldura reta do b1n; Discord e Telegram desenham a própria barra arredondada mesmo em X11, e o OBS fica em Wayland para não perder a captura de tela |
-| Firefox | tema "Sistema" com as cores do GTK b1n-dark, abas na barra de título, cantos retos ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
-| Chrome / Chromium | tema GTK com as cores do b1n-dark e abas na barra de título ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
+| Firefox | tema "Sistema" com as cores do GTK b1n-dark, abas na barra de título (no Cinnamon, barra do sistema), cantos retos ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
+| Chrome / Chromium | tema GTK com as cores do b1n-dark e abas na barra de título (no Cinnamon, barra do sistema) ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
 | Electron (VS Code, Discord, Teams, ChatGPT, Claude) | barra de título do sistema quando o app a usa (o perfil do VS Code já ativa); ajustes em [`docs/app-overrides.md`](docs/app-overrides.md) |
 
 > Apps Electron que desenham a própria barra de título (Discord, Spotify, ChatGPT, Claude) mantêm os
@@ -454,7 +513,7 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 ## Requisitos
 
 - **Debian 13 (trixie)** com GNOME 48 (`task-gnome-desktop`, a opção "GNOME" do instalador do Debian),
-  na sessão padrão (Wayland) ou na X11
+  na sessão padrão (Wayland) ou na X11, ou com Cinnamon 6 (`task-cinnamon-desktop`)
 - Outras distribuições com GNOME 46+ e base Debian devem funcionar, pois tudo passa pelo `dconf`
 - Para quem vem de uma versão anterior na mesma máquina: rode antes `git checkout xfce-final && ./scripts/uninstall.sh`
   e depois `git checkout main`

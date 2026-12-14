@@ -93,17 +93,20 @@ p_chrome() {
         warn "Chrome está aberto; feche-o e rode: scripts/apply-app-profiles.sh --only chrome"; return 0
     fi
     # 2 = Qt (cores do Plasma) no KDE; 1 = GTK nos demais desktops
-    local sys=1 spec f n=0
+    local sys=1 spec f n=0 frame=true
     [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] && sys=2
+    # Cinnamon: a moldura própria do Chrome tem cantos arredondados; com a
+    # barra do sistema o Muffin desenha a mesma moldura reta das outras janelas
+    [[ "$(b1n_desktop)" == cinnamon ]] && frame=false
     guard chrome
     while IFS= read -r spec; do
         f="${spec#*|}"
         "${PT[@]}" json-set "$f" extensions.theme.system_theme "$sys"
         "${PT[@]}" json-set "$f" browser.theme.color_scheme2 0
-        "${PT[@]}" json-set "$f" browser.custom_chrome_frame true
+        "${PT[@]}" json-set "$f" browser.custom_chrome_frame "$frame"
         n=$((n + 1))
     done <<<"$files"
-    ok "Chrome: tema $([[ $sys == 2 ]] && echo 'Qt' || echo 'GTK (b1n-dark)'), modo do sistema e abas na barra de título ($n perfil(is))"
+    ok "Chrome: tema $([[ $sys == 2 ]] && echo 'Qt' || echo 'GTK (b1n-dark)'), modo do sistema e $([[ $frame == true ]] && echo 'abas na barra de título' || echo 'moldura do Muffin') ($n perfil(is))"
 }
 
 # ------------------------------------------------------------- Firefox ---
@@ -154,13 +157,20 @@ p_firefox() {
         log "  nenhum perfil do Firefox; as políticas do sistema (etapa browsers) já valem para o perfil novo"
         return 0
     fi
-    local d n=0
+    local d n=0 js="$ROOT/configs/apps/firefox-user.js" tmpjs=""
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then
+        # Cinnamon: barra de título do sistema (moldura reta do Muffin)
+        tmpjs="$(mktemp)"
+        sed 's/"browser.tabs.inTitlebar", 1)/"browser.tabs.inTitlebar", 0)/' "$js" > "$tmpjs"
+        js="$tmpjs"
+    fi
     while IFS= read -r d; do
-        _write_block "$d/user.js" "$FF_JS_BEGIN" "$FF_JS_END" "$ROOT/configs/apps/firefox-user.js"
+        _write_block "$d/user.js" "$FF_JS_BEGIN" "$FF_JS_END" "$js"
         write_block "$d/chrome/userChrome.css" "$ROOT/configs/apps/firefox-userChrome.css"
         n=$((n + 1))
     done <<<"$profiles"
-    ok "Firefox: tema do sistema, abas na barra de título, Adwaita Sans/JetBrainsMono Nerd Font e cantos retos ($n perfil(is))"
+    [[ -z "$tmpjs" ]] || rm -f "$tmpjs"
+    ok "Firefox: tema do sistema, $([[ -n "$tmpjs" ]] && echo 'moldura do Muffin' || echo 'abas na barra de título'), Adwaita Sans/JetBrainsMono Nerd Font e cantos retos ($n perfil(is))"
     if firefox_running; then log "  o Firefox está aberto: vale ao reiniciá-lo"; fi
 }
 

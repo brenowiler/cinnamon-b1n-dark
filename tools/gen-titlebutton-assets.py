@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Gera os glifos dos botões de janela para janelas CSD (headerbar) em GTK 3/4,
-com a MESMA geometria de traço 1px usada no metacity-theme-3.xml (Muffin),
+com a mesma geometria de traço 1px nas molduras CSD e nas SSD (Muffin/Mutter),
 para que — e □ e × sejam idênticos em janelas SSD e CSD.
 
 Uso: python3 tools/gen-titlebutton-assets.py <diretório-de-saída> [...]
@@ -16,7 +16,7 @@ def svg(body, color):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{S}" height="{S}" viewBox="0 0 {S} {S}">'
             f'<g fill="none" stroke="{color}" stroke-width="1">{body}</g></svg>\n')
 
-# Coordenadas = as expressões do metacity-theme-3.xml com c=6 (+0.5 = pixel nítido)
+# Caixa 12x12 com centro c=6 (+0.5 = pixel nítido)
 GLYPHS = {
     # minimize: linha (c-5, c+3) → (c+4, c+3)
     "minimize": '<path shape-rendering="crispEdges" d="M1 9.5H11"/>',

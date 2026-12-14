@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — instalador do tema para GNOME (Debian 13). Idempotente.
+# b1n dark — instalador do tema para GNOME ou Cinnamon (Debian 13). Idempotente.
 #
 # Uso: scripts/install.sh [opções]
 #
@@ -13,6 +13,8 @@
 #                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
 #                   petróleo), nordzy (pastas azul Nord) ou papirus
 #   --no-gnome      não aplica Shell, dock, terminal e fundo do GNOME
+#                   (no Cinnamon: painel, Muffin, terminal e fundo)
+#   --desktop D     gnome ou cinnamon (padrão: o da sessão em curso)
 #   --no-wallpaper  mantém o papel de parede atual
 #   --keep-power    não mexe na energia (suspensão, tela)
 #   --no-flatpak    não aplica overrides do Flatpak
@@ -22,7 +24,7 @@
 #                   que executa a parte de sistema via pkexec)
 #   -h, --help      mostra esta ajuda
 #
-# Rode como seu usuário, dentro da sessão GNOME (o sudo é pedido só quando
+# Rode como seu usuário, dentro da sessão GNOME ou Cinnamon (o sudo é pedido só quando
 # necessário). Pode ser executado várias vezes: sempre converge para o mesmo
 # estado. Reverter: scripts/uninstall.sh
 # ==========================================================================
@@ -49,6 +51,7 @@ while [[ $# -gt 0 ]]; do
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
+        --desktop)      export B1N_DESKTOP="${2:?informe gnome ou cinnamon}"; shift ;;
         --no-gnome|--no-xfce|--no-plasma) DO_GNOME=0 ;;
         --no-wallpaper) GNOME_ARGS+=(--no-wallpaper) ;;
         --keep-power)   GNOME_ARGS+=(--keep-power) ;;
@@ -75,9 +78,15 @@ run_part() { # nome comando...
     if "$@"; then PART[$name]=ok; else PART[$name]="FALHOU ($?)"; warn "$name falhou; seguindo com o resto"; fi
 }
 check_debian
-if [[ "${XDG_CURRENT_DESKTOP:-}" != *GNOME* ]]; then
-    warn "Sessão atual não é GNOME (${XDG_CURRENT_DESKTOP:-desconhecida}): barra e dock do GNOME valem quando você entrar nele."
-fi
+DESKTOP="$(b1n_desktop)"
+export B1N_DESKTOP="$DESKTOP"
+case "$DESKTOP" in
+    cinnamon) [[ "${XDG_CURRENT_DESKTOP:-}" == *Cinnamon* ]] \
+                  || warn "Sessão atual não é Cinnamon (${XDG_CURRENT_DESKTOP:-desconhecida}): o painel e a moldura valem quando você entrar nele." ;;
+    *)        [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] \
+                  || warn "Sessão atual não é GNOME (${XDG_CURRENT_DESKTOP:-desconhecida}): barra e dock do GNOME valem quando você entrar nele." ;;
+esac
+log "desktop: $DESKTOP"
 
 ROOT="$B1N_PROJECT_ROOT"
 SRC_THEME="$ROOT/themes/$B1N_THEME_NAME"
@@ -89,7 +98,7 @@ mkdir -p "$B1N_STATE_DIR"
 # ------------------------------------------------------------ 1. apps ---
 if [[ $WITH_APPS -eq 1 ]]; then
     step "Provisionando sistema e aplicativos (setup-apps.sh)"
-    run_part "sistema e aplicativos" as_root env B1N_LOG_FILE="${B1N_LOG_FILE:-}" B1N_COLOR="${B1N_COLOR:-}" \
+    run_part "sistema e aplicativos" as_root env B1N_DESKTOP="$DESKTOP" B1N_LOG_FILE="${B1N_LOG_FILE:-}" B1N_COLOR="${B1N_COLOR:-}" \
         bash "$ROOT/scripts/setup-apps.sh" --target-user "${USER:-$(id -un)}"
 fi
 
@@ -126,7 +135,7 @@ fi
 
 # ------------------------------------------------------- 3. tema GTK ---
 # Apps GTK (Firefox, Chrome, GIMP, apps GNOME e Flatpak) com o mesmo visual.
-step "Tema GTK 3/4 e GNOME Shell"
+step "Tema GTK 3/4, GNOME Shell, Cinnamon e Muffin"
 mkdir -p "$HOME/.themes"
 tmp="$(mktemp -d "$HOME/.themes/.b1n-XXXXXX")"
 cp -a "$SRC_THEME/." "$tmp/"
@@ -404,7 +413,7 @@ for v in gtk-3.0 gtk-4.0; do
     "${PT[@]}" ini-set "$ini" Settings gtk-theme-name "$B1N_THEME_NAME"
     "${PT[@]}" ini-set "$ini" Settings gtk-icon-theme-name "${ICON_THEME:-Papirus-Dark}"
     "${PT[@]}" ini-set "$ini" Settings gtk-font-name "$(b1n_ui_font) 11"
-    "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "appmenu:minimize,maximize,close"
+    "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "$(b1n_button_layout)"
     "${PT[@]}" ini-set "$ini" Settings gtk-application-prefer-dark-theme 1
     ok "$ini"
 done
@@ -458,8 +467,11 @@ elif [[ $DO_FLATPAK -eq 1 ]]; then
     log "Flatpak não instalado; overrides ignorados (use --with-apps para instalar)."
 fi
 
-# --------------------------------------------------------- 9. GNOME ---
-if [[ $DO_GNOME -eq 1 ]]; then
+# ------------------------------------------------ 9. GNOME / Cinnamon ---
+if [[ $DO_GNOME -eq 1 && $DESKTOP == cinnamon ]]; then
+    run_part "Cinnamon (Muffin, painel, terminal, fundo)" \
+        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-cinnamon.sh" "${GNOME_ARGS[@]}"
+elif [[ $DO_GNOME -eq 1 ]]; then
     run_part "GNOME (Shell, dock, terminal, fundo)" \
         env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-gnome.sh" --layout "$LAYOUT" "${GNOME_ARGS[@]}"
 fi
@@ -474,6 +486,7 @@ cat > "$B1N_STATE_DIR/install.env" <<STATE
 B1N_INSTALLED_AT=$(date -Iseconds)
 B1N_SOURCE=$ROOT
 B1N_LAYOUT=$LAYOUT
+B1N_DESKTOP=$DESKTOP
 B1N_ICONS=$ICONS
 B1N_ICON_THEME=${ICON_THEME:-Papirus-Dark}
 STATE
@@ -492,7 +505,15 @@ for n in "${PART_ORDER[@]}"; do
     [[ "${PART[$n]}" == ok ]] || FAILED_PARTS+=("$n")
 done
 echo
-if [[ ${#FAILED_PARTS[@]} -eq 0 ]]; then
+if [[ ${#FAILED_PARTS[@]} -eq 0 && $DESKTOP == cinnamon ]]; then
+    cat <<MSG
+  Tema b1n dark instalado no Cinnamon.
+  • Janelas: moldura reta de 1 px igual no Muffin e nos apps GTK; Chrome e Firefox na moldura do sistema.
+  • Saia e entre de novo na sessão (painel, apps abertos, grupo wireshark e Flatpak).
+  • Conferir tudo: ./b1n-dark-installer --check
+  • Reverter tudo: scripts/uninstall.sh
+MSG
+elif [[ ${#FAILED_PARTS[@]} -eq 0 ]]; then
     cat <<MSG
   Tema b1n dark instalado no GNOME.
   • Saia e entre de novo na sessão (extensões do Shell, apps abertos, grupo wireshark e Flatpak).

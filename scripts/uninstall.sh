@@ -32,6 +32,10 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 # ----------------------------------------------------------- 1. GNOME ---
 if [[ $KEEP_GNOME -eq 0 ]]; then
     bash "$ROOT/scripts/apply-gnome.sh" --restore
+    # Cinnamon: só se ele foi aplicado (há backup das árvores do Cinnamon)
+    if [[ -e "$B1N_STATE_DIR/backup/dconf-cinnamon.ini" ]] && have dconf; then
+        bash "$ROOT/scripts/apply-cinnamon.sh" --restore
+    fi
 fi
 
 # ------------------------------------------------- 2. perfis de apps ---

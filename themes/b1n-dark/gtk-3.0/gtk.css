@@ -99,7 +99,7 @@ window, .background {
 }
 
 decoration {
-  /* 1px #3d3f43 = moldura focada do Muffin (outline_f no metacity-theme-3.xml) */
+  /* 1px #3d3f43 = contorno da janela focada, igual ao da moldura SSD abaixo */
   box-shadow: 0 0 0 1px @b1n_border_hi, 0 3px 12px rgba(0, 0, 0, 0.55);
   margin: 4px;
 }
@@ -110,7 +110,12 @@ window.maximized decoration, window.fullscreen decoration, window.tiled decorati
   box-shadow: none;
   margin: 0;
 }
-window.ssd decoration { box-shadow: 0 0 0 1px @b1n_border; }
+/* Moldura SSD (Muffin no Cinnamon, Mutter no GNOME com apps X11): contorno
+ * de 1px nas mesmas cores das janelas CSD acima (#3d3f43 focada, #2c2c30 sem
+ * foco). O Muffin pinta o box-shadow na borda invisível em volta da janela;
+ * a sombra fica com o compositor. */
+window.ssd decoration { box-shadow: 0 0 0 1px @b1n_border_hi; }
+window.ssd decoration:backdrop { box-shadow: 0 0 0 1px @b1n_border; }
 
 headerbar, .titlebar:not(headerbar) {
   background: @b1n_bg1;
@@ -778,14 +783,16 @@ levelbar block.low { background-color: @b1n_yellow; }
  * window.ssd decoration headerbar.titlebar.default-decoration button.titlebutton)
  * -------------------------------------------------------------------------- */
 headerbar.default-decoration, .titlebar.default-decoration {
+  /* o Muffin calcula a altura pelos botões + este padding (min-height não vale);
+   * o ~/.config/gtk-3.0/gtk.css (sharp-corners.css) fecha em 28px */
   min-height: 0;
-  padding: 2px 4px 2px 10px;
+  padding: 1px 4px 0 10px;
 }
 headerbar.default-decoration button.titlebutton,
 .titlebar.default-decoration button.titlebutton {
-  min-height: 20px;
+  min-height: 22px;
   min-width: 26px;
-  margin: 0;
+  margin: 1px 0;
   padding: 0;
 }
 headerbar.default-decoration .title { margin: 0; }

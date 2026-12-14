@@ -59,7 +59,10 @@ headerbar .subtitle, windowtitle .subtitle {
   font-size: 8.5pt;
 }
 
-/* Geometria reta forçada */
+/* Geometria reta forçada. O "*" pega também os widgets próprios dos apps
+ * (barra de caminho do Arquivos, campos de busca, avatares): o CSS do usuário
+ * tem prioridade sobre o do app, então nada fica arredondado. */
+* { border-radius: 0; }
 window, window.csd, window.solid-csd, window.background, window.maximized,
 decoration, .csd, .csd decoration, window.csd decoration,
 headerbar, .titlebar, .titlebar:backdrop, headerbar:backdrop,
@@ -269,9 +272,27 @@ headerbar, .titlebar:not(headerbar) {
   min-height: 28px;
   padding: 0 4px;
 }
+/* A linha de 1px fica DENTRO dos 28px (box-shadow, não borda): GTK 3,
+ * GTK 4/libadwaita e a moldura do Muffin terminam com a mesma altura */
+headerbar, .titlebar:not(headerbar), headerbar:backdrop, .titlebar:not(headerbar):backdrop,
+toolbarview > .top-bar headerbar, toolbarview > .top-bar.raised headerbar {
+  border-bottom: none;
+  box-shadow: inset 0 -1px #2c2c30;
+}
+/* Moldura que o gerenciador de janelas desenha (Muffin no Cinnamon, Mutter
+ * com apps X11 no GNOME): ela também lê este arquivo e ignora min-height. A
+ * altura sai dos botões (22 + borda 2 + margem 1+1 = 26) + padding 1+1 = 28px,
+ * com a linha de 1px dentro, igual às barras GTK 3/4 acima. */
 headerbar.default-decoration, .titlebar.default-decoration {
   min-height: 0;
-  padding: 2px 4px 2px 10px;
+  padding: 1px 4px 1px 10px;
+}
+headerbar.default-decoration button.titlebutton,
+.titlebar.default-decoration button.titlebutton {
+  min-height: 22px;
+  min-width: 26px;
+  margin: 1px 0;
+  padding: 0;
 }
 headerbar button, headerbar .linked > button,
 headerbar menubutton > button, headerbar splitbutton > button,
@@ -279,14 +300,14 @@ headerbar dropdown > button, headerbar togglebutton {
   min-height: 22px;
   min-width: 22px;
   padding: 0 5px;
-  margin-top: 3px;
-  margin-bottom: 3px;
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 headerbar menubutton > button, headerbar splitbutton > button,
 headerbar dropdown > button { margin-top: 0; margin-bottom: 0; }
 headerbar menubutton, headerbar splitbutton, headerbar dropdown {
-  margin-top: 3px;
-  margin-bottom: 3px;
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 headerbar entry, headerbar spinbutton, headerbar searchbar entry {
   min-height: 22px;

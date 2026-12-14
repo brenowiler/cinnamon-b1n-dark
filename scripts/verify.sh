@@ -48,6 +48,65 @@ fix_theme="rode: scripts/install.sh"
 fix_gnome="rode: scripts/apply-gnome.sh"
 
 # ---------------------------------------------------------------- sessão ---
+DESKTOP="$(b1n_desktop)"
+if [[ $DESKTOP == cinnamon ]]; then
+section "Sessão"
+cv="$(timeout 5 cinnamon --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -1)"
+if [[ -z "$cv" ]]; then r_fail "Cinnamon" "não encontrado (sudo apt install task-cinnamon-desktop)"
+elif [[ "${cv%%.*}" -ge 6 ]]; then r_ok "Cinnamon" "$cv"
+else r_warn "Cinnamon" "$cv (o tema foi feito para o Cinnamon 6)"; fi
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *Cinnamon* ]]; then r_ok "sessão" "${XDG_SESSION_TYPE:-?} · ${XDG_CURRENT_DESKTOP}"
+else r_warn "sessão" "fora do Cinnamon (${XDG_CURRENT_DESKTOP:-?}): rode o --check dentro dele"; fi
+DCONF_OK=0
+if have dconf && dconf read /org/cinnamon/desktop/interface/gtk-theme >/dev/null 2>&1; then r_ok "dconf" "respondendo"; DCONF_OK=1
+else r_fail "dconf" "não respondeu (rode dentro da sessão Cinnamon; pacote dconf-cli)"; fi
+if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$(installed_env B1N_INSTALLED_AT)"
+    case "$(installed_env B1N_ICONS)" in
+        kora*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Kora* ]] \
+                   || r_fail "ícones Kora" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons kora" ;;
+    esac
+else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
+
+section "Janelas e tema do Cinnamon"
+fix_cinn="rode: scripts/apply-cinnamon.sh"
+if [[ $DCONF_OK -eq 1 ]]; then
+    w=/org/cinnamon/desktop/wm/preferences
+    # no Cinnamon 6 o Muffin desenha a moldura com o tema GTK
+    [[ "$(dr /org/cinnamon/desktop/interface/gtk-theme)" == b1n-dark ]] && r_ok "tema GTK e moldura (Muffin)" "b1n-dark: reta, contorno de 1 px, barra de 28 px" \
+        || r_fail "tema GTK e moldura (Muffin)" "atual: $(dr /org/cinnamon/desktop/interface/gtk-theme) · $fix_cinn"
+    grep -qsF "$B1N_MARK_BEGIN" "$CFG/gtk-3.0/gtk.css" && r_ok "apps GTK 3 e moldura" "cantos retos (~/.config/gtk-3.0/gtk.css)" \
+        || r_fail "apps GTK 3 e moldura" "sem o CSS do b1n · $fix_theme"
+    [[ "$(dr /org/cinnamon/theme/name)" == b1n-dark ]] && r_ok "painel e menus" "b1n-dark, cantos retos" \
+        || r_fail "painel e menus" "atual: $(dr /org/cinnamon/theme/name) · $fix_cinn"
+    v="$(dr $w/button-layout)"
+    [[ "$v" == ":minimize,maximize,close" ]] && r_ok "botões das janelas" "— □ × à direita (Muffin e GTK iguais)" \
+        || r_warn "botões das janelas" "atual: ${v:-padrão} · $fix_cinn"
+    v="$(sed -n 's/^gtk-decoration-layout *= *//p' "$CFG/gtk-3.0/settings.ini" 2>/dev/null)"
+    [[ "$v" == ":minimize,maximize,close" ]] && r_ok "botões dos apps GTK" "$v" \
+        || r_warn "botões dos apps GTK" "atual: ${v:-padrão} · $fix_theme"
+    v="$(dr $w/titlebar-font)"
+    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_cinn"
+    v="$(dr /org/cinnamon/desktop/interface/font-name)"
+    [[ "$v" == "Adwaita Sans"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
+    grep -qsF "$B1N_MARK_BEGIN" "$CFG/gtk-4.0/gtk.css" && r_ok "apps GTK 4/libadwaita" "cantos retos (~/.config/gtk-4.0/gtk.css)" \
+        || r_fail "apps GTK 4/libadwaita" "cantos arredondados · $fix_theme"
+    if [[ "$(dconf read /org/cinnamon/muffin/dynamic-workspaces 2>/dev/null)" == false \
+          && "$(dr /org/cinnamon/desktop/keybindings/wm/switch-to-workspace-1)" == "['<Super>1']" ]]; then
+        r_ok "áreas de trabalho" "$(dconf read /org/cinnamon/desktop/wm/preferences/num-workspaces) fixas · Super+N"
+    else r_warn "áreas de trabalho" "padrão do Cinnamon, sem Super+N · $fix_cinn"; fi
+    v="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
+    v="$(dr "/org/gnome/terminal/legacy/profiles:/:$v/font")"
+    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão} · $fix_cinn"
+    dconf read /org/cinnamon/desktop/background/picture-uri 2>/dev/null | grep -q 'backgrounds/b1n-dark/' \
+        && r_ok "papel de parede" "Europa" || r_warn "papel de parede" "outro · $fix_cinn"
+    [[ "$(dconf read /org/cinnamon/desktop/peripherals/touchpad/tap-to-click 2>/dev/null)" == true ]] \
+        && r_ok "touchpad" "tocar clica" || r_warn "touchpad" "toque desligado · $fix_cinn"
+else
+    r_na "tema do Cinnamon" "dconf indisponível nesta sessão"
+fi
+if [[ -f /etc/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf ]]; then r_ok "tela de login (LightDM)" "escura, Adwaita Sans, fundo Europa"
+elif [[ -x /usr/sbin/lightdm-gtk-greeter ]]; then r_warn "tela de login (LightDM)" "padrão · sudo scripts/setup-apps.sh --only login --no-upgrade"; fi
+else
 section "Sessão"
 gv="$(timeout 5 gnome-shell --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)?' | head -1)"
 if [[ -z "$gv" ]]; then r_fail "GNOME Shell" "não encontrado (sudo apt install task-gnome-desktop)"
@@ -140,12 +199,14 @@ if [[ $DCONF_OK -eq 1 ]]; then
 else
     r_na "tema do GNOME" "dconf indisponível nesta sessão"
 fi
+fi
 if grep -qs '^HandleLidSwitch=ignore' /etc/systemd/logind.conf.d/90-b1n-lid.conf; then
     r_ok "tampa do notebook" "fechar não suspende nem desliga (logind)"
 else
     r_warn "tampa do notebook" "padrão do sistema (suspende) · sudo scripts/setup-apps.sh --only power --no-upgrade"
 fi
-if [[ -f /etc/dconf/db/gdm.d/90-b1n-dark ]]; then r_ok "tela de login (GDM)" "escura, Adwaita Sans, toque para clicar"
+if [[ $DESKTOP == cinnamon ]]; then :
+elif [[ -f /etc/dconf/db/gdm.d/90-b1n-dark ]]; then r_ok "tela de login (GDM)" "escura, Adwaita Sans, toque para clicar"
 elif have gdm3 || [[ -x /usr/sbin/gdm3 ]]; then r_warn "tela de login (GDM)" "padrão · sudo scripts/setup-apps.sh --only login --no-upgrade"; fi
 grep -qs 'QT_QPA_PLATFORMTHEME=qt5ct' "$CFG/environment.d/90-b1n-dark.conf" && r_ok "apps Qt" "qt5ct/qt6ct pelo ~/.config/environment.d" \
     || r_fail "apps Qt" "$CFG/environment.d/90-b1n-dark.conf ausente · $fix_theme"
