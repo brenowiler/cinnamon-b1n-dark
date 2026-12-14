@@ -304,8 +304,8 @@ apply_terminal() {
     dset "$p/highlight-background-color" "$(q "$(b1n_color '#4a8eff')")"
     dset "$p/highlight-foreground-color" "'#ffffff'"
     dset "$p/scrollbar-policy" "'never'"
-    dset "$p/default-size-columns" 100
-    dset "$p/default-size-rows" 28
+    dset "$p/default-size-columns" 168
+    dset "$p/default-size-rows" 53
     dset /org/gnome/terminal/legacy/theme-variant "'dark'"
     dset /org/gnome/terminal/legacy/default-show-menubar false
     # terminal padrão do Cinnamon (Ctrl+Alt+T e "Abrir no terminal" do Nemo)
