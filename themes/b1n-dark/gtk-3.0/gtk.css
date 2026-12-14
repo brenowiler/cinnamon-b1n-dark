@@ -981,3 +981,13 @@ tooltip, tooltip.background, tooltip:backdrop, tooltip.background:backdrop {
   background-color: #1c1c1e;
   border-color: #48484d;
 }
+
+/* caixas e rádios marcados ou indeterminados: sempre no destaque */
+check:checked, check:indeterminate, radio:checked, radio:indeterminate,
+check:checked:backdrop, check:indeterminate:backdrop,
+radio:checked:backdrop, radio:indeterminate:backdrop {
+  background-image: none;
+  background-color: @b1n_amber;
+  border-color: @b1n_amber;
+  color: @b1n_accent_fg;
+}

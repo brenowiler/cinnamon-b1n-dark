@@ -209,7 +209,7 @@ switch slider, switch:backdrop slider {
 }
 switch:checked slider, switch:checked:backdrop slider { background-color: #ffffff; }
 
-check:checked, radio:checked, check:indeterminate,
+check:checked, radio:checked, check:indeterminate, radio:indeterminate,
 check:checked:backdrop, radio:checked:backdrop {
   background-image: none;
   background-color: #4a8eff;

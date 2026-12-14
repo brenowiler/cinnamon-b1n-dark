@@ -12,6 +12,9 @@
 #   --mono FONTE    fonte monoespaçada do painel, menus, títulos e terminal:
 #                   iosevka (padrão: Iosevka Nerd Font, estreita) ou jetbrains
 #                   (JetBrainsMono Nerd Font, a do Omarchy). Fica guardada.
+#   --cores PALETA  equilux (padrão: cinza neutro do tema Equilux, contraste
+#                   baixo, seleção em cinza) ou azul (grafite médio, destaque
+#                   azul). Cantos retos e botões — □ × nas duas. Fica guardada.
 #   --icons TEMA    kora (padrão: Kora, pastas azuis), kora-grey (Kora com
 #                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
 #                   petróleo), nordzy (pastas azul Nord) ou papirus
@@ -46,7 +49,7 @@ ICONS="${ICONS:-kora}"
 GNOME_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,32p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -54,6 +57,7 @@ while [[ $# -gt 0 ]]; do
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
+        --cores)        CORES_OPT="${2:?informe equilux ou azul}"; shift ;;
         --mono)         MONO_OPT="${2:?informe iosevka ou jetbrains}"; shift ;;
         --desktop)      export B1N_DESKTOP="${2:?informe gnome ou cinnamon}"; shift ;;
         --no-gnome|--no-xfce|--no-plasma) DO_GNOME=0 ;;
@@ -74,6 +78,9 @@ done
 [[ -z "${MONO_OPT:-}" || $MONO_OPT == iosevka || $MONO_OPT == jetbrains ]] || die "--mono aceita iosevka ou jetbrains."
 b1n_mono_setup "${MONO_OPT:-}"
 b1n_mono_save
+[[ -z "${CORES_OPT:-}" || $CORES_OPT == equilux || $CORES_OPT == azul ]] || die "--cores aceita equilux ou azul."
+b1n_cores_setup "${CORES_OPT:-}"
+b1n_cores_save
 b1n_log_start install "${B1N_ARGS[@]}"
 
 # Partes que podem falhar sem impedir as seguintes (resumo no final).
@@ -150,6 +157,7 @@ chmod -R u=rwX,go=rX "$tmp"
 rm -rf "${HOME:?}/.themes/${B1N_THEME_NAME:?}"
 mv "$tmp" "$HOME/.themes/$B1N_THEME_NAME"
 b1n_mono_sed "$HOME/.themes/$B1N_THEME_NAME"
+b1n_palette_sed "$HOME/.themes/$B1N_THEME_NAME"
 ok "$HOME/.themes/$B1N_THEME_NAME"
 
 # ----------------------------------------------------- 4. fontconfig ---
@@ -167,8 +175,10 @@ b1n_mono_sed "$CFG/gtk-3.0/gtk.css" "$CFG/gtk-4.0/gtk.css"
 for v in gtk-3.0 gtk-4.0; do
     rm -rf "${CFG:?}/${v:?}/b1n-assets"
     cp -r "$ROOT/configs/gtk/b1n-assets" "$CFG/$v/b1n-assets"
+    b1n_palette_sed "$CFG/$v/b1n-assets"
 done
-ok "$CFG/gtk-3.0/gtk.css · $CFG/gtk-4.0/gtk.css"
+b1n_palette_sed "$CFG/gtk-3.0/gtk.css" "$CFG/gtk-4.0/gtk.css"
+ok "$CFG/gtk-3.0/gtk.css · $CFG/gtk-4.0/gtk.css · cores: $B1N_CORES"
 
 # -------------------------------------------- 5b. apps Qt 5 e Qt 6 ---
 # qt5ct/qt6ct com a paleta b1n (21 papéis), fontes explícitas e QSS reto.
@@ -182,6 +192,7 @@ install_qtct() { # $1 qt5ct|qt6ct  $2 fonte geral  $3 fonte fixa
     install -m 0644 "$ROOT"/configs/qt/assets/*.svg "$d/assets/"
     sed "s|@ASSETS@|$d/assets|g" "$ROOT/configs/qt/b1n-dark.qss" > "$d/qss/b1n-dark.qss"
     b1n_mono_sed "$d/qss/b1n-dark.qss"
+    b1n_palette_sed "$d/qss/b1n-dark.qss" "$d/colors/b1n-dark.conf" "$d/assets"
     sed -e "s|@CONFDIR@|$d|g" -e "s|@ICONS@|Papirus-Dark|" \
         -e "s|@GENERAL@|$2|" -e "s|@FIXED@|$3|" "$ROOT/configs/qt/qtct.conf.in" > "$d/$1.conf"
     ok "$d/$1.conf"
@@ -454,6 +465,7 @@ ok "GSettings: tema, ícones, fontes e modo escuro"
 # Esquema b1n-dark para editores GtkSourceView (Text Editor, gedit…)
 for v in gtksourceview-3.0 gtksourceview-4 gtksourceview-5; do
     install -Dm0644 "$ROOT/configs/gtksourceview/b1n-dark.xml" "$DATA/$v/styles/b1n-dark.xml"
+    b1n_palette_sed "$DATA/$v/styles/b1n-dark.xml"
 done
 
 # ------------------------------------------------------- 8. Flatpak ---

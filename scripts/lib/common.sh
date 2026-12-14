@@ -98,6 +98,39 @@ b1n_mono_setup
 # Guarda a escolha para as próximas execuções (install, perfis, verificação).
 b1n_mono_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$B1N_MONO" > "$B1N_STATE_DIR/mono-font"; }
 
+# ---------------------------------------------------------------- cores ---
+# Paleta: os arquivos do repositório trazem a base "azul" (grafite médio,
+# destaque azul). A variação "equilux" (padrão) troca, nas cópias instaladas,
+# para o cinza neutro do tema Equilux, com contraste baixo e seleção em cinza.
+# Escolha: install.sh --cores equilux|azul (ou B1N_CORES=...). Fica guardada.
+b1n_cores_setup() { # [equilux|azul]
+    [[ -z "${1:-}" ]] || B1N_CORES="$1"
+    local c="${B1N_CORES:-}"
+    [[ -n "$c" || ! -r "$B1N_STATE_DIR/cores" ]] || c="$(head -n1 "$B1N_STATE_DIR/cores")"
+    case "$c" in equilux|azul) ;; *) c=equilux ;; esac
+    B1N_CORES="$c"
+    B1N_PALETTE_SED="$B1N_PROJECT_ROOT/configs/palettes/$c.sed"
+    [[ -f "$B1N_PALETTE_SED" ]] || B1N_PALETTE_SED=""
+}
+b1n_cores_setup
+b1n_cores_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$B1N_CORES" > "$B1N_STATE_DIR/cores"; }
+
+# Aplica a paleta escolhida em arquivos/diretórios já instalados.
+b1n_palette_sed() { # arquivo|diretório...
+    [[ -n "$B1N_PALETTE_SED" ]] || return 0
+    local p
+    for p in "$@"; do
+        if [[ -d "$p" ]]; then
+            find "$p" -type f \( -name '*.css' -o -name '*.qss' -o -name '*.svg' -o -name '*.conf' \
+                -o -name '*.json' -o -name '*.js' \) -exec sed -i -f "$B1N_PALETTE_SED" {} + || true
+        elif [[ -f "$p" ]]; then
+            sed -i -f "$B1N_PALETTE_SED" "$p"
+        fi
+    done
+}
+# Uma cor da paleta base convertida para a escolhida (para o dconf).
+b1n_color() { if [[ -n "$B1N_PALETTE_SED" ]]; then sed -f "$B1N_PALETTE_SED" <<<"$1"; else printf '%s\n' "$1"; fi; }
+
 # Troca a fonte mono nos arquivos instalados (CSS, fontconfig, QSS, user.js…):
 # o repositório traz JetBrainsMono Nerd Font; com --mono iosevka vira Iosevka.
 b1n_mono_sed() { # arquivo|diretório...

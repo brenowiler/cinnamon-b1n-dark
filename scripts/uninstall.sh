@@ -59,7 +59,7 @@ if [[ -f "$FC_USER" ]]; then rm -f "$FC_USER"; ok "removido $FC_USER"; fi
 for nd in "$B1N_FONTS_DIR/JetBrainsMonoNerdFont" "$B1N_FONTS_DIR/IosevkaNerdFont"; do
     if [[ -f "$nd/.b1n-dark" ]]; then rm -rf "${nd:?}"; ok "removido $nd"; fi
 done
-rm -f "$B1N_STATE_DIR/mono-font"
+rm -f "${B1N_STATE_DIR:?}/mono-font" "${B1N_STATE_DIR:?}/cores"
 rmdir "$B1N_FONTS_DIR" 2>/dev/null || true
 rmdir "$CFG/fontconfig/conf.d" "$CFG/fontconfig" 2>/dev/null || true
 if have fc-cache; then fc-cache -f >/dev/null 2>&1 || true; fi

@@ -73,7 +73,7 @@ p_vscode() {
     have code || { log "  VS Code não instalado"; return 0; }
     guard vscode
     local f src rc=0; f="$(files_for vscode)"; f="${f#*|}"
-    src="$(mktemp)"; cp "$ROOT/configs/apps/vscode-settings.json" "$src"; b1n_mono_sed "$src"
+    src="$(mktemp)"; cp "$ROOT/configs/apps/vscode-settings.json" "$src"; b1n_mono_sed "$src"; b1n_palette_sed "$src"
     "${PT[@]}" json-merge "$f" "$src" || rc=$?
     rm -f "$src"
     if [[ $rc -eq 0 ]]; then
@@ -170,6 +170,7 @@ p_firefox() {
     while IFS= read -r d; do
         _write_block "$d/user.js" "$FF_JS_BEGIN" "$FF_JS_END" "$js"
         write_block "$d/chrome/userChrome.css" "$ROOT/configs/apps/firefox-userChrome.css"
+        b1n_palette_sed "$d/chrome/userChrome.css"
         n=$((n + 1))
     done <<<"$profiles"
     [[ -z "$tmpjs" ]] || rm -f "$tmpjs"

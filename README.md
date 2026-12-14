@@ -4,11 +4,11 @@ Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayla
 **com Cinnamon** ([seção própria](#cinnamon-debian-13)), com provisionamento pós-instalação
 automatizado. Não gera ISO: roda sobre um sistema já instalado.
 
-Interface escura e de alta legibilidade: grafite médio com as áreas de conteúdo um tom mais escuras e
-destaque **azul** (referência visual: [Sierra](https://github.com/vinceliuice/Sierra-gtk-theme), sem o
-jeito de Mac), texto branco-azulado e tons pastel do tema
-[Europa](https://github.com/donnes/omarchy-europa-theme) (do Omarchy) para os estados, com o papel de
-parede da lua Europa. Mantém os cantos retos e o contorno de 1 px do b1n. Barra superior
+Interface escura de contraste baixo com as cores do tema
+[Equilux](https://github.com/ddnexus/equilux-theme): cinza neutro, sem tom azulado, seleção em cinza e
+estados em tons pastel (paleta padrão, `--cores equilux`). A outra paleta, `--cores azul`, usa grafite médio
+com destaque azul (referência visual: [Sierra](https://github.com/vinceliuice/Sierra-gtk-theme)). Nas duas,
+cantos retos, contorno de 1 px e botões — □ × em traço fino; papel de parede da lua Europa. Mantém os cantos retos e o contorno de 1 px do b1n. Barra superior
 suspensa com cantos retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome),
 e dock translúcida embaixo. Áreas de trabalho numeradas na barra, como no Omarchy (`Super+1…5`).
 
@@ -66,7 +66,7 @@ O comando gera `~/b1n-dark-relatorio-*.txt` com os dados do sistema, a conferên
 
 ## Cinnamon (Debian 13)
 
-![Cinnamon com o b1n dark: grafite médio e destaque azul](docs/img/preview-cinnamon-sierra.png)
+![Cinnamon com o b1n dark nas cores do Equilux](docs/img/preview-cinnamon-equilux.png)
 
 O mesmo projeto serve ao **Debian 13 com Cinnamon** (`task-cinnamon-desktop`, a opção "Cinnamon" do
 instalador do Debian). O instalador vê a sessão em que está rodando e aplica a parte certa. A
@@ -273,6 +273,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--with-apps` | executa `scripts/setup-apps.sh` antes de instalar o tema |
 | `--layout MODO` | `mac` *(padrão: barra suspensa no topo + dock embaixo)* ou `keep` (mantém a dock e os favoritos atuais) |
 | `--no-layout` | o mesmo que `--layout keep` |
+| `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
 | `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
 | `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy` ou `papirus` |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
@@ -474,6 +475,22 @@ docs/app-overrides.md                Chrome, VS Code, Discord, Spotify, DBeaver�
 
 ## Direção visual
 
+Paleta padrão **equilux** (só os valores de cor vêm do [Equilux](https://github.com/ddnexus/equilux-theme);
+o CSS é o do b1n, com cantos retos):
+
+| Papel | Cor | Uso |
+|---|---|---|
+| janela | `#323232` | fundo das janelas e barra lateral |
+| barras | `#2d2d2d` | barra de título, ferramentas, painel, dicas |
+| conteúdo | `#3c3c3c` | listas, campos, abas (um tom mais claro, como no Equilux) |
+| botões | `#373737` / `#414141` | normal / hover |
+| bordas | `#424242` / `#4e4e4e` | divisórias / contorno de controles e janelas |
+| texto | `#bebebe` / `#969696` | principal / secundário (contraste baixo) |
+| **destaque** | `#626262` | seleção, foco, marcadas, chaves (cinza, sem cor) |
+| estados | `#d36d6d` · `#92dd92` · `#c7c77b` · `#b6b6ff` | erro/fechar · ok · aviso · link |
+
+Paleta **azul** (`--cores azul`), a base dos arquivos do repositório:
+
 | Papel | Cor | Uso |
 |---|---|---|
 | `bg0` | `#2a2a2d` | fundo das janelas e barra lateral (grafite médio) |
@@ -487,7 +504,7 @@ docs/app-overrides.md                Chrome, VS Code, Discord, Spotify, DBeaver�
 | **verde** | `#cef058` | ok, online, sucesso |
 | **amarelo** | `#ffd330` | aviso, sem resultado |
 
-Os tons vêm do tema [Europa](https://github.com/donnes/omarchy-europa-theme) (MIT), incluindo as
+Os estados da paleta azul vêm do tema [Europa](https://github.com/donnes/omarchy-europa-theme) (MIT), incluindo as
 cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
 
 - **Geometria:** cantos retos em janelas, painéis, popups, menus, dicas e no GTK (`border-radius: 0`).

@@ -258,23 +258,26 @@ apply_terminal() {
     dset "$p/use-system-font" false
     dset "$p/font" "$(q "$B1N_MONO_FONT 10")"
     dset "$p/use-theme-colors" false
-    dset "$p/foreground-color" "'#e1ebf7'"
-    dset "$p/background-color" "'#242427'"
+    # fundo: tom das listas (azul) ou o cinza escuro do painel (equilux)
+    local tfg tbg; tfg="$(b1n_color '#e1ebf7')"; tbg='#242427'
+    [[ "$B1N_CORES" != equilux ]] || tbg='#2d2d2d'
+    dset "$p/foreground-color" "$(q "$tfg")"
+    dset "$p/background-color" "$(q "$tbg")"
     dset "$p/palette" "['#1c1c1e','#fa6d80','#cef058','#ffd330','#93b6f2','#cba6f7','#8fd8d2','#c4cfdc','#5e6068','#ff8d9c','#dcf585','#ffe170','#b3cdf7','#dcc2fa','#b0e6e1','#f4f8fc']"
     dset "$p/bold-is-bright" false
     dset "$p/cursor-colors-set" true
-    dset "$p/cursor-background-color" "'#e1ebf7'"
-    dset "$p/cursor-foreground-color" "'#242427'"
+    dset "$p/cursor-background-color" "$(q "$tfg")"
+    dset "$p/cursor-foreground-color" "$(q "$tbg")"
     dset "$p/cursor-shape" "'ibeam'"
     dset "$p/highlight-colors-set" true
-    dset "$p/highlight-background-color" "'#333438'"
-    dset "$p/highlight-foreground-color" "'#e1ebf7'"
+    dset "$p/highlight-background-color" "$(q "$(b1n_color '#4a8eff')")"
+    dset "$p/highlight-foreground-color" "'#ffffff'"
     dset "$p/scrollbar-policy" "'never'"
     dset "$p/default-size-columns" 100
     dset "$p/default-size-rows" 28
     dset /org/gnome/terminal/legacy/theme-variant "'dark'"
     dset /org/gnome/terminal/legacy/default-show-menubar false
-    ok "$B1N_MONO_FONT 10 com a paleta Europa e cursor branco-gelo"
+    ok "$B1N_MONO_FONT 10 com as cores do terminal Europa · paleta $B1N_CORES"
 }
 
 wallpaper_file() {
