@@ -8,8 +8,8 @@
  * no centro (abre notificações + calendário) e ícones de sistema à direita.
  * A dock (Dash to Dock) fica compacta e translúcida.
  *
- * Paleta: fundo #161618 / #1c1c1e / #232326 · hover #2a2a2d · seleção #333438
- *         borda #3d3f43 · texto #e1ebf7 / #9ba7b5 / #787b84
+ * Paleta: fundo #2a2a2d / #313134 / #38383c · hover #3f3f43 · seleção #45464b
+ *         borda #4b4b50 · texto #e1ebf7 / #9ba7b5 / #8a8a92
  *         destaque branco-gelo #e1ebf7 · vermelho #fa6d80
  * ========================================================================== */
 @import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
@@ -34,7 +34,7 @@ stage {
 #panel.solid {
   /* vidro discreto, como a dock: pouco fundo, contorno de luz fino e sombra
    * suave; mais baixa e com peso médio, no jeito da barra do macOS */
-  background-color: rgba(35, 35, 38, 0.30);
+  background-color: rgba(56, 56, 60, 0.30);
   border: 1px solid rgba(255, 255, 255, 0.09);
   height: 28px;
   font-weight: 500;
@@ -82,7 +82,7 @@ stage {
 
 /* áreas de trabalho (botão Atividades): quadradinhos, o atual em branco-gelo */
 #panel .panel-button#panelActivities .workspace-dot {
-  background-color: #787b84;
+  background-color: #8a8a92;
   min-width: 6px;
   min-height: 6px;
 }
@@ -96,8 +96,8 @@ stage {
 .popup-menu { color: #e1ebf7; }
 .popup-menu-content,
 .candidate-popup-content {
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   padding: 6px;
 }
@@ -105,28 +105,28 @@ stage {
 .popup-menu-item:hover,
 .popup-menu-item:focus,
 .popup-menu-item.selected {
-  background-color: #333438;
+  background-color: #45464b;
   color: #e1ebf7;
   box-shadow: inset 2px 0 #e1ebf7;
 }
-.popup-menu-item:active { background-color: #2a2a2d; }
-.popup-menu-item:checked { background-color: #232326; }
-.popup-separator-menu-item .popup-separator-menu-item-separator { background-color: #3d3f43; }
-.popup-sub-menu { background-color: #161618; }
+.popup-menu-item:active { background-color: #3f3f43; }
+.popup-menu-item:checked { background-color: #38383c; }
+.popup-separator-menu-item .popup-separator-menu-item-separator { background-color: #4b4b50; }
+.popup-sub-menu { background-color: #2a2a2d; }
 
 /* ------------------------------- data e hora: notificações + calendário --- */
 .datemenu-popover { padding: 4px; }
 .datemenu-today-button .day-label { color: #9ba7b5; font-weight: 600; }
 .datemenu-today-button .date-label { color: #e1ebf7; font-weight: 300; font-size: 1.6em; }
 .datemenu-today-button:hover,
-.datemenu-today-button:focus { background-color: #2a2a2d; }
+.datemenu-today-button:focus { background-color: #3f3f43; }
 
 .calendar { background-color: transparent; }
 .calendar .calendar-month-label { color: #e1ebf7 !important; font-weight: 600; }
-.calendar .calendar-day-heading { color: #787b84; font-weight: 600; font-size: 0.8em; }
+.calendar .calendar-day-heading { color: #8a8a92; font-weight: 600; font-size: 0.8em; }
 .calendar .calendar-month-header .pager-button,
 .calendar .calendar-month-label { background-color: transparent; border: none; color: #9ba7b5; }
-.calendar .calendar-month-header .pager-button:hover { background-color: #2a2a2d; color: #e1ebf7; }
+.calendar .calendar-month-header .pager-button:hover { background-color: #3f3f43; color: #e1ebf7; }
 .calendar .calendar-day,
 .calendar .calendar-day-heading {
   background-color: transparent;
@@ -139,91 +139,91 @@ stage {
   font-feature-settings: "tnum";
 }
 .calendar .calendar-day:hover,
-.calendar .calendar-day:focus { background-color: #2a2a2d; }
+.calendar .calendar-day:focus { background-color: #3f3f43; }
 .calendar .calendar-day.calendar-weekend { color: #9ba7b5; }
-.calendar .calendar-day.calendar-other-month { color: #4b4d53; }
+.calendar .calendar-day.calendar-other-month { color: #5a5a60; }
 .calendar .calendar-day.calendar-today,
 .calendar .calendar-day.calendar-today:selected,
 .calendar .calendar-day.calendar-today:focus,
 .calendar .calendar-day.calendar-today:hover,
 .calendar .calendar-day.calendar-today:active {
   background-color: #e1ebf7;
-  color: #161618 !important;  /* o tema base força #ffffff !important */
+  color: #2a2a2d !important;  /* o tema base força #ffffff !important */
   font-weight: 700;
 }
 .calendar .calendar-day.calendar-today:hover,
 .calendar .calendar-day.calendar-today:focus { background-color: #c4cfdc; }
-.calendar .calendar-day:selected { background-color: #333438; color: #e1ebf7; }
+.calendar .calendar-day:selected { background-color: #45464b; color: #e1ebf7; }
 .calendar .calendar-day.calendar-day-with-events { background-image: none; text-decoration: underline; }
-.calendar .calendar-week-number { color: #4b4d53; background-color: transparent; }
+.calendar .calendar-week-number { color: #5a5a60; background-color: transparent; }
 
 .events-button, .world-clocks-button, .weather-button {
-  background-color: #232326;
-  border: 1px solid #333438;
+  background-color: #38383c;
+  border: 1px solid #45464b;
 }
-.events-button:hover, .world-clocks-button:hover, .weather-button:hover { background-color: #2a2a2d; }
+.events-button:hover, .world-clocks-button:hover, .weather-button:hover { background-color: #3f3f43; }
 .events-button .events-title, .world-clocks-button .world-clocks-header,
 .weather-button .weather-header { color: #9ba7b5; font-weight: 600; }
 
 /* notificações (na lista do relógio e nos avisos que descem da barra) */
-.message-list-placeholder { color: #787b84; }
+.message-list-placeholder { color: #8a8a92; }
 .message {
-  background-color: #232326;
-  border: 1px solid #333438;
+  background-color: #38383c;
+  border: 1px solid #45464b;
   color: #e1ebf7;
 }
-.message:hover, .message:focus { background-color: #2a2a2d; }
+.message:hover, .message:focus { background-color: #3f3f43; }
 .message .message-header .message-source-title { color: #9ba7b5; font-weight: 600; }
 .message .message-title { color: #e1ebf7; font-weight: 600; }
 .message .message-body { color: #aab5c3; }
 .message-list-controls .button,
-.message-list-clear-button { background-color: #232326; border: 1px solid #3d3f43; color: #e1ebf7; }
-.message-list-clear-button:hover { background-color: #2a2a2d; }
+.message-list-clear-button { background-color: #38383c; border: 1px solid #4b4b50; color: #e1ebf7; }
+.message-list-clear-button:hover { background-color: #3f3f43; }
 .notification-banner {
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
-.notification-banner:hover, .notification-banner:focus { background-color: #232326; }
+.notification-banner:hover, .notification-banner:focus { background-color: #38383c; }
 
 /* ---------------------------------------------- configurações rápidas --- */
-.quick-settings { background-color: #1c1c1e; padding: 14px; }
+.quick-settings { background-color: #313134; padding: 14px; }
 .quick-toggle, .quick-menu-toggle .quick-toggle {
-  background-color: #232326;
-  border: 1px solid #333438;
+  background-color: #38383c;
+  border: 1px solid #45464b;
   color: #e1ebf7;
 }
-.quick-toggle:hover { background-color: #2a2a2d; }
+.quick-toggle:hover { background-color: #3f3f43; }
 .quick-toggle:checked, .quick-menu-toggle .quick-toggle:checked,
 .quick-toggle:checked:focus, .quick-toggle:focus:checked, .quick-toggle:active:checked {
   background-color: #e1ebf7 !important;
   border-color: #e1ebf7;
-  color: #161618 !important;
+  color: #2a2a2d !important;
 }
 .quick-toggle:checked:hover, .quick-toggle:hover:checked, .quick-toggle:focus:hover:checked {
   background-color: #c4cfdc !important;
-  color: #161618 !important;
+  color: #2a2a2d !important;
 }
-.quick-menu-toggle .quick-toggle-arrow { background-color: #232326; border: 1px solid #333438; border-left: none; }
-.quick-menu-toggle .quick-toggle-arrow:checked { background-color: #c4cfdc; border-color: #e1ebf7; color: #161618; }
+.quick-menu-toggle .quick-toggle-arrow { background-color: #38383c; border: 1px solid #45464b; border-left: none; }
+.quick-menu-toggle .quick-toggle-arrow:checked { background-color: #c4cfdc; border-color: #e1ebf7; color: #2a2a2d; }
 .quick-toggle-menu {
-  background-color: #161618;
-  border: 1px solid #3d3f43;
+  background-color: #2a2a2d;
+  border: 1px solid #4b4b50;
 }
-.quick-toggle-menu .header .icon { background-color: #333438; color: #e1ebf7; }
+.quick-toggle-menu .header .icon { background-color: #45464b; color: #e1ebf7; }
 .quick-settings-system-item .icon-button,
 .quick-settings .button,
 .quick-settings .icon-button {
-  background-color: #232326;
-  border: 1px solid #333438;
+  background-color: #38383c;
+  border: 1px solid #45464b;
 }
-.quick-settings .icon-button:hover, .quick-settings .button:hover { background-color: #2a2a2d; }
-.quick-settings-system-item .power-item:checked { background-color: #333438; }
+.quick-settings .icon-button:hover, .quick-settings .button:hover { background-color: #3f3f43; }
+.quick-settings-system-item .power-item:checked { background-color: #45464b; }
 
 /* sliders (volume, brilho) e interruptores */
 .slider {
   -barlevel-height: 4px;
-  -barlevel-background-color: #333438;
+  -barlevel-background-color: #45464b;
   -barlevel-active-background-color: #e1ebf7;
   -barlevel-overdrive-color: #fa6d80;
   -barlevel-border-width: 0;
@@ -231,45 +231,45 @@ stage {
   -slider-handle-border-width: 0;
   color: #e1ebf7;
 }
-.toggle-switch { background-image: none; background-color: #333438; }
+.toggle-switch { background-image: none; background-color: #45464b; }
 .toggle-switch:checked { background-color: #e1ebf7; }
 
 /* ------------------------------------------------- visão geral e busca --- */
-#overviewGroup { background-color: #111112; }
-.workspace-animation { background-color: #111112; }
+#overviewGroup { background-color: #1c1c1e; }
+.workspace-animation { background-color: #1c1c1e; }
 .workspace-background {
   border-radius: 0;
-  border: 1px solid #3d3f43;
+  border: 1px solid #4b4b50;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 .search-entry {
-  background-color: #161618;
-  border: 1px solid #3d3f43;
+  background-color: #2a2a2d;
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
   caret-color: #e1ebf7;
-  selection-background-color: #333438;
+  selection-background-color: #45464b;
   selected-color: #e1ebf7;
 }
-.search-entry:focus, .search-entry:hover { border-color: #e1ebf7; background-color: #161618; }
+.search-entry:focus, .search-entry:hover { border-color: #e1ebf7; background-color: #2a2a2d; }
 .search-entry .search-entry-icon { color: #9ba7b5; }
 
 .workspace-thumbnail-indicator { border: 2px solid #e1ebf7; }
 .window-picker .window-caption,
 .window-caption {
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
 }
-.window-close { background-color: #232326; color: #e1ebf7; border: 1px solid #3d3f43; }
-.window-close:hover { background-color: #fa6d80; color: #161618; }
+.window-close { background-color: #38383c; color: #e1ebf7; border: 1px solid #4b4b50; }
+.window-close:hover { background-color: #fa6d80; color: #2a2a2d; }
 
 .overview-tile:hover, .overview-tile:focus, .overview-tile:selected,
 .grid-search-result:hover, .grid-search-result:focus,
 .list-search-result:hover, .list-search-result:focus, .list-search-result:selected {
   background-color: rgba(225, 235, 247, 0.08);
 }
-.app-folder-dialog { background-color: #1c1c1e; border: 1px solid #3d3f43; }
-.page-indicator .page-indicator-icon { background-color: #787b84; }
+.app-folder-dialog { background-color: #313134; border: 1px solid #4b4b50; }
+.page-indicator .page-indicator-icon { background-color: #8a8a92; }
 .page-indicator:checked .page-indicator-icon { background-color: #e1ebf7; }
 
 /* ------------------------------------------------------------- dock --- */
@@ -278,8 +278,8 @@ stage {
  * (a folha de uma extensão vale mais que a do tema) */
 #dash .dash-background {
   border-radius: 0;
-  background-color: rgba(22, 22, 24, 0.55);
-  border: 1px solid rgba(61, 63, 67, 0.85);
+  background-color: rgba(42, 42, 45, 0.55);
+  border: 1px solid rgba(75, 75, 80, 0.85);
   box-shadow: none;
 }
 #dash { padding: 4px 6px; }
@@ -296,10 +296,10 @@ stage {
   margin: 0;
 }
 #dash .dash-separator,
-#dashtodockContainer .dash-separator { background-color: #3d3f43; width: 1px; }
+#dashtodockContainer .dash-separator { background-color: #4b4b50; width: 1px; }
 .dash-label {
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
   font-weight: 500;
 }
@@ -308,28 +308,28 @@ stage {
 
 /* ------------------------------------------------- avisos e diálogos --- */
 .osd-window {
-  background-color: rgba(28, 28, 30, 0.94);
-  border: 1px solid #3d3f43;
+  background-color: rgba(49, 49, 52, 0.94);
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
 }
-.osd-window .level { -barlevel-active-background-color: #e1ebf7; -barlevel-background-color: #333438; }
+.osd-window .level { -barlevel-active-background-color: #e1ebf7; -barlevel-background-color: #45464b; }
 .modal-dialog {
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
 }
 .modal-dialog-linked-button {
-  background-color: #232326;
-  border-top: 1px solid #3d3f43;
+  background-color: #38383c;
+  border-top: 1px solid #4b4b50;
   color: #e1ebf7;
 }
-.modal-dialog-linked-button:hover, .modal-dialog-linked-button:focus { background-color: #2a2a2d; }
+.modal-dialog-linked-button:hover, .modal-dialog-linked-button:focus { background-color: #3f3f43; }
 .modal-dialog-linked-button.default { color: #e1ebf7; }
 .switcher-list {
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
 }
-.switcher-list .item-box:selected { background-color: #333438; box-shadow: inset 0 -2px #e1ebf7; }
-.switcher-list .item-box:hover { background-color: #2a2a2d; }
+.switcher-list .item-box:selected { background-color: #45464b; box-shadow: inset 0 -2px #e1ebf7; }
+.switcher-list .item-box:hover { background-color: #3f3f43; }
 .tile-preview { background-color: rgba(225, 235, 247, 0.12); border: 1px solid #e1ebf7; }
 .select-area-rubberband { background-color: rgba(225, 235, 247, 0.12); border: 1px solid #e1ebf7; }

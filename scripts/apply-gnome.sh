@@ -259,12 +259,12 @@ apply_terminal() {
     dset "$p/font" "$(q "$B1N_MONO_FONT 10")"
     dset "$p/use-theme-colors" false
     dset "$p/foreground-color" "'#e1ebf7'"
-    dset "$p/background-color" "'#161618'"
+    dset "$p/background-color" "'#242427'"
     dset "$p/palette" "['#1c1c1e','#fa6d80','#cef058','#ffd330','#93b6f2','#cba6f7','#8fd8d2','#c4cfdc','#5e6068','#ff8d9c','#dcf585','#ffe170','#b3cdf7','#dcc2fa','#b0e6e1','#f4f8fc']"
     dset "$p/bold-is-bright" false
     dset "$p/cursor-colors-set" true
     dset "$p/cursor-background-color" "'#e1ebf7'"
-    dset "$p/cursor-foreground-color" "'#161618'"
+    dset "$p/cursor-foreground-color" "'#242427'"
     dset "$p/cursor-shape" "'ibeam'"
     dset "$p/highlight-colors-set" true
     dset "$p/highlight-background-color" "'#333438'"

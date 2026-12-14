@@ -5,9 +5,9 @@
  * ========================================================================== */
 :root {
   --window-radius: 0;
-  --accent-bg-color: #e1ebf7;
-  --accent-fg-color: #161618;
-  --accent-color: #e1ebf7;
+  --accent-bg-color: #4a8eff;
+  --accent-fg-color: #ffffff;
+  --accent-color: #6fa5ff;
   --destructive-bg-color: #fa6d80;
   --destructive-color: #fa6d80;
   --success-bg-color: #cef058;
@@ -16,27 +16,27 @@
   --warning-color: #ffd330;
   --error-bg-color: #fa6d80;
   --error-color: #fa6d80;
-  --window-bg-color: #161618;
+  --window-bg-color: #2a2a2d;
   --window-fg-color: #e1ebf7;
-  --view-bg-color: #1c1c1e;
+  --view-bg-color: #242427;
   --view-fg-color: #e1ebf7;
-  --headerbar-bg-color: #1c1c1e;
+  --headerbar-bg-color: #313134;
   --headerbar-fg-color: #e1ebf7;
-  --headerbar-border-color: #2c2c30;
-  --headerbar-backdrop-color: #161618;
-  --headerbar-shade-color: #2c2c30;
-  --sidebar-bg-color: #161618;
+  --headerbar-border-color: #3b3b3f;
+  --headerbar-backdrop-color: #2a2a2d;
+  --headerbar-shade-color: #3b3b3f;
+  --sidebar-bg-color: #2a2a2d;
   --sidebar-fg-color: #e1ebf7;
-  --sidebar-backdrop-color: #161618;
-  --sidebar-border-color: #2c2c30;
-  --card-bg-color: #1c1c1e;
+  --sidebar-backdrop-color: #2a2a2d;
+  --sidebar-border-color: #3b3b3f;
+  --card-bg-color: #313134;
   --card-fg-color: #e1ebf7;
-  --dialog-bg-color: #1c1c1e;
+  --dialog-bg-color: #313134;
   --dialog-fg-color: #e1ebf7;
-  --popover-bg-color: #1c1c1e;
+  --popover-bg-color: #313134;
   --popover-fg-color: #e1ebf7;
-  --thumbnail-bg-color: #232326;
-  --border-color: #2c2c30;
+  --thumbnail-bg-color: #38383c;
+  --border-color: #3b3b3f;
   --monospace-font-family: "JetBrainsMono Nerd Font";
   --document-font-family: "Adwaita Sans";
 }

@@ -9,9 +9,9 @@
  * títulos (10pt base, 9pt secundário); Adwaita Sans 11 só dentro dos apps.
  *
  * Paleta:
- *   bg0 #161618  bg1 #1c1c1e  bg2 #232326  bg3 #2a2a2d
- *   borda #2c2c30 / #3d3f43   texto #e1ebf7 / #9ba7b5 / #5e6068
- *   destaque branco-gelo #e1ebf7 (ativo, seleção, foco)  vermelho #fa6d80
+ *   bg0 #2a2a2d  bg1 #313134  bg2 #38383c  bg3 #3f3f43
+ *   borda #3b3b3f / #4b4b50   texto #4a8eff / #9ba7b5 / #74747b
+ *   destaque azul #4a8eff (ativo, seleção, foco)  vermelho #fa6d80
  * ========================================================================== */
 
 /* St do Cinnamon: só a primeira família pode ir entre aspas; as seguintes vão sem aspas */
@@ -29,38 +29,38 @@ stage {
 StEntry, .entry {
   border-radius: 0;
   padding: 6px 8px;
-  border: 1px solid #3d3f43;
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
-  background-color: #161618;
+  background-color: #2a2a2d;
   background-gradient-direction: none;
-  selection-background-color: #e1ebf7;
-  selected-color: #161618;
-  caret-color: #e1ebf7;
+  selection-background-color: #4a8eff;
+  selected-color: #ffffff;
+  caret-color: #4a8eff;
   box-shadow: none;
 }
-StEntry:hover, .entry:hover { border-color: #4a4c52; }
-StEntry:focus, .entry:focus { border-color: #e1ebf7; background-color: #161618; }
-StEntry StLabel.hint-text { color: #5e6068; }
+StEntry:hover, .entry:hover { border-color: #5a5a60; }
+StEntry:focus, .entry:focus { border-color: #4a8eff; background-color: #2a2a2d; }
+StEntry StLabel.hint-text { color: #74747b; }
 
 StScrollView.vfade, StScrollView.hfade { -st-vfade-offset: 0; -st-hfade-offset: 0; }
 StScrollBar { padding: 0; }
 StScrollView StScrollBar { min-width: 6px; min-height: 6px; }
-StScrollBar StBin#trough { border-radius: 0; background-color: #161618; }
+StScrollBar StBin#trough { border-radius: 0; background-color: #2a2a2d; }
 StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
   border-radius: 0;
-  background-color: #3d3f43;
+  background-color: #4b4b50;
   border: none;
   margin: 0;
 }
-StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover { background-color: #4a4c52; }
-StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { background-color: #e1ebf7; }
+StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover { background-color: #5a5a60; }
+StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { background-color: #4a8eff; }
 
 /* -------------------------------------------------------------- Tooltip --- */
 .tooltip, #Tooltip {
   border-radius: 0;
   padding: 4px 8px;
-  border: 1px solid #3d3f43;
-  background-color: #0e0e10;
+  border: 1px solid #4b4b50;
+  background-color: #1c1c1e;
   color: #e1ebf7;
   font-size: 10pt;
   box-shadow: none;
@@ -70,41 +70,41 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .button, .modal-dialog-button, .notification-button, .notification-icon-button {
   border-radius: 0;
   padding: 5px 14px;
-  border: 1px solid #3d3f43;
-  background-color: #232326;
+  border: 1px solid #4b4b50;
+  background-color: #38383c;
   background-gradient-direction: none;
   color: #e1ebf7;
   box-shadow: none;
   text-shadow: none;
 }
 .button:hover, .modal-dialog-button:hover, .notification-button:hover, .notification-icon-button:hover {
-  background-color: #2a2a2d;
-  border-color: #4a4c52;
+  background-color: #3f3f43;
+  border-color: #5a5a60;
   color: #ffffff;
 }
 .button:active, .button:checked, .modal-dialog-button:active, .modal-dialog-button:pressed,
 .notification-button:active {
-  background-color: #2c2c30;
-  border-color: #e1ebf7;
+  background-color: #3b3b3f;
+  border-color: #4a8eff;
 }
-.button:focus, .modal-dialog-button:focus { border-color: #e1ebf7; }
-.button:insensitive, .modal-dialog-button:insensitive { color: #5e6068; border-color: #2c2c30; background-color: #1c1c1e; }
+.button:focus, .modal-dialog-button:focus { border-color: #4a8eff; }
+.button:insensitive, .modal-dialog-button:insensitive { color: #74747b; border-color: #3b3b3f; background-color: #313134; }
 
 /* ---------------------------------------------------------------- Painel --- */
 #panel {
   font-size: 10pt;
   height: 30px;
-  background-color: #161618;
+  background-color: #2a2a2d;
   background-gradient-direction: none;
   box-shadow: none;
   border-radius: 0;
 }
-.panel-top    { border-bottom: 1px solid #2c2c30; }
-.panel-bottom { border-top: 1px solid #2c2c30; }
-.panel-left   { border-right: 1px solid #2c2c30; }
-.panel-right  { border-left: 1px solid #2c2c30; }
-.panel-dummy  { background-color: rgba(225, 235, 247, 0.35); }
-.panel-dummy:entered { background-color: rgba(225, 235, 247, 0.55); }
+.panel-top    { border-bottom: 1px solid #3b3b3f; }
+.panel-bottom { border-top: 1px solid #3b3b3f; }
+.panel-left   { border-right: 1px solid #3b3b3f; }
+.panel-right  { border-left: 1px solid #3b3b3f; }
+.panel-dummy  { background-color: rgba(74, 142, 255, 0.35); }
+.panel-dummy:entered { background-color: rgba(74, 142, 255, 0.55); }
 
 #panelLeft, #panelCenter { spacing: 2px; }
 #panelLeft.vertical, #panelCenter.vertical, #panelRight.vertical { spacing: 2px; }
@@ -125,10 +125,10 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 #panelRight { spacing: 0; }
 #panelRight .applet-box { spacing: 0; }
 .applet-box:hover, .applet-box:checked {
-  background-color: #232326;
+  background-color: #38383c;
   color: #ffffff;
 }
-.applet-box:highlight { background-color: rgba(225, 235, 247, 0.25); }
+.applet-box:highlight { background-color: rgba(74, 142, 255, 0.25); }
 .applet-label {
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
   font-size: 9.5pt;
@@ -142,13 +142,13 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .applet-separator { padding: 4px 6px; }
 .applet-separator-line {
   width: 1px;
-  background: #2c2c30;
+  background: #3b3b3f;
 }
 .applet-spacer { width: 6px; }
 
 /* Indicador de applet ativo/sincronizado */
-.applet-box:checked { box-shadow: inset 0 -2px 0 0 #e1ebf7; }
-.panel-bottom .applet-box:checked { box-shadow: inset 0 2px 0 0 #e1ebf7; }
+.applet-box:checked { box-shadow: inset 0 -2px 0 0 #4a8eff; }
+.panel-bottom .applet-box:checked { box-shadow: inset 0 2px 0 0 #4a8eff; }
 
 /* ------------------------------------------------------- Lista de janelas --- */
 .window-list-box { spacing: 2px; padding: 0 2px; }
@@ -174,52 +174,52 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   padding-left: 4px;
 }
 .window-list-item-box:hover, .grouped-window-list-item-box:hover {
-  background-color: #232326;
+  background-color: #38383c;
   color: #e1ebf7;
 }
 .window-list-item-box:active, .window-list-item-box:checked,
 .grouped-window-list-item-box:active, .grouped-window-list-item-box:checked {
-  background-color: #1c1c1e;
+  background-color: #313134;
   color: #e1ebf7;
-  box-shadow: inset 0 -2px 0 0 #e1ebf7;
+  box-shadow: inset 0 -2px 0 0 #4a8eff;
 }
 .window-list-item-box:focus, .grouped-window-list-item-box:focus {
-  background-color: #232326;
+  background-color: #38383c;
   color: #ffffff;
-  box-shadow: inset 0 -2px 0 0 #e1ebf7;
+  box-shadow: inset 0 -2px 0 0 #4a8eff;
 }
 .panel-bottom .window-list-item-box:focus, .panel-bottom .grouped-window-list-item-box:focus {
-  box-shadow: inset 0 2px 0 0 #e1ebf7;
+  box-shadow: inset 0 2px 0 0 #4a8eff;
 }
 .panel-bottom .window-list-item-box:active, .panel-bottom .grouped-window-list-item-box:active {
-  box-shadow: inset 0 2px 0 0 #e1ebf7;
+  box-shadow: inset 0 2px 0 0 #4a8eff;
 }
 .window-list-item-demands-attention, .grouped-window-list-item-demands-attention {
   background-color: rgba(250, 109, 128, 0.30);
   color: #ffffff;
   box-shadow: inset 0 -2px 0 0 #fa6d80;
 }
-.grouped-window-list-badge { border-radius: 0; background-color: #e1ebf7; }
-.grouped-window-list-number-label { color: #161618; font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace; font-size: 8.5pt; }
+.grouped-window-list-badge { border-radius: 0; background-color: #4a8eff; }
+.grouped-window-list-number-label { color: #ffffff; font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace; font-size: 8.5pt; }
 .grouped-window-list-thumbnail-alert { background: rgba(250, 109, 128, 0.35); }
 .grouped-window-list-thumbnail-menu {
   border-radius: 0;
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
   padding: 6px;
 }
 .grouped-window-list-thumbnail-menu .item-box { border-radius: 0; padding: 6px; }
 .grouped-window-list-thumbnail-menu .item-box:outlined,
 .grouped-window-list-thumbnail-menu .item-box:selected {
-  background-color: #2a2a2d;
-  border: 1px solid #e1ebf7;
+  background-color: #3f3f43;
+  border: 1px solid #4a8eff;
 }
-.window-list-preview { border-radius: 0; background-color: #1c1c1e; border: 1px solid #3d3f43; }
+.window-list-preview { border-radius: 0; background-color: #313134; border: 1px solid #4b4b50; }
 
 /* ------------------------------------------------- Lançadores / bandeja --- */
 .panel-launchers { padding: 0 2px; spacing: 2px; }
 .panel-launchers .launcher { border-radius: 0; padding: 0 5px; }
-.panel-launchers .launcher:hover { background-color: #232326; }
+.panel-launchers .launcher:hover { background-color: #38383c; }
 .systray { spacing: 2px; }
 
 /* ------------------------------------------- Seletor de áreas de trabalho --- */
@@ -230,25 +230,25 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   height: 18px;
   padding: 0;
   color: #9ba7b5;
-  background-color: #1c1c1e;
-  border: 1px solid #2c2c30;
+  background-color: #313134;
+  border: 1px solid #3b3b3f;
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
   font-size: 8.5pt;
 }
-.workspace-button:hover { background-color: #2a2a2d; color: #ffffff; }
+.workspace-button:hover { background-color: #3f3f43; color: #ffffff; }
 .workspace-button:outlined {
-  color: #161618;
-  background-color: #e1ebf7;
-  border-color: #e1ebf7;
+  color: #ffffff;
+  background-color: #4a8eff;
+  border-color: #4a8eff;
 }
 .workspace-graph {
   border-radius: 0;
-  background-color: #161618;
-  border: 1px solid #2c2c30;
+  background-color: #2a2a2d;
+  border: 1px solid #3b3b3f;
 }
-.workspace-graph:active { border-color: #e1ebf7; }
-.workspace-graph .windows { background-color: #2a2a2d; border: 1px solid #3d3f43; }
-.workspace-graph .windows:active { background-color: #2c2c30; border-color: #e1ebf7; }
+.workspace-graph:active { border-color: #4a8eff; }
+.workspace-graph .windows { background-color: #3f3f43; border: 1px solid #4b4b50; }
+.workspace-graph .windows:active { background-color: #3b3b3f; border-color: #4a8eff; }
 
 /* --------------------------------------------------------- Menus popup --- */
 /* O popup tem duas camadas: .menu (contêiner externo) e .popup-menu-content
@@ -267,26 +267,26 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .popup-menu-content, .popup-combo-menu {
   border-radius: 0;
   color: #e1ebf7;
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   padding: 4px 0;
 }
 .popup-menu-boxpointer, .menu-boxpointer {
   -arrow-border-radius: 0;
-  -arrow-background-color: #1c1c1e;
+  -arrow-background-color: #313134;
   -arrow-border-width: 1px;
-  -arrow-border-color: #3d3f43;
+  -arrow-border-color: #4b4b50;
   -arrow-base: 0;
   -arrow-rise: 0;
   -boxpointer-gap: 2px;
 }
 .popup-sub-menu { border-radius: 0; padding: 2px 0; }
 .popup-sub-menu {
-  background-color: #161618;
+  background-color: #2a2a2d;
   border: none;
-  border-top: 1px solid #2c2c30;
-  border-bottom: 1px solid #2c2c30;
+  border-top: 1px solid #3b3b3f;
+  border-bottom: 1px solid #3b3b3f;
   box-shadow: none;
 }
 .popup-menu-item {
@@ -296,16 +296,16 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   color: #e1ebf7;
 }
 .popup-menu-item:active {
-  background-color: #2a2a2d;
+  background-color: #3f3f43;
   color: #ffffff;
-  box-shadow: inset 2px 0 0 0 #e1ebf7;
+  box-shadow: inset 2px 0 0 0 #4a8eff;
 }
-.popup-menu-item:insensitive { color: #5e6068; }
-.popup-menu-item:checked { color: #e1ebf7; }
+.popup-menu-item:insensitive { color: #74747b; }
+.popup-menu-item:checked { color: #ffffff; }
 .popup-separator-menu-item {
   -gradient-height: 1px;
-  -gradient-start: #2c2c30;
-  -gradient-end: #2c2c30;
+  -gradient-start: #3b3b3f;
+  -gradient-end: #3b3b3f;
   -margin-horizontal: 0;
   height: 1px;
   margin: 3px 0;
@@ -321,13 +321,13 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   height: 16px;
   min-width: 140px;
   -slider-height: 4px;
-  -slider-background-color: #2a2a2d;
-  -slider-border-color: #2c2c30;
-  -slider-active-background-color: #e1ebf7;
-  -slider-active-border-color: #e1ebf7;
+  -slider-background-color: #3f3f43;
+  -slider-border-color: #3b3b3f;
+  -slider-active-background-color: #4a8eff;
+  -slider-active-border-color: #4a8eff;
   -slider-border-width: 1px;
   -slider-handle-radius: 0;
-  -slider-handle-border-color: #161618;
+  -slider-handle-border-color: #2a2a2d;
   -slider-handle-border-width: 1px;
   color: #e1ebf7;
 }
@@ -337,21 +337,21 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   width: 14px;
   height: 14px;
   background-image: none;
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
 }
-.check-box:checked StBin { background-color: #e1ebf7; border-color: #e1ebf7; }
-.check-box:focus StBin { border-color: #e1ebf7; }
+.check-box:checked StBin { background-color: #4a8eff; border-color: #4a8eff; }
+.check-box:focus StBin { border-color: #4a8eff; }
 
 .toggle-switch {
   width: 40px;
   height: 18px;
   border-radius: 0;
   background-image: none;
-  background-color: #2a2a2d;
-  border: 1px solid #3d3f43;
+  background-color: #3f3f43;
+  border: 1px solid #4b4b50;
 }
-.toggle-switch:checked { background-color: rgba(225, 235, 247, 0.35); border-color: #e1ebf7; }
+.toggle-switch:checked { background-color: rgba(74, 142, 255, 0.35); border-color: #4a8eff; }
 .toggle-switch-us, .toggle-switch-intl { background-image: none; }
 
 .radiobutton StBin {
@@ -359,18 +359,18 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   width: 14px;
   height: 14px;
   background-image: none;
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
 }
-.radiobutton:checked StBin { background-color: #e1ebf7; border-color: #e1ebf7; }
+.radiobutton:checked StBin { background-color: #4a8eff; border-color: #4a8eff; }
 
 /* ----------------------------------------------------- Menu de aplicativos --- */
 .menu-favorites-box, .menu-places-box {
   border-radius: 0;
   padding: 6px;
   margin: 0;
-  background-color: #161618;
-  border: 1px solid #2c2c30;
+  background-color: #2a2a2d;
+  border: 1px solid #3b3b3f;
 }
 .menu-favorites-button, .menu-places-button, .menu-system-button {
   border-radius: 0;
@@ -378,10 +378,10 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 }
 .menu-favorites-button:hover, .menu-places-button:hover, .menu-system-button:hover,
 .menu-favorites-button:active, .menu-system-button:active {
-  background-color: #2a2a2d;
-  box-shadow: inset 2px 0 0 0 #e1ebf7;
+  background-color: #3f3f43;
+  box-shadow: inset 2px 0 0 0 #4a8eff;
 }
-.menu-categories-box { padding: 4px 6px 4px 0; border-right: 1px solid #2c2c30; }
+.menu-categories-box { padding: 4px 6px 4px 0; border-right: 1px solid #3b3b3f; }
 .menu-applications-inner-box, .menu-applications-outer-box { padding: 4px 0 4px 6px; }
 .menu-category-button, .menu-category-button-selected,
 .menu-category-button-hover, .menu-category-button-greyed {
@@ -391,11 +391,11 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   border: none;
 }
 .menu-category-button { color: #9ba7b5; }
-.menu-category-button-greyed { color: #5e6068; }
+.menu-category-button-greyed { color: #74747b; }
 .menu-category-button-selected, .menu-category-button-hover {
-  background-color: #232326;
+  background-color: #38383c;
   color: #ffffff;
-  box-shadow: inset 2px 0 0 0 #e1ebf7;
+  box-shadow: inset 2px 0 0 0 #4a8eff;
 }
 .menu-application-button, .menu-application-button-selected {
   border-radius: 0;
@@ -405,9 +405,9 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 }
 .menu-application-button { color: #e1ebf7; }
 .menu-application-button-selected {
-  background-color: #2a2a2d;
+  background-color: #3f3f43;
   color: #ffffff;
-  box-shadow: inset 2px 0 0 0 #e1ebf7;
+  box-shadow: inset 2px 0 0 0 #4a8eff;
 }
 .menu-application-button-label:ltr { padding-left: 4px; }
 .menu-application-button-label:rtl { padding-right: 4px; }
@@ -432,11 +432,11 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   padding: 6px 8px;
   font-weight: normal;
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
-  caret-color: #e1ebf7;
-  border: 1px solid #3d3f43;
-  background-color: #161618;
+  caret-color: #4a8eff;
+  border: 1px solid #4b4b50;
+  background-color: #2a2a2d;
 }
-#menu-search-entry:focus { border-color: #e1ebf7; }
+#menu-search-entry:focus { border-color: #4a8eff; }
 .menu-search-entry-icon { icon-size: 16px; color: #9ba7b5; }
 
 .starkmenu-favorites-box, .starkmenu-hover-box { border-radius: 0; }
@@ -449,9 +449,9 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .appmenu-sidebar {
   padding: 12px 0 10px 0;
   border-radius: 0;
-  background-color: #161618;
+  background-color: #2a2a2d;
   border: none;
-  border-right: 1px solid #2c2c30;
+  border-right: 1px solid #3b3b3f;
 }
 .appmenu-sidebar-user-box { padding-bottom: 6px; }
 .appmenu-sidebar-button, .appmenu-sidebar-button-selected {
@@ -462,27 +462,27 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   border: none;
 }
 .appmenu-sidebar-button:hover, .appmenu-sidebar-button-selected {
-  background-color: #2a2a2d;
-  box-shadow: inset 2px 0 0 0 #e1ebf7;
+  background-color: #3f3f43;
+  box-shadow: inset 2px 0 0 0 #4a8eff;
 }
 .appmenu-system-box { spacing: 8px; }
 .appmenu-system-button,
 .appmenu-sidebar .appmenu-system-button {
   border-radius: 0;
   padding: 7px;
-  border: 1px solid #3d3f43;
-  background-color: #232326;
+  border: 1px solid #4b4b50;
+  background-color: #38383c;
 }
 .appmenu-system-button-lock:hover, .appmenu-system-button-logout:hover,
 .appmenu-sidebar .appmenu-system-button-lock:hover,
 .appmenu-sidebar .appmenu-system-button-logout:hover {
-  background-color: #2a2a2d;
-  border-color: #e1ebf7;
+  background-color: #3f3f43;
+  border-color: #4a8eff;
 }
 .appmenu-system-button-shutdown,
 .appmenu-sidebar .appmenu-system-button-shutdown {
-  background-color: #232326;
-  border-color: #3d3f43;
+  background-color: #38383c;
+  border-color: #4b4b50;
   color: #fa6d80;
 }
 .appmenu-system-button-shutdown:hover,
@@ -492,7 +492,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   color: #ffffff;
 }
 .appmenu-categories-applications-box { spacing: 10px; }
-.appmenu-categories-box { padding-right: 6px; border-right: 1px solid #2c2c30; }
+.appmenu-categories-box { padding-right: 6px; border-right: 1px solid #3b3b3f; }
 .appmenu-category-button, .appmenu-category-button-selected, .appmenu-category-button-greyed {
   border-radius: 0;
   padding: 6px 10px;
@@ -500,15 +500,15 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   color: #9ba7b5;
 }
 .appmenu-category-button:hover {
-  background-color: #232326;
+  background-color: #38383c;
   color: #ffffff;
 }
 .appmenu-category-button-selected {
-  background-color: #232326;
+  background-color: #38383c;
   color: #ffffff;
-  box-shadow: inset 2px 0 0 0 #e1ebf7;
+  box-shadow: inset 2px 0 0 0 #4a8eff;
 }
-.appmenu-category-button-greyed { color: #5e6068; font-style: normal; }
+.appmenu-category-button-greyed { color: #74747b; font-style: normal; }
 .appmenu-application-button, .appmenu-application-button-selected {
   border-radius: 0;
   padding: 5px 10px;
@@ -516,9 +516,9 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   color: #e1ebf7;
 }
 .appmenu-application-button-selected {
-  background-color: #2a2a2d;
+  background-color: #3f3f43;
   color: #ffffff;
-  box-shadow: inset 2px 0 0 0 #e1ebf7;
+  box-shadow: inset 2px 0 0 0 #4a8eff;
 }
 .appmenu-application-button:highlighted,
 .appmenu-application-button-selected:highlighted { font-weight: 600; color: #e1ebf7; }
@@ -530,13 +530,13 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   padding: 6px 8px;
   font-weight: normal;
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
-  caret-color: #e1ebf7;
+  caret-color: #4a8eff;
   color: #e1ebf7;
-  border: 1px solid #3d3f43;
-  background-color: #161618;
+  border: 1px solid #4b4b50;
+  background-color: #2a2a2d;
   box-shadow: none;
 }
-#appmenu-search-entry:focus { border-color: #e1ebf7; }
+#appmenu-search-entry:focus { border-color: #4a8eff; }
 .appmenu-search-entry-icon { icon-size: 16px; color: #9ba7b5; }
 
 /* -------------------------------------------------------------- Calendário --- */
@@ -563,22 +563,22 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   height: 18px;
 }
 .calendar-change-month-back:hover, .calendar-change-month-forward:hover,
-.calendar-change-year-back:hover, .calendar-change-year-forward:hover { background-color: #2a2a2d; }
+.calendar-change-year-back:hover, .calendar-change-year-forward:hover { background-color: #3f3f43; }
 .calendar-day-heading { color: #9ba7b5; font-size: 8.5pt; padding-top: 4px; }
-.calendar-week-number { color: #5e6068; font-size: 8.5pt; }
+.calendar-week-number { color: #74747b; font-size: 8.5pt; }
 .calendar-day-base { border-radius: 0; width: 28px; height: 24px; font-size: 9.5pt; }
-.calendar-day-base:hover { background-color: #2a2a2d; }
+.calendar-day-base:hover { background-color: #3f3f43; }
 .calendar-day-base:active, .calendar-day-base:selected {
-  background-color: #2c2c30;
-  box-shadow: inset 0 0 0 1px #e1ebf7;
+  background-color: #3b3b3f;
+  box-shadow: inset 0 0 0 1px #4a8eff;
 }
 .calendar-day { color: #e1ebf7; }
 .calendar-weekend { color: #c4cfdc; }
 .calendar-nonwork-day { color: #9ba7b5; }
 .calendar-other-month-day { color: #45474d; }
 .calendar-today {
-  background-color: #e1ebf7;
-  color: #161618;
+  background-color: #4a8eff;
+  color: #ffffff;
   font-weight: 600;
 }
 .calendar-today:selected { box-shadow: none; }
@@ -588,21 +588,21 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .calendar-today-date-label { color: #9ba7b5; }
 .calendar-events-date-label { color: #e1ebf7; font-weight: 600; padding: 4px; }
 .calendar-event-button { border-radius: 0; padding: 4px; }
-.calendar-event-button:hover { background-color: #2a2a2d; }
+.calendar-event-button:hover { background-color: #3f3f43; }
 .calendar-event-color-strip { width: 2px; }
 .calendar-event-time-present, .calendar-event-time-future, .calendar-event-time-past {
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
   font-size: 8.5pt;
 }
 .calendar-event-time-present { color: #e1ebf7; }
-.calendar-event-time-past { color: #5e6068; }
+.calendar-event-time-past { color: #74747b; }
 .calendar-event-summary { color: #e1ebf7; }
 
 /* ----------------------------------------------------------- Notificações --- */
 #notification, .notification {
   border-radius: 0;
-  border: 1px solid #3d3f43;
-  background-color: #1c1c1e;
+  border: 1px solid #4b4b50;
+  background-color: #313134;
   padding: 10px 12px;
   spacing-rows: 8px;
   spacing-columns: 10px;
@@ -627,8 +627,8 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 #altTabPopup, .switcher-popup { padding: 8px; spacing: 16px; }
 .switcher-list {
   border-radius: 0;
-  background: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background: #313134;
+  border: 1px solid #4b4b50;
   padding: 12px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
 }
@@ -639,22 +639,22 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   padding: 8px;
   border: 1px solid transparent;
 }
-.switcher-list .item-box:outlined { padding: 8px; border: 1px solid #3d3f43; }
+.switcher-list .item-box:outlined { padding: 8px; border: 1px solid #4b4b50; }
 .switcher-list .item-box:selected {
-  background-color: #2a2a2d;
-  border: 1px solid #e1ebf7;
+  background-color: #3f3f43;
+  border: 1px solid #4a8eff;
 }
 .switcher-list .thumbnail { width: 256px; }
 .switcher-list .thumbnail-box { padding: 2px; spacing: 6px; }
-.switcher-list .separator { width: 1px; background: #2c2c30; }
+.switcher-list .separator { width: 1px; background: #3b3b3f; }
 .switcher-arrow { border-color: rgba(0, 0, 0, 0); color: #9ba7b5; }
 .switcher-arrow:highlighted { color: #e1ebf7; }
 .thumbnail-scroll-gradient-left, .thumbnail-scroll-gradient-right { border-radius: 0; }
 
 .osd-window, .info-osd {
   border-radius: 0;
-  background-color: rgba(22, 22, 24, 0.96);
-  border: 1px solid #3d3f43;
+  background-color: rgba(42, 42, 45, 0.96);
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
   padding: 16px;
   spacing: 12px;
@@ -663,22 +663,22 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .osd-window .level, .level {
   height: 4px;
   border-radius: 0;
-  background-color: #2a2a2d;
+  background-color: #3f3f43;
   -barlevel-height: 4px;
-  -barlevel-background-color: #2a2a2d;
-  -barlevel-active-background-color: #e1ebf7;
+  -barlevel-background-color: #3f3f43;
+  -barlevel-active-background-color: #4a8eff;
   -barlevel-overdrive-color: #fa6d80;
   -barlevel-border-width: 0;
 }
-.osd-window .level-bar, .level-bar { border-radius: 0; background-color: #e1ebf7; }
-.osd-monitor-label { border-radius: 0; background-color: #1c1c1e; border: 1px solid #e1ebf7; color: #e1ebf7; font-size: 3em; padding: 8px 16px; }
+.osd-window .level-bar, .level-bar { border-radius: 0; background-color: #4a8eff; }
+.osd-monitor-label { border-radius: 0; background-color: #313134; border: 1px solid #4a8eff; color: #e1ebf7; font-size: 3em; padding: 8px 16px; }
 .workspace-osd { border-radius: 0; color: #e1ebf7; font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace; text-shadow: none; }
 
 /* ------------------------------------------------ Diálogos / Run dialog --- */
 .modal-dialog {
   border-radius: 0;
-  border: 1px solid #3d3f43;
-  background-color: #1c1c1e;
+  border: 1px solid #4b4b50;
+  background-color: #313134;
   color: #e1ebf7;
   padding: 18px 22px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
@@ -697,22 +697,22 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .prompt-dialog-info-label { color: #e1ebf7; }
 
 /* ----------------------------------------------------------- Expo / Scale --- */
-#expo, .expo-background { background-color: #0e0e10; }
+#expo, .expo-background { background-color: #1c1c1e; }
 .expo-workspace-thumbnail-frame {
   border-radius: 0;
-  border: 1px solid #2c2c30;
+  border: 1px solid #3b3b3f;
   background-color: rgba(0, 0, 0, 0);
 }
-.expo-workspace-thumbnail-frame#active { border: 2px solid #e1ebf7; }
+.expo-workspace-thumbnail-frame#active { border: 2px solid #4a8eff; }
 .expo-workspaces-name-entry, .expo-workspaces-name-entry#selected {
   border-radius: 0;
   height: 1.5em;
   padding: 2px 8px;
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
-  background-color: #1c1c1e;
-  border: 1px solid #3d3f43;
+  background-color: #313134;
+  border: 1px solid #4b4b50;
 }
-.expo-workspaces-name-entry:focus { border-color: #e1ebf7; }
+.expo-workspaces-name-entry:focus { border-color: #4a8eff; }
 .workspace-close-button, .window-close {
   border-radius: 0;
   height: 22px;
@@ -724,16 +724,16 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 }
 .window-caption {
   border-radius: 0;
-  background-color: rgba(22, 22, 24, 0.92);
-  border: 1px solid #3d3f43;
+  background-color: rgba(42, 42, 45, 0.92);
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
   padding: 2px 8px;
   -cinnamon-caption-spacing: 4px;
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
   font-size: 9pt;
 }
-.window-caption#selected { border-color: #e1ebf7; color: #ffffff; }
-.window-clone-border { border: 2px solid #e1ebf7; border-radius: 0; box-shadow: none; }
+.window-caption#selected { border-color: #4a8eff; color: #ffffff; }
+.window-clone-border { border: 2px solid #4a8eff; border-radius: 0; box-shadow: none; }
 .overview-empty-placeholder { color: #9ba7b5; font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace; }
 
 /* --------------------------------------------------------------- Desklets --- */
@@ -742,34 +742,34 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   color: #e1ebf7;
 }
 .desklet-with-borders, .desklet-with-borders-and-header {
-  background-color: rgba(22, 22, 24, 0.92);
-  border: 1px solid #2c2c30;
+  background-color: rgba(42, 42, 45, 0.92);
+  border: 1px solid #3b3b3f;
   padding: 10px;
 }
 .desklet-with-borders-and-header { border-top: none; }
 .desklet-header {
-  background-color: #1c1c1e;
-  border: 1px solid #2c2c30;
+  background-color: #313134;
+  border: 1px solid #3b3b3f;
   padding: 4px 10px;
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
   font-size: 8.5pt;
   color: #9ba7b5;
 }
-.desklet-drag-placeholder { border: 2px dashed #e1ebf7; background-color: rgba(225, 235, 247, 0.12); }
+.desklet-drag-placeholder { border: 2px dashed #4a8eff; background-color: rgba(74, 142, 255, 0.12); }
 
 /* --------------------------------------------------------- Player de som --- */
 .sound-player { padding: 8px 12px; }
 .sound-player-overlay {
   border-radius: 0;
-  background-color: rgba(22, 22, 24, 0.85);
+  background-color: rgba(42, 42, 45, 0.85);
   padding: 8px;
   spacing: 6px;
   color: #e1ebf7;
 }
-.sound-player .slider { -slider-active-background-color: #e1ebf7; }
+.sound-player .slider { -slider-active-background-color: #4a8eff; }
 .sound-player StButton { border-radius: 0; padding: 4px; }
-.sound-player StButton:hover { background-color: #2a2a2d; }
-.sound-player-generic-coverart { background-color: #1c1c1e; border: 1px solid #2c2c30; }
+.sound-player StButton:hover { background-color: #3f3f43; }
+.sound-player-generic-coverart { background-color: #313134; border: 1px solid #3b3b3f; }
 
 /* --------------------------------------------------------- Teclas / tela --- */
 .lightbox { background-color: rgba(0, 0, 0, 0.6); }
@@ -779,14 +779,14 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .cinnamon-link:hover { color: #ffffff; }
 
 /* -------------------------------------------------------- Teclado virtual --- */
-#keyboard { background-color: #161618; border-top: 1px solid #2c2c30; }
+#keyboard { background-color: #2a2a2d; border-top: 1px solid #3b3b3f; }
 .keyboard-key {
   border-radius: 0;
   background-gradient-direction: none;
-  background-color: #232326;
-  border: 1px solid #3d3f43;
+  background-color: #38383c;
+  border: 1px solid #4b4b50;
   color: #e1ebf7;
   font-family: "JetBrainsMono Nerd Font", JetBrains Mono, monospace;
 }
-.keyboard-key:hover { background-color: #2a2a2d; }
-.keyboard-key:active, .keyboard-key:checked { background-color: #e1ebf7; color: #161618; }
+.keyboard-key:hover { background-color: #3f3f43; }
+.keyboard-key:active, .keyboard-key:checked { background-color: #4a8eff; color: #ffffff; }

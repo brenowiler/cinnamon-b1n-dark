@@ -4,10 +4,11 @@ Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayla
 **com Cinnamon** ([seção própria](#cinnamon-debian-13)), com provisionamento pós-instalação
 automatizado. Não gera ISO: roda sobre um sistema já instalado.
 
-Interface escura e de alta legibilidade com o visual do tema
-[Europa](https://github.com/donnes/omarchy-europa-theme) (do Omarchy): grafite quase preto, texto
-branco-azulado, destaque **branco-gelo** e tons pastel para os estados, com o papel de parede da lua
-Europa. Mantém os cantos retos e o contorno de 1 px do b1n. Barra superior
+Interface escura e de alta legibilidade: grafite médio com as áreas de conteúdo um tom mais escuras e
+destaque **azul** (referência visual: [Sierra](https://github.com/vinceliuice/Sierra-gtk-theme), sem o
+jeito de Mac), texto branco-azulado e tons pastel do tema
+[Europa](https://github.com/donnes/omarchy-europa-theme) (do Omarchy) para os estados, com o papel de
+parede da lua Europa. Mantém os cantos retos e o contorno de 1 px do b1n. Barra superior
 suspensa com cantos retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome),
 e dock translúcida embaixo. Áreas de trabalho numeradas na barra, como no Omarchy (`Super+1…5`).
 
@@ -64,6 +65,8 @@ O comando gera `~/b1n-dark-relatorio-*.txt` com os dados do sistema, a conferên
 ```
 
 ## Cinnamon (Debian 13)
+
+![Cinnamon com o b1n dark: grafite médio e destaque azul](docs/img/preview-cinnamon-sierra.png)
 
 O mesmo projeto serve ao **Debian 13 com Cinnamon** (`task-cinnamon-desktop`, a opção "Cinnamon" do
 instalador do Debian). O instalador vê a sessão em que está rodando e aplica a parte certa. A
@@ -472,12 +475,13 @@ docs/app-overrides.md                Chrome, VS Code, Discord, Spotify, DBeaver�
 
 | Papel | Cor | Uso |
 |---|---|---|
-| `bg0` | `#161618` | fundo principal (grafite quase preto) |
-| `bg1` | `#1c1c1e` | painéis, barras de título, listas |
-| `bg2` / `bg3` | `#232326` / `#2a2a2d` | hover, campos, pressionado |
-| `border` | `#2c2c30` / `#3d3f43` | divisórias de 1px / contorno de controles |
+| `bg0` | `#2a2a2d` | fundo das janelas e barra lateral (grafite médio) |
+| `bg1` | `#313134` | barra de título, barra de ferramentas e painel (um bloco só) |
+| `view` | `#242427` | listas, campos de texto, abas e terminal (um tom mais escuro) |
+| `bg2` / `bg3` | `#38383c` / `#3f3f43` | botões, hover, pressionado |
+| `border` | `#3b3b3f` / `#4b4b50` | divisórias de 1px / contorno de controles |
 | `fg` / `fg-dim` | `#e1ebf7` / `#9ba7b5` | texto principal (branco-azulado) / secundário |
-| **branco-gelo** | `#e1ebf7` | destaque: seleção, foco, ativo, progresso |
+| **azul** | `#4a8eff` | destaque: seleção, foco, caixas marcadas, chaves, progresso (texto branco por cima) |
 | **vermelho** | `#fa6d80` | bloqueio, alerta, fechar |
 | **verde** | `#cef058` | ok, online, sucesso |
 | **amarelo** | `#ffd330` | aviso, sem resultado |
@@ -487,8 +491,13 @@ cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
 
 - **Geometria:** cantos retos em janelas, painéis, popups, menus, dicas e no GTK (`border-radius: 0`).
   Painéis e menus têm uma única borda de 1px.
-- **Seleção:** branco-gelo com texto escuro em texto e listas Qt/GTK. Nos menus do Shell, grafite com
-  marcador branco-gelo; na barra, traço embaixo do item aberto; na dock, pontos nos apps abertos.
+- **Seleção:** faixa azul cheia com texto branco em texto e listas Qt/GTK; botões alternados e ações
+  sugeridas em azul; chaves com trilho azul e cursor claro, deslizadores com cursor claro quadrado.
+  Nos menus, grafite com marcador azul à esquerda; na barra, traço azul embaixo do item aberto.
+- **Referência Sierra, sem o jeito de Mac:** do Sierra vêm só os tons (cinza médio, conteúdo mais escuro,
+  barra de título unida à de ferramentas) e o azul. Nada de cantos arredondados nem semáforo: os
+  cantos seguem retos, o contorno de 1 px continua e os botões de janela seguem — □ × em traço fino.
+  Implementação própria (o Sierra é GPL-3; nenhum CSS dele foi copiado).
 - **Janelas:** barras de título do tema GTK b1n-dark com botões — □ × de traço fino à direita; o fechar
   fica vermelho no hover.
 - **Tipografia igual à do Omarchy:**
@@ -506,7 +515,7 @@ cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
   internet, fica a JetBrains Mono comum até a próxima execução. Aplicadas no GNOME (dconf), no Shell, no
   qt5ct/qt6ct, no fontconfig, no Firefox, no VS Code, no Wireshark e no DBeaver. Algarismos tabulares e zero
   cortado via fontconfig. O `uninstall.sh` remove a fonte baixada.
-- **Arquivos:** lista com pastas expansíveis; GNOME Terminal com JetBrainsMono Nerd Font 10 e cursor branco-gelo.
+- **Arquivos:** lista com pastas expansíveis; GNOME Terminal com JetBrainsMono Nerd Font 10, fundo `#242427` e cursor branco-azulado.
 
 ### Ícones
 

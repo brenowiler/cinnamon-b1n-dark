@@ -11,22 +11,24 @@
 /* --------------------------------------------------------------------------
  * Paleta
  * -------------------------------------------------------------------------- */
-@define-color b1n_bg0        #161618;  /* fundo principal (grafite)          */
-@define-color b1n_bg1        #1c1c1e;  /* painéis / barras (grafite)        */
-@define-color b1n_bg2        #232326;  /* superfícies elevadas / hover       */
-@define-color b1n_bg3        #2a2a2d;  /* pressionado / campos               */
-@define-color b1n_border     #2c2c30;  /* divisórias 1px                     */
-@define-color b1n_border_hi  #3d3f43;  /* borda de controles                 */
+@define-color b1n_bg0        #2a2a2d;  /* fundo principal (grafite)          */
+@define-color b1n_bg1        #313134;  /* painéis / barras (grafite)        */
+@define-color b1n_bg2        #38383c;  /* superfícies elevadas / hover       */
+@define-color b1n_bg3        #3f3f43;  /* pressionado / campos               */
+@define-color b1n_border     #3b3b3f;  /* divisórias 1px                     */
+@define-color b1n_border_hi  #4b4b50;  /* borda de controles                 */
 @define-color b1n_fg         #e1ebf7;  /* texto principal                    */
 @define-color b1n_fg_dim     #9ba7b5;  /* texto secundário                   */
-@define-color b1n_fg_muted   #5e6068;  /* desabilitado                       */
-@define-color b1n_cyan       #e1ebf7;  /* ativo / sincronizado               */
-@define-color b1n_amber      #e1ebf7;  /* seleção / foco                     */
+@define-color b1n_fg_muted   #74747b;  /* desabilitado                       */
+@define-color b1n_cyan       #4a8eff;  /* acento: ativo / ligado (azul)       */
+@define-color b1n_amber      #4a8eff;  /* acento: seleção / foco (azul)       */
+@define-color b1n_accent_fg  #ffffff;  /* texto sobre o acento                */
+@define-color b1n_view       #242427;  /* listas, campos, áreas de conteúdo   */
 @define-color b1n_red        #fa6d80;  /* bloqueio / alerta                  */
 @define-color b1n_green      #cef058;  /* ok / online (Ping_OK)              */
 @define-color b1n_yellow     #ffd330;  /* aviso / sem resultado              */
-@define-color b1n_sel        #333438;  /* linha selecionada (grafite claro)  */
-@define-color b1n_chip       #2e3036;  /* filtro ligado (grafite claro)      */
+@define-color b1n_sel        #4a8eff;  /* linha selecionada (acento)         */
+@define-color b1n_chip       #4a8eff;  /* alternância ligada (acento)        */
 
 /* Cores nomeadas consumidas por aplicativos GTK 3 */
 @define-color theme_bg_color                  @b1n_bg0;
@@ -39,7 +41,7 @@
 @define-color theme_unfocused_fg_color        @b1n_fg_dim;
 @define-color theme_unfocused_base_color      @b1n_bg1;
 @define-color theme_unfocused_text_color      @b1n_fg_dim;
-@define-color theme_unfocused_selected_bg_color #5e6068;
+@define-color theme_unfocused_selected_bg_color #74747b;
 @define-color theme_unfocused_selected_fg_color @b1n_fg;
 @define-color insensitive_bg_color            @b1n_bg1;
 @define-color insensitive_fg_color            @b1n_fg_muted;
@@ -99,7 +101,7 @@ window, .background {
 }
 
 decoration {
-  /* 1px #3d3f43 = contorno da janela focada, igual ao da moldura SSD abaixo */
+  /* 1px #4b4b50 = contorno da janela focada, igual ao da moldura SSD abaixo */
   box-shadow: 0 0 0 1px @b1n_border_hi, 0 3px 12px rgba(0, 0, 0, 0.55);
   margin: 4px;
 }
@@ -111,7 +113,7 @@ window.maximized decoration, window.fullscreen decoration, window.tiled decorati
   margin: 0;
 }
 /* Moldura SSD (Muffin no Cinnamon, Mutter no GNOME com apps X11): contorno
- * de 1px nas mesmas cores das janelas CSD acima (#3d3f43 focada, #2c2c30 sem
+ * de 1px nas mesmas cores das janelas CSD acima (#4b4b50 focada, #3b3b3f sem
  * foco). O Muffin pinta o box-shadow na borda invisível em volta da janela;
  * a sombra fica com o compositor. */
 window.ssd decoration { box-shadow: 0 0 0 1px @b1n_border_hi; }
@@ -174,7 +176,7 @@ button {
   color: @b1n_fg;
   padding: 4px 10px;
 }
-button:hover { background-color: @b1n_bg3; border-color: #4b4d53; }
+button:hover { background-color: @b1n_bg3; border-color: #5a5a60; }
 button:active, button:checked { background-color: @b1n_border; border-color: @b1n_cyan; color: #ffffff; }
 button:checked { box-shadow: inset 0 -2px @b1n_cyan; }
 button:focus { outline: 1px solid @b1n_amber; outline-offset: -3px; }
@@ -225,7 +227,7 @@ entry:disabled { background-color: @b1n_bg0; color: @b1n_fg_muted; }
 entry selection, textview text selection, label selection,
 *:selected, selection {
   background-color: @b1n_amber;
-  color: @b1n_bg0;
+  color: @b1n_accent_fg;
 }
 entry progress { border-bottom: 2px solid @b1n_cyan; background: none; }
 
@@ -253,10 +255,10 @@ treeview.view:hover { background-color: @b1n_bg2; }
 treeview.view:selected, list row:selected, iconview:selected,
 .view:selected, flowbox flowboxchild:selected {
   background-color: @b1n_amber;
-  color: @b1n_bg0;
+  color: @b1n_accent_fg;
 }
 treeview.view:selected:backdrop, list row:selected:backdrop {
-  background-color: #5e6068;
+  background-color: #74747b;
   color: @b1n_fg;
 }
 treeview.view.separator, list row.separator { color: @b1n_border; }
@@ -278,7 +280,7 @@ placessidebar row:selected, .sidebar row:selected {
 }
 
 /* Nemo */
-.nemo-window .view, .nemo-window notebook { background-color: @b1n_bg1; }
+.nemo-window .view, .nemo-window notebook { background-color: @b1n_view; }
 .nemo-window .nemo-window-pane widget.entry { border-radius: 0; }
 .nemo-window toolbar { border-bottom: 1px solid @b1n_border; background: @b1n_bg1; }
 
@@ -355,16 +357,16 @@ popover modelbutton:hover {
  * -------------------------------------------------------------------------- */
 scrollbar { background-color: @b1n_bg0; border-color: @b1n_border; }
 scrollbar slider {
-  background-color: #3d3f43;
+  background-color: #4b4b50;
   border: 2px solid transparent;
   border-radius: 0;
   min-width: 6px;
   min-height: 6px;
 }
-scrollbar slider:hover { background-color: #55575e; }
+scrollbar slider:hover { background-color: #626268; }
 scrollbar slider:active { background-color: @b1n_amber; }
 scrollbar.overlay-indicator:not(.dragging):not(.hovering) slider {
-  background-color: #55575e;
+  background-color: #626268;
   border: 1px solid @b1n_bg0;
   min-width: 3px;
   min-height: 3px;
@@ -386,7 +388,7 @@ check:hover, radio:hover { border-color: @b1n_fg_dim; }
 check:checked, check:indeterminate, radio:checked {
   background-color: @b1n_cyan;
   border-color: @b1n_cyan;
-  color: @b1n_bg0;
+  color: @b1n_accent_fg;
 }
 check:disabled, radio:disabled { background-color: @b1n_bg0; border-color: @b1n_border; }
 
@@ -464,7 +466,7 @@ infobar > revealer > box { color: @b1n_fg; }
 }
 
 tooltip, tooltip.background {
-  background-color: #0e0e0f;
+  background-color: #1c1c1e;
   border: 1px solid @b1n_border_hi;
   box-shadow: none;
   color: @b1n_fg;
@@ -477,8 +479,8 @@ paned > separator { background-color: @b1n_border; background-image: none; }
 frame > border, .frame { border: 1px solid @b1n_border; box-shadow: none; }
 
 /* Links e rótulos semânticos */
-*:link, button.link > label { color: @b1n_cyan; }
-*:link:visited { color: #c4cfdc; }
+*:link, button.link > label { color: #6fa5ff; }
+*:link:visited { color: #a48cf0; }
 .dim-label, label.dim-label { color: @b1n_fg_dim; opacity: 1; }
 
 /* Calendário: grade tabular */
@@ -487,7 +489,7 @@ calendar {
   border: 1px solid @b1n_border;
   font-feature-settings: "tnum 1";
 }
-calendar:selected { background-color: @b1n_amber; color: @b1n_bg0; }
+calendar:selected { background-color: @b1n_amber; color: @b1n_accent_fg; }
 calendar.header { background: @b1n_bg0; border-bottom: 1px solid @b1n_border; }
 
 /* Diálogos */
@@ -537,7 +539,7 @@ check:checked, check:indeterminate, radio:checked,
 check:checked:hover, radio:checked:hover, check:checked:backdrop, radio:checked:backdrop {
   background-color: @b1n_cyan;
   border-color: @b1n_cyan;
-  color: @b1n_bg0;
+  color: @b1n_accent_fg;
 }
 
 notebook > header.top > tabs > tab:checked    { box-shadow: inset 0 2px @b1n_amber; }
@@ -615,7 +617,7 @@ treeview.view:selected:backdrop, list row:selected:backdrop, iconview:selected:b
 .view:selected:backdrop, flowbox flowboxchild:selected:backdrop,
 *:selected:backdrop, selection:backdrop,
 entry selection:backdrop, textview text selection:backdrop, label selection:backdrop {
-  background-color: #5e6068;
+  background-color: #74747b;
   color: @b1n_fg;
 }
 
@@ -699,7 +701,7 @@ check:checked:backdrop, check:indeterminate:backdrop, radio:checked:backdrop {
   background-color: @b1n_cyan;
   background-image: none;
   border-color: @b1n_cyan;
-  color: @b1n_bg0;
+  color: @b1n_accent_fg;
 }
 switch:backdrop { background-color: @b1n_bg3; background-image: none; border-color: @b1n_border_hi; box-shadow: none; color: transparent; }
 switch:checked:backdrop { background-color: rgba(225, 235, 247, 0.25); border-color: @b1n_cyan; }
@@ -725,10 +727,10 @@ scale slider:backdrop {
   box-shadow: none;
 }
 scrollbar:backdrop { background-color: @b1n_bg0; border-color: @b1n_border; }
-scrollbar slider:backdrop { background-color: #3d3f43; border-color: transparent; }
+scrollbar slider:backdrop { background-color: #4b4b50; border-color: transparent; }
 
 infobar > revealer > box:backdrop { background-color: @b1n_bg2; }
-tooltip:backdrop, tooltip.background:backdrop { background-color: #0e0e0f; }
+tooltip:backdrop, tooltip.background:backdrop { background-color: #1c1c1e; }
 menu:backdrop, .menu:backdrop, .context-menu:backdrop, popover:backdrop, popover.background:backdrop {
   background-color: @b1n_bg1;
   border-color: @b1n_border_hi;
@@ -749,13 +751,13 @@ flowbox flowboxchild:selected:focus, list row:selected:focus {
 }
 treeview.view:selected:backdrop, iconview:selected:backdrop, .view:selected:backdrop,
 flowbox flowboxchild:selected:backdrop, list row:selected:backdrop {
-  background-color: #2a2a2d;
+  background-color: #3f3f43;
   color: @b1n_fg;
 }
 treeview.view:selected, treeview.view:selected:focus { box-shadow: inset 0 1px @b1n_amber, inset 0 -1px @b1n_amber; }
-treeview.view:selected:backdrop { box-shadow: inset 0 1px #5e6068, inset 0 -1px #5e6068; }
+treeview.view:selected:backdrop { box-shadow: inset 0 1px #74747b, inset 0 -1px #74747b; }
 list row:selected, list row:selected:focus { box-shadow: inset 3px 0 @b1n_amber; }
-list row:selected:backdrop { box-shadow: inset 3px 0 #5e6068; }
+list row:selected:backdrop { box-shadow: inset 3px 0 #74747b; }
 iconview:selected, iconview:selected:focus, flowbox flowboxchild:selected { box-shadow: inset 0 0 0 1px @b1n_amber; }
 
 /* --------------------------------------------------------------------------
@@ -768,8 +770,8 @@ button:checked, button.toggle:checked, stackswitcher button:checked {
   color: #f4f8fc;
   box-shadow: none;
 }
-button:checked:hover { background-color: #3a3c41; }
-button:checked:backdrop { background-color: #26272b; color: #c4cfdc; border-color: rgba(225, 235, 247, 0.3); }
+button:checked:hover { background-color: #4a4a4f; }
+button:checked:backdrop { background-color: #3a3a3e; color: #c4cfdc; border-color: rgba(225, 235, 247, 0.3); }
 
 /* Status: verde ok, amarelo aviso, vermelho erro */
 label.success, label.ok { color: @b1n_green; }
@@ -825,6 +827,157 @@ headerbar.default-decoration .title { margin: 0; }
 .nemo-window paned > separator, .nemo-window paned > separator:backdrop,
 .nemo-window treeview.view header button,
 .nemo-window treeview.view header button:backdrop {
-  background-color: @b1n_bg1;
+  background-color: @b1n_view;
   background-image: none;
+}
+
+
+/* --------------------------------------------------------------------------
+ * Camada "cinza médio + azul" (referência visual: Sierra, reimplementada aqui
+ * sem código dele). Cantos retos, contorno de 1px e os botões de janela em
+ * traço (— □ ×) continuam os mesmos; nada de semáforo nem cantos redondos.
+ *  - janela em grafite médio; conteúdo (listas, campos) um tom mais escuro;
+ *    barra de título e de ferramentas um tom mais claro, sem linha entre elas
+ *  - acento azul: seleção, foco, caixas marcadas, chaves, deslizadores
+ *  - botões preenchidos em cinza, borda discreta
+ * -------------------------------------------------------------------------- */
+.view, view, iconview, treeview.view, list, textview text, .content-view,
+entry, spinbutton:not(.vertical), notebook > stack:not(:only-child), calendar,
+.view:backdrop, view:backdrop, iconview:backdrop, treeview.view:backdrop,
+list:backdrop, textview text:backdrop, .content-view:backdrop,
+entry:backdrop, spinbutton:not(.vertical):backdrop,
+notebook > stack:not(:only-child):backdrop, calendar:backdrop {
+  background-color: @b1n_view;
+}
+list row:backdrop { background-color: transparent; }
+treeview.view:hover, list row:hover, row.activatable:hover { background-color: #2e2e32; }
+list row { border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+
+/* barra de título e barra de ferramentas formam um bloco só */
+headerbar, .titlebar:not(headerbar), headerbar:backdrop, .titlebar:backdrop,
+headerbar.titlebar:backdrop, toolbar, .primary-toolbar, toolbar:backdrop,
+.primary-toolbar:backdrop, menubar, menubar:backdrop {
+  background-color: @b1n_bg1;
+}
+headerbar, headerbar:backdrop, .titlebar, .titlebar:backdrop { border-bottom-color: #1f1f22; }
+.nemo-window toolbar, .nemo-window menubar { background-color: @b1n_bg1; }
+
+/* botões: preenchidos, borda discreta */
+button {
+  background-color: #3a3a3e;
+  border-color: #4a4a4f;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.03);
+}
+button:hover { background-color: #444449; border-color: #56565c; }
+button:active { background-color: #2f2f33; border-color: #4a4a4f; }
+button:backdrop { background-color: #363639; border-color: #444448; box-shadow: none; }
+button:focus { outline: 1px solid rgba(74, 142, 255, 0.8); outline-offset: -3px; }
+button.flat:hover, headerbar button.image-button:hover, toolbar button:hover {
+  background-color: #3f3f44;
+  border-color: #4f4f55;
+}
+
+/* alternâncias e ações sugeridas no acento */
+button:checked, button.toggle:checked, stackswitcher button:checked,
+button:checked:hover, button:checked:backdrop, button:active:backdrop, button:checked:active {
+  background-color: @b1n_amber;
+  border-color: #3b7cec;
+  color: @b1n_accent_fg;
+  box-shadow: none;
+}
+button:checked:hover { background-color: #5c9aff; }
+button:checked:backdrop { background-color: #3f73cc; color: #e6efff; }
+button.suggested-action, button.suggested-action:backdrop {
+  background-color: @b1n_amber;
+  border-color: #3b7cec;
+  color: @b1n_accent_fg;
+}
+button.suggested-action:hover { background-color: #5c9aff; }
+button.suggested-action:active, button.suggested-action:checked { background-color: #3b7cec; color: #ffffff; }
+button.suggested-action:backdrop { background-color: #3f73cc; color: #e6efff; }
+button.destructive-action, button.destructive-action:backdrop {
+  background-color: #e5485c;
+  border-color: #d43a4e;
+  color: #ffffff;
+}
+button.destructive-action:hover { background-color: #f05a6d; }
+button.destructive-action:active, button.destructive-action:checked { background-color: #d43a4e; color: #ffffff; }
+
+/* campos: fundo de conteúdo, foco em azul */
+entry, spinbutton:not(.vertical) { border-color: #48484d; }
+entry:focus, spinbutton:focus:not(.vertical) {
+  border-color: @b1n_amber;
+  box-shadow: inset 0 0 0 1px rgba(74, 142, 255, 0.35);
+}
+
+/* seleção de linhas: faixa azul cheia, sem traços */
+treeview.view:selected, iconview:selected, .view:selected,
+flowbox flowboxchild:selected, list row:selected,
+treeview.view:selected:focus, iconview:selected:focus, .view:selected:focus,
+flowbox flowboxchild:selected:focus, list row:selected:focus {
+  background-color: @b1n_sel;
+  color: @b1n_accent_fg;
+  box-shadow: none;
+}
+treeview.view:selected:backdrop, iconview:selected:backdrop, .view:selected:backdrop,
+flowbox flowboxchild:selected:backdrop, list row:selected:backdrop,
+*:selected:backdrop, selection:backdrop,
+entry selection:backdrop, textview text selection:backdrop, label selection:backdrop {
+  background-color: #4b4b52;
+  color: @b1n_fg;
+  box-shadow: none;
+}
+
+/* barra lateral: tom da janela, item atual com marcador azul */
+placessidebar row:selected, .sidebar row:selected,
+placessidebar row:selected:backdrop, .sidebar row:selected:backdrop {
+  background-color: #3a3a3f;
+  color: @b1n_fg;
+  box-shadow: inset 3px 0 @b1n_amber;
+}
+
+/* chaves: trilho azul quando ligadas, cursor claro e quadrado */
+switch, switch:backdrop {
+  background-color: #222225;
+  border-color: #48484d;
+  min-width: 40px;
+  min-height: 18px;
+}
+switch:checked, switch:checked:backdrop { background-color: @b1n_amber; border-color: #3b7cec; }
+switch slider, switch slider:backdrop { background-color: #c9ccd2; min-width: 18px; min-height: 16px; }
+switch:checked slider, switch:checked slider:backdrop { background-color: #ffffff; }
+
+/* deslizadores e barras: trilho escuro, preenchimento azul, cursor claro */
+scale trough, progressbar trough, levelbar trough,
+scale trough:backdrop, progressbar trough:backdrop, levelbar trough:backdrop {
+  background-color: #1f1f22;
+  border-color: #1f1f22;
+}
+scale slider, scale slider:backdrop {
+  background-color: #e8eaee;
+  border: 1px solid #1f1f22;
+  min-width: 14px;
+  min-height: 14px;
+}
+scale slider:hover { background-color: #ffffff; }
+scale slider:active { background-color: @b1n_amber; }
+
+/* abas: aba ativa mais clara, traço azul em cima */
+notebook > header, notebook > header:backdrop { background-color: @b1n_bg0; }
+notebook > header > tabs > tab:checked, notebook > header > tabs > tab:checked:backdrop {
+  background-color: @b1n_view;
+}
+
+/* menus: fundo da barra, item sob o cursor com marcador azul */
+menu, .menu, .context-menu, popover, popover.background,
+menu:backdrop, .menu:backdrop, .context-menu:backdrop, popover:backdrop, popover.background:backdrop {
+  background-color: #2e2e31;
+  border-color: #48484d;
+}
+menu menuitem:hover, .menu menuitem:hover, popover modelbutton:hover {
+  background-color: #3d3d42;
+}
+tooltip, tooltip.background, tooltip:backdrop, tooltip.background:backdrop {
+  background-color: #1c1c1e;
+  border-color: #48484d;
 }
