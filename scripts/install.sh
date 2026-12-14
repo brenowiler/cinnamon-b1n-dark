@@ -15,8 +15,9 @@
 #   --cores PALETA  equilux (padrão: cinza neutro do tema Equilux, contraste
 #                   baixo, seleção em cinza) ou azul (grafite médio, destaque
 #                   azul). Cantos retos e botões — □ × nas duas. Fica guardada.
-#   --ui-font MODO  fonte dos apps: mono (padrão: a mesma do painel e do
-#                   terminal, em toda a interface) ou sans (Adwaita Sans).
+#   --ui-font MODO  fonte dos apps: aile (padrão: Iosevka Aile, a Iosevka
+#                   proporcional), plex (IBM Plex Sans), mono (a mesma do
+#                   terminal) ou sans (Adwaita Sans). Fica guardada.
 #   --icons TEMA    kora (padrão: Kora, pastas azuis), kora-grey (Kora com
 #                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
 #                   petróleo), nordzy (pastas azul Nord) ou papirus
@@ -51,7 +52,7 @@ ICONS="${ICONS:-kora}"
 GNOME_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,37p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,38p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -59,7 +60,7 @@ while [[ $# -gt 0 ]]; do
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
-        --ui-font)      export B1N_UI="${2:?informe mono ou sans}"; shift ;;
+        --ui-font)      export B1N_UI="${2:?informe aile, plex, mono ou sans}"; shift ;;
         --cores)        CORES_OPT="${2:?informe equilux ou azul}"; shift ;;
         --mono)         MONO_OPT="${2:?informe iosevka ou jetbrains}"; shift ;;
         --desktop)      export B1N_DESKTOP="${2:?informe gnome ou cinnamon}"; shift ;;
@@ -84,7 +85,7 @@ b1n_mono_save
 [[ -z "${CORES_OPT:-}" || $CORES_OPT == equilux || $CORES_OPT == azul ]] || die "--cores aceita equilux ou azul."
 b1n_cores_setup "${CORES_OPT:-}"
 b1n_cores_save
-[[ -z "${B1N_UI:-}" || $B1N_UI == mono || $B1N_UI == sans ]] || die "--ui-font aceita mono ou sans."
+case "${B1N_UI:-}" in ""|aile|plex|mono|sans) ;; *) die "--ui-font aceita aile, plex, mono ou sans." ;; esac
 b1n_ui_save
 b1n_log_start install "${B1N_ARGS[@]}"
 
@@ -136,6 +137,15 @@ elif b1n_install_nerd_font; then
 else
     warn "não consegui baixar a $B1N_MONO_FONT (sem internet?); por enquanto fica a JetBrains Mono. Rode o install.sh de novo depois."
 fi
+# fonte dos apps (--ui-font)
+case "$(b1n_ui_choice)" in
+    aile)
+        if grep -qiF "$B1N_AILE_FONT" <<<"$font_list"; then ok "$B1N_AILE_FONT presente"
+        elif b1n_install_aile; then ok "$B1N_AILE_FONT instalada em ${B1N_AILE_DIR/#$HOME/\~}"
+        else warn "não consegui baixar a $B1N_AILE_FONT (sem internet?); por enquanto os apps ficam na Adwaita Sans."; fi ;;
+    plex)
+        grep -qiF "$B1N_PLEX_FONT" <<<"$font_list" || missing_fonts+=(fonts-ibm-plex) ;;
+esac
 if [[ ${#missing_fonts[@]} -gt 0 ]]; then
     if [[ $NO_ROOT -eq 1 ]]; then
         warn "Fontes ausentes (${missing_fonts[*]}); instale a etapa 'base' na Central."

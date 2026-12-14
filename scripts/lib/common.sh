@@ -150,28 +150,72 @@ b1n_mono_sed() { # arquivo|diretório...
 # SIGPIPE quando a fonte aparece cedo na lista (e a fonte parecia ausente).
 b1n_has_font() { local l; l="$(fc-list : family 2>/dev/null)"; grep -qiF -- "$1" <<<"$l"; }
 
-# Fonte da interface dos apps (menus, botões, listas, diálogos):
-#   mono (padrão) a mesma monoespaçada do painel e do terminal (--mono), 10 pt
+# Fonte da interface dos apps (menus, botões, listas, diálogos, Arquivos/Nemo):
+#   aile (padrão) Iosevka Aile: a versão proporcional da Iosevka, 10 pt
+#   plex          IBM Plex Sans (pacote fonts-ibm-plex), 10 pt
+#   mono          a mesma monoespaçada do painel e do terminal (--mono), 10 pt
 #   sans          Adwaita Sans (GNOME 48), 11 pt; sem ela, Inter ou Cantarell
-# Escolha: install.sh --ui-font mono|sans (ou B1N_UI=...). Fica guardada.
-# Sem a fonte mono instalada (ex.: tela de login, que roda como outro
-# usuário), cai na sans.
+# Escolha: install.sh --ui-font aile|plex|mono|sans (ou B1N_UI=...). Fica
+# guardada. Se a fonte escolhida não estiver instalada (ex.: tela de login,
+# que roda como outro usuário), cai na sans.
+B1N_AILE_FONT="Iosevka Aile"
+B1N_AILE_DIR="$B1N_FONTS_DIR/IosevkaAile"
+B1N_AILE_URL="https://github.com/be5invis/Iosevka/releases/latest/download"
+B1N_PLEX_FONT="IBM Plex Sans"
 b1n_ui_choice() {
     local c="${B1N_UI:-}"
     [[ -n "$c" || ! -r "$B1N_STATE_DIR/ui-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/ui-font")"
-    case "$c" in mono|sans) ;; *) c=mono ;; esac
+    case "$c" in aile|plex|mono|sans) ;; *) c=aile ;; esac
     printf '%s' "$c"
 }
 b1n_ui_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$(b1n_ui_choice)" > "$B1N_STATE_DIR/ui-font"; }
-b1n_ui_is_mono() { [[ "$(b1n_ui_choice)" == mono ]] && b1n_has_font "$B1N_MONO_FONT"; }
-b1n_ui_size() { if b1n_ui_is_mono; then printf '10'; else printf '11'; fi; }
+# família desejada pela escolha (instalada ou não)
+b1n_ui_wanted() {
+    case "$(b1n_ui_choice)" in
+        aile) printf '%s' "$B1N_AILE_FONT" ;;
+        plex) printf '%s' "$B1N_PLEX_FONT" ;;
+        mono) printf '%s' "$B1N_MONO_FONT" ;;
+        *)    printf '' ;;
+    esac
+}
 b1n_ui_font() {
-    local f
-    if b1n_ui_is_mono; then printf '%s' "$B1N_MONO_FONT"; return 0; fi
+    local f; f="$(b1n_ui_wanted)"
+    if [[ -n "$f" ]] && b1n_has_font "$f"; then printf '%s' "$f"; return 0; fi
     for f in "Adwaita Sans" "Inter" "Cantarell" "DejaVu Sans"; do
         b1n_has_font "$f" && { printf '%s' "$f"; return 0; }
     done
     printf 'Sans'
+}
+b1n_ui_size() {
+    case "$(b1n_ui_font)" in "Adwaita Sans"|Inter|Cantarell|"DejaVu Sans"|Sans) printf '11' ;; *) printf '10' ;; esac
+}
+
+# Baixa a Iosevka Aile (release oficial da Iosevka, SHA-256 conferido) só com
+# os pesos usados. Retorna 1 sem mexer em nada se algo falhar.
+b1n_install_aile() {
+    local dest="$B1N_AILE_DIR" tmp name
+    have curl && have sha256sum && have python3 || return 1
+    tmp="$(mktemp -d)"
+    if ! curl -fsSL --retry 2 --max-time 60 -o "$tmp/sha.txt" "$B1N_AILE_URL/SHA-256.txt"; then
+        rm -rf "$tmp"; return 1
+    fi
+    name="$(awk '$2 ~ /^PkgTTF-IosevkaAile-[0-9.]+\.zip$/ { print $2; exit }' "$tmp/sha.txt")"
+    if [[ -z "$name" ]] || ! curl -fsSL --retry 2 --max-time 600 -o "$tmp/$name" "$B1N_AILE_URL/$name" \
+        || ! (cd "$tmp" && grep " $name\$" sha.txt | sha256sum -c --status); then
+        rm -rf "$tmp"; return 1
+    fi
+    mkdir -p "$dest"
+    if ! python3 -I -c '
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for w in ("Regular", "Italic", "Medium", "SemiBold", "Bold", "BoldItalic"):
+    z.extract("IosevkaAile-%s.ttf" % w, sys.argv[2])
+' "$tmp/$name" "$dest"; then
+        rm -rf "$tmp"; return 1
+    fi
+    : > "$dest/.b1n-dark"
+    rm -rf "$tmp"
+    fc-cache -f "$dest" >/dev/null 2>&1 || true
 }
 
 # Baixa a Nerd Font escolhida para a pasta do usuário (vale também para

@@ -1,9 +1,8 @@
 # b1n dark — fonte do Nemo (gerenciado por debian-cinnamon-b1n-dark)
 #
 # A lista do Nemo usa a fonte geral do sistema (gtk-font-name) e ignora o CSS
-# do tema. Esta extensão troca essa fonte só dentro do Nemo, pela monoespaçada
-# da interface (a mesma do painel, menus e terminal). O resto dos apps segue
-# com a fonte do sistema. Instalada pelo apply-cinnamon.sh; requer nemo-python.
+# do tema. Esta extensão fixa nela a fonte dos apps escolhida no install.sh
+# (--ui-font). Instalada pelo apply-cinnamon.sh; requer nemo-python.
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GObject, Gtk, Nemo
@@ -25,4 +24,4 @@ if _settings is not None:
 
 class B1nNemoFont(GObject.GObject, Nemo.NameAndDescProvider):
     def get_name_and_desc(self):
-        return ["b1n dark:::Fonte da interface (%s) nas janelas do Nemo" % FONT]
+        return ["b1n dark:::Fonte dos apps (%s) nas janelas do Nemo" % FONT]

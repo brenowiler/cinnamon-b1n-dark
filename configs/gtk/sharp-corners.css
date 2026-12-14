@@ -341,11 +341,3 @@ headerbar.default-decoration windowcontrols > button { min-height: 22px; min-wid
 headerbar stack { margin-top: 0; margin-bottom: 0; }
 #NautilusPathBar > menubutton > button { min-height: 22px; }
 #NautilusPathButton { margin: 1px 2px; min-height: 18px; padding-top: 0; padding-bottom: 0; }
-
-/* Arquivos (Nautilus) e Nemo inteiros na fonte monoespaçada da interface,
- * a mesma do painel, títulos e terminal (o install.sh troca pela escolhida
- * em --mono). Os outros apps seguem na fonte do sistema. */
-.nautilus-window, .nemo-window { font-size: 10pt; }
-.nautilus-window *, .nemo-window * {
-  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
-}

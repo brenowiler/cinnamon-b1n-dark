@@ -160,13 +160,13 @@ apply_settings() {
     dset /org/nemo/window-state/side-pane-view "'places'"
     # sem a barra de menus (Arquivo, Editar…): a tecla Alt mostra o menu
     dset /org/nemo/window-state/start-with-menu-bar false
-    # fonte mono também na lista de arquivos: o Nemo usa a fonte geral do
-    # sistema ali, então uma extensão (nemo-python) troca só dentro dele
+    # a lista de arquivos usa a fonte geral do sistema; a extensão (nemo-python)
+    # garante a mesma fonte dos apps mesmo se o Cinnamon reenviar outra
     local ext="${XDG_DATA_HOME:-$HOME/.local/share}/nemo-python/extensions"
     mkdir -p "$ext"
-    sed "s|@FONT@|$B1N_MONO_FONT 10|" "$ROOT/configs/nemo/b1n-font.py" > "$ext/b1n-font.py"
+    sed "s|@FONT@|$(b1n_ui_font) $(b1n_ui_size)|" "$ROOT/configs/nemo/b1n-font.py" > "$ext/b1n-font.py"
     compgen -G "/usr/lib/*/nemo/extensions-3.0/libnemo-python.so" >/dev/null \
-        || warn "Nemo: instale o nemo-python para a lista usar a $B1N_MONO_FONT (sudo apt install nemo-python)"
+        || warn "Nemo: instale o nemo-python (sudo apt install nemo-python)"
     ok "lista compacta, igual em todas as pastas, sem barra de menus (Alt mostra)"
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi

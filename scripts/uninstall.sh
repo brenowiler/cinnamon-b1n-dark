@@ -56,7 +56,7 @@ step "Removendo configuração de fontes"
 FC_USER="$CFG/fontconfig/conf.d/99-b1n-typography.conf"
 if [[ -f "$FC_USER" ]]; then rm -f "$FC_USER"; ok "removido $FC_USER"; fi
 # Nerd Fonts baixadas pelo install.sh (só as pastas com a marca dele)
-for nd in "$B1N_FONTS_DIR/JetBrainsMonoNerdFont" "$B1N_FONTS_DIR/IosevkaNerdFont"; do
+for nd in "$B1N_FONTS_DIR/JetBrainsMonoNerdFont" "$B1N_FONTS_DIR/IosevkaNerdFont" "$B1N_FONTS_DIR/IosevkaAile"; do
     if [[ -f "$nd/.b1n-dark" ]]; then rm -rf "${nd:?}"; ok "removido $nd"; fi
 done
 rm -f "${B1N_STATE_DIR:?}/mono-font" "${B1N_STATE_DIR:?}/cores" "${B1N_STATE_DIR:?}/ui-font"
