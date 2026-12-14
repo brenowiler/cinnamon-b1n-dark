@@ -152,9 +152,13 @@ install_assets() {
     cp -f "$WALL_SRC"/*.jpg "$WALL_DIR/"
     rm -rf "$EXT_DIR"; mkdir -p "$EXT_DIR"
     cp -f "$EXT_SRC"/* "$EXT_DIR/"
+    # fonte mono e paleta escolhidas no install.sh (--mono, --cores)
+    b1n_mono_sed "$EXT_DIR"; b1n_palette_sed "$EXT_DIR"
     if [[ ! -f "$HOME/.themes/$B1N_THEME_NAME/gnome-shell/gnome-shell.css" ]]; then
         mkdir -p "$HOME/.themes/$B1N_THEME_NAME"
         cp -a "$ROOT/themes/$B1N_THEME_NAME/gnome-shell" "$HOME/.themes/$B1N_THEME_NAME/"
+        b1n_mono_sed "$HOME/.themes/$B1N_THEME_NAME/gnome-shell"
+        b1n_palette_sed "$HOME/.themes/$B1N_THEME_NAME/gnome-shell"
     fi
     ok "papel de parede, tema do Shell e extensão de estilo da dock"
 }
@@ -393,8 +397,8 @@ apply_layout() {
         dset $d/show-apps-at-top false
         dset $d/running-indicator-style "'DOTS'"
         dset $d/custom-theme-customize-running-dots true
-        dset $d/custom-theme-running-dots-color "'#e1ebf7'"
-        dset $d/custom-theme-running-dots-border-color "'#e1ebf7'"
+        dset $d/custom-theme-running-dots-color "$(q "$(b1n_color '#e1ebf7')")"
+        dset $d/custom-theme-running-dots-border-color "$(q "$(b1n_color '#e1ebf7')")"
         dset $d/click-action "'focus-minimize-or-previews'"
         dset $d/scroll-action "'cycle-windows'"
         dset $d/hot-keys false
