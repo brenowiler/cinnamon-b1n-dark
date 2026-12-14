@@ -797,3 +797,34 @@ headerbar.default-decoration button.titlebutton,
 }
 headerbar.default-decoration .title { margin: 0; }
 
+
+/* --------------------------------------------------------------------------
+ * Nemo sem linhas internas: as áreas se separam pelo tom de fundo (barra
+ * lateral mais escura que a lista), não por traços. Ficam só a moldura da
+ * janela e os botões da barra de caminho.
+ * -------------------------------------------------------------------------- */
+.nemo-window menubar, .nemo-window menubar:backdrop,
+.nemo-window toolbar, .nemo-window toolbar:backdrop,
+.nemo-window statusbar, .nemo-window statusbar:backdrop,
+.nemo-window .sidebar, .nemo-window .nemo-places-sidebar,
+.nemo-window .sidebar .view, .nemo-window placessidebar list,
+.nemo-window .sidebar:backdrop, .nemo-window .nemo-places-sidebar:backdrop,
+.nemo-window scrolledwindow, .nemo-window frame > border, .nemo-window .frame,
+.nemo-window treeview.view header button,
+.nemo-window treeview.view header button:backdrop {
+  border: none;
+  box-shadow: none;
+}
+.nemo-window treeview.view, .nemo-window treeview.view:backdrop { outline: none; }
+.nemo-window separator, .nemo-window separator:backdrop {
+  background-color: transparent;
+  background-image: none;
+}
+/* divisória entre a barra lateral e a lista e cabeçalho das colunas no
+ * mesmo tom da lista: nenhum traço entre as áreas */
+.nemo-window paned > separator, .nemo-window paned > separator:backdrop,
+.nemo-window treeview.view header button,
+.nemo-window treeview.view header button:backdrop {
+  background-color: @b1n_bg1;
+  background-image: none;
+}
