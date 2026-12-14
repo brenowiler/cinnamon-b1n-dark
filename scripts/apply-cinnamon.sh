@@ -110,12 +110,12 @@ install_assets() {
 
 # ----------------------------------------------------------- aparência ---
 apply_settings() {
-    local icons ui; icons="$(icon_theme)"; ui="$(b1n_ui_font)"
+    local icons ui sz; icons="$(icon_theme)"; ui="$(b1n_ui_font)"; sz="$(b1n_ui_size)"
     local i=/org/cinnamon/desktop/interface w=/org/cinnamon/desktop/wm/preferences
     step "Aparência (GTK, painel, ícones, fontes)"
     dset $i/gtk-theme "$(q "$B1N_THEME_NAME")"
     dset $i/icon-theme "$(q "$icons")"
-    dset $i/font-name "$(q "$ui 11")"
+    dset $i/font-name "$(q "$ui $sz")"
     dset $i/clock-use-24h true
     dset /org/cinnamon/theme/name "$(q "$B1N_THEME_NAME")"
     dset /org/x/apps/portal/color-scheme "'prefer-dark'"
@@ -123,7 +123,7 @@ apply_settings() {
     dset $x/antialiasing "'rgba'"
     dset $x/hinting "'slight'"
     dset $x/rgba-order "'rgb'"
-    ok "GTK e painel b1n-dark · modo escuro · ícones $icons · $ui 11 nos apps"
+    ok "GTK e painel b1n-dark · modo escuro · ícones $icons · $ui $sz nos apps"
 
     step "Janelas (moldura igual em todos os apps)"
     dset $w/theme "$(q "$B1N_THEME_NAME")"

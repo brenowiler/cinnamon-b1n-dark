@@ -274,6 +274,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--layout MODO` | `mac` *(padrão: barra suspensa no topo + dock embaixo)* ou `keep` (mantém a dock e os favoritos atuais) |
 | `--no-layout` | o mesmo que `--layout keep` |
 | `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
+| `--ui-font MODO` | fonte dos apps: `mono` *(padrão: a mesma do painel e do terminal, em toda a interface)* ou `sans` (Adwaita Sans 11). Fica guardada |
 | `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
 | `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy` ou `papirus` |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
@@ -518,14 +519,18 @@ cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
   Implementação própria (o Sierra é GPL-3; nenhum CSS dele foi copiado).
 - **Janelas:** barras de título do tema GTK b1n-dark com botões — □ × de traço fino à direita; o fechar
   fica vermelho no hover.
-- **Tipografia:** monoespaçada estreita na interface, Adwaita Sans dentro dos apps.
+- **Tipografia:** uma fonte só em toda a interface, a monoespaçada estreita **Iosevka Nerd Font**.
 
   | Onde | Fonte |
   |---|---|
-  | Painel, menus, calendário e notificações (Cinnamon / GNOME Shell) | **Iosevka Nerd Font** 10 |
+  | Painel/barra, menus, calendário e notificações (Cinnamon / GNOME Shell) | **Iosevka Nerd Font** 10 |
   | Títulos das janelas | **Iosevka Nerd Font** Bold 10 |
-  | Terminal, editores, código e campos de largura fixa (`monospace`) | **Iosevka Nerd Font** 10 |
-  | Texto dentro dos apps (`sans-serif`) | **Adwaita Sans** 11, o padrão do GNOME |
+  | Apps GTK, libadwaita e Qt (menus, botões, listas, diálogos), Arquivos e Nemo | **Iosevka Nerd Font** 10 |
+  | Terminal, editores e código (`monospace`) | **Iosevka Nerd Font** 10 |
+  | Páginas da web e documentos (`sans-serif`) | **Adwaita Sans** |
+
+  Para voltar a Adwaita Sans 11 dentro dos apps: `./b1n-dark-installer --theme --ui-font sans`
+  (`--ui-font mono` volta à Iosevka). A tela de login segue na Adwaita Sans.
 
   A [Iosevka](https://github.com/be5invis/Iosevka) (licença OFL) tem letras mais estreitas e juntas que a
   JetBrains Mono: cabe mais texto no painel, nos menus e no terminal. Para voltar à fonte do Omarchy:

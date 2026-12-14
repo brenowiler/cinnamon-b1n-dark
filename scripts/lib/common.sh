@@ -150,10 +150,24 @@ b1n_mono_sed() { # arquivo|diretório...
 # SIGPIPE quando a fonte aparece cedo na lista (e a fonte parecia ausente).
 b1n_has_font() { local l; l="$(fc-list : family 2>/dev/null)"; grep -qiF -- "$1" <<<"$l"; }
 
-# Fonte da interface dos apps: Adwaita Sans (GNOME 48); sem ela, a Inter (de
-# que a Adwaita Sans deriva) e, por último, a Cantarell.
+# Fonte da interface dos apps (menus, botões, listas, diálogos):
+#   mono (padrão) a mesma monoespaçada do painel e do terminal (--mono), 10 pt
+#   sans          Adwaita Sans (GNOME 48), 11 pt; sem ela, Inter ou Cantarell
+# Escolha: install.sh --ui-font mono|sans (ou B1N_UI=...). Fica guardada.
+# Sem a fonte mono instalada (ex.: tela de login, que roda como outro
+# usuário), cai na sans.
+b1n_ui_choice() {
+    local c="${B1N_UI:-}"
+    [[ -n "$c" || ! -r "$B1N_STATE_DIR/ui-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/ui-font")"
+    case "$c" in mono|sans) ;; *) c=mono ;; esac
+    printf '%s' "$c"
+}
+b1n_ui_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$(b1n_ui_choice)" > "$B1N_STATE_DIR/ui-font"; }
+b1n_ui_is_mono() { [[ "$(b1n_ui_choice)" == mono ]] && b1n_has_font "$B1N_MONO_FONT"; }
+b1n_ui_size() { if b1n_ui_is_mono; then printf '10'; else printf '11'; fi; }
 b1n_ui_font() {
     local f
+    if b1n_ui_is_mono; then printf '%s' "$B1N_MONO_FONT"; return 0; fi
     for f in "Adwaita Sans" "Inter" "Cantarell" "DejaVu Sans"; do
         b1n_has_font "$f" && { printf '%s' "$f"; return 0; }
     done

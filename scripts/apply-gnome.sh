@@ -165,15 +165,15 @@ install_assets() {
 
 # ------------------------------------------------------ aparência ---
 apply_settings() {
-    local icons ui; icons="$(icon_theme)"; ui="$(b1n_ui_font)"
+    local icons ui sz; icons="$(icon_theme)"; ui="$(b1n_ui_font)"; sz="$(b1n_ui_size)"
     local i=/org/gnome/desktop/interface
     step "Aparência (GTK, ícones, fontes)"
     dset $i/gtk-theme "$(q "$B1N_THEME_NAME")"
     dset $i/icon-theme "$(q "$icons")"
     dset $i/color-scheme "'prefer-dark'"
     dset $i/accent-color "'slate'" 2>/dev/null || true   # GNOME 47+
-    dset $i/font-name "$(q "$ui 11")"
-    dset $i/document-font-name "$(q "$ui 11")"
+    dset $i/font-name "$(q "$ui $sz")"
+    dset $i/document-font-name "$(q "$ui $sz")"
     dset $i/monospace-font-name "$(q "$B1N_MONO_FONT 10")"
     dset $i/font-hinting "'slight'"
     dset $i/font-antialiasing "'rgba'"
@@ -181,7 +181,7 @@ apply_settings() {
     dset $i/clock-show-weekday true
     dset $i/enable-hot-corners false
     dset $i/show-battery-percentage true
-    ok "GTK b1n-dark · modo escuro · ícones $icons · $ui 11 nos apps · $B1N_MONO_FONT 10"
+    ok "GTK b1n-dark · modo escuro · ícones $icons · $ui $sz nos apps · $B1N_MONO_FONT 10"
 
     step "Janelas"
     dset /org/gnome/desktop/wm/preferences/button-layout "'appmenu:minimize,maximize,close'"

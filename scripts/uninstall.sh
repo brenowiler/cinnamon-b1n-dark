@@ -59,7 +59,7 @@ if [[ -f "$FC_USER" ]]; then rm -f "$FC_USER"; ok "removido $FC_USER"; fi
 for nd in "$B1N_FONTS_DIR/JetBrainsMonoNerdFont" "$B1N_FONTS_DIR/IosevkaNerdFont"; do
     if [[ -f "$nd/.b1n-dark" ]]; then rm -rf "${nd:?}"; ok "removido $nd"; fi
 done
-rm -f "${B1N_STATE_DIR:?}/mono-font" "${B1N_STATE_DIR:?}/cores"
+rm -f "${B1N_STATE_DIR:?}/mono-font" "${B1N_STATE_DIR:?}/cores" "${B1N_STATE_DIR:?}/ui-font"
 # extensão do Nemo que troca a fonte da lista (apply-cinnamon.sh)
 rm -f "${HOME:?}/.local/share/nemo-python/extensions/b1n-font.py"
 rmdir "$B1N_FONTS_DIR" 2>/dev/null || true

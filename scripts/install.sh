@@ -15,6 +15,8 @@
 #   --cores PALETA  equilux (padrão: cinza neutro do tema Equilux, contraste
 #                   baixo, seleção em cinza) ou azul (grafite médio, destaque
 #                   azul). Cantos retos e botões — □ × nas duas. Fica guardada.
+#   --ui-font MODO  fonte dos apps: mono (padrão: a mesma do painel e do
+#                   terminal, em toda a interface) ou sans (Adwaita Sans).
 #   --icons TEMA    kora (padrão: Kora, pastas azuis), kora-grey (Kora com
 #                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
 #                   petróleo), nordzy (pastas azul Nord) ou papirus
@@ -49,7 +51,7 @@ ICONS="${ICONS:-kora}"
 GNOME_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,37p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -57,6 +59,7 @@ while [[ $# -gt 0 ]]; do
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
+        --ui-font)      export B1N_UI="${2:?informe mono ou sans}"; shift ;;
         --cores)        CORES_OPT="${2:?informe equilux ou azul}"; shift ;;
         --mono)         MONO_OPT="${2:?informe iosevka ou jetbrains}"; shift ;;
         --desktop)      export B1N_DESKTOP="${2:?informe gnome ou cinnamon}"; shift ;;
@@ -81,6 +84,8 @@ b1n_mono_save
 [[ -z "${CORES_OPT:-}" || $CORES_OPT == equilux || $CORES_OPT == azul ]] || die "--cores aceita equilux ou azul."
 b1n_cores_setup "${CORES_OPT:-}"
 b1n_cores_save
+[[ -z "${B1N_UI:-}" || $B1N_UI == mono || $B1N_UI == sans ]] || die "--ui-font aceita mono ou sans."
+b1n_ui_save
 b1n_log_start install "${B1N_ARGS[@]}"
 
 # Partes que podem falhar sem impedir as seguintes (resumo no final).
@@ -198,9 +203,9 @@ install_qtct() { # $1 qt5ct|qt6ct  $2 fonte geral  $3 fonte fixa
     ok "$d/$1.conf"
 }
 # formatos de QFont::toString(): Qt 5 (peso 50) e Qt 6 (peso 400)
-UI_FONT="$(b1n_ui_font)"
-install_qtct qt5ct "$UI_FONT,11,-1,5,50,0,0,0,0,0" "$B1N_MONO_FONT,10,-1,5,50,0,0,0,0,0"
-install_qtct qt6ct "$UI_FONT,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "$B1N_MONO_FONT,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+UI_FONT="$(b1n_ui_font)"; UI_SIZE="$(b1n_ui_size)"
+install_qtct qt5ct "$UI_FONT,$UI_SIZE,-1,5,50,0,0,0,0,0" "$B1N_MONO_FONT,10,-1,5,50,0,0,0,0,0"
+install_qtct qt6ct "$UI_FONT,$UI_SIZE,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "$B1N_MONO_FONT,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 have qt5ct || have qt6ct || warn "qt5ct/qt6ct não instalados: rode a etapa 'base' (setup-apps.sh) para os apps Qt seguirem o tema."
 install -Dm0644 "$ROOT/configs/session/environment.conf" "$CFG/environment.d/90-b1n-dark.conf"
 # instalações antigas (Xfce) usavam o ~/.xsessionrc
@@ -434,7 +439,7 @@ for v in gtk-3.0 gtk-4.0; do
     backup_once "$ini" "${v/./}-settings"
     "${PT[@]}" ini-set "$ini" Settings gtk-theme-name "$B1N_THEME_NAME"
     "${PT[@]}" ini-set "$ini" Settings gtk-icon-theme-name "${ICON_THEME:-Papirus-Dark}"
-    "${PT[@]}" ini-set "$ini" Settings gtk-font-name "$(b1n_ui_font) 11"
+    "${PT[@]}" ini-set "$ini" Settings gtk-font-name "$(b1n_ui_font) $(b1n_ui_size)"
     "${PT[@]}" ini-set "$ini" Settings gtk-decoration-layout "$(b1n_button_layout)"
     "${PT[@]}" ini-set "$ini" Settings gtk-application-prefer-dark-theme 1
     ok "$ini"
@@ -457,7 +462,7 @@ gs_set() { # chave valor   (schema org.gnome.desktop.interface)
 }
 gs_set gtk-theme "'$B1N_THEME_NAME'"
 gs_set icon-theme "'${ICON_THEME:-Papirus-Dark}'"
-gs_set font-name "'$(b1n_ui_font) 11'"
+gs_set font-name "'$(b1n_ui_font) $(b1n_ui_size)'"
 gs_set monospace-font-name "'$B1N_MONO_FONT 10'"
 gs_set color-scheme "'prefer-dark'"
 ok "GSettings: tema, ícones, fontes e modo escuro"

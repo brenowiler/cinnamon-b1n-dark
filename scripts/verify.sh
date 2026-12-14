@@ -93,7 +93,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
             || r_warn "Print Screen" "captura do Cinnamon · scripts/apply-app-profiles.sh --only flameshot"
     fi
     v="$(dr /org/cinnamon/desktop/interface/font-name)"
-    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
+    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* || "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
     grep -qsF "$B1N_MARK_BEGIN" "$CFG/gtk-4.0/gtk.css" && r_ok "apps GTK 4/libadwaita" "cantos retos (~/.config/gtk-4.0/gtk.css)" \
         || r_fail "apps GTK 4/libadwaita" "cantos arredondados · $fix_theme"
     if [[ "$(dconf read /org/cinnamon/muffin/dynamic-workspaces 2>/dev/null)" == false \
@@ -141,7 +141,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dr $i/color-scheme)"
     [[ "$v" == prefer-dark ]] && r_ok "modo escuro" "$v" || r_fail "modo escuro" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/font-name)"
-    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
+    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* || "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr /org/gnome/desktop/wm/preferences/titlebar-font)"
     [[ "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/icon-theme)"
