@@ -87,7 +87,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dr $w/titlebar-font)"
     [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_cinn"
     v="$(dr /org/cinnamon/desktop/interface/font-name)"
-    [[ "$v" == "Adwaita Sans"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
+    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
     grep -qsF "$B1N_MARK_BEGIN" "$CFG/gtk-4.0/gtk.css" && r_ok "apps GTK 4/libadwaita" "cantos retos (~/.config/gtk-4.0/gtk.css)" \
         || r_fail "apps GTK 4/libadwaita" "cantos arredondados · $fix_theme"
     if [[ "$(dconf read /org/cinnamon/muffin/dynamic-workspaces 2>/dev/null)" == false \
@@ -104,7 +104,9 @@ if [[ $DCONF_OK -eq 1 ]]; then
 else
     r_na "tema do Cinnamon" "dconf indisponível nesta sessão"
 fi
-if [[ -f /etc/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf ]]; then r_ok "tela de login (LightDM)" "escura, Adwaita Sans, fundo Europa"
+if grep -qs 'b1n dark' /etc/lightdm/slick-greeter.conf; then r_ok "tela de login (slick-greeter)" "escura, fundo Europa"
+elif [[ -x /usr/sbin/slick-greeter ]]; then r_warn "tela de login (slick-greeter)" "padrão · sudo scripts/setup-apps.sh --only login --no-upgrade"
+elif [[ -f /etc/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf ]]; then r_ok "tela de login (LightDM)" "escura, fundo Europa"
 elif [[ -x /usr/sbin/lightdm-gtk-greeter ]]; then r_warn "tela de login (LightDM)" "padrão · sudo scripts/setup-apps.sh --only login --no-upgrade"; fi
 else
 section "Sessão"
@@ -133,7 +135,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dr $i/color-scheme)"
     [[ "$v" == prefer-dark ]] && r_ok "modo escuro" "$v" || r_fail "modo escuro" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/font-name)"
-    [[ "$v" == "Adwaita Sans"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
+    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr /org/gnome/desktop/wm/preferences/titlebar-font)"
     [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/icon-theme)"
@@ -223,8 +225,10 @@ section "Fontes e GTK"
 fonts="$(fc-list : family 2>/dev/null || true)"
 grep -qi "JetBrainsMono Nerd Font" <<<"$fonts" && r_ok "JetBrainsMono Nerd Font" "a do Omarchy" \
     || r_fail "JetBrainsMono Nerd Font" "$fix_theme (baixa da release oficial das Nerd Fonts)"
-grep -qiE "Adwaita Sans|Cantarell" <<<"$fonts" && r_ok "fonte dos apps" "$(grep -oiE -m1 'Adwaita Sans|Cantarell' <<<"$fonts")" \
-    || r_fail "fonte dos apps" "sudo apt install fonts-adwaita"
+if grep -qi "Adwaita Sans" <<<"$fonts"; then r_ok "fonte dos apps" "Adwaita Sans"
+elif grep -qiE "^Inter|,Inter" <<<"$fonts"; then r_ok "fonte dos apps" "Inter (sem a Adwaita Sans no repositório)"
+elif grep -qi "Cantarell" <<<"$fonts"; then r_warn "fonte dos apps" "Cantarell · sudo apt install fonts-adwaita-sans"
+else r_fail "fonte dos apps" "sudo apt install fonts-adwaita-sans"; fi
 grep -qi "JetBrains Mono" <<<"$fonts" && r_ok "JetBrains Mono" "" || r_fail "JetBrains Mono" "sudo apt install fonts-jetbrains-mono"
 [[ -f "$CFG/fontconfig/conf.d/99-b1n-typography.conf" ]] && r_ok "fontconfig b1n" "" || r_fail "fontconfig b1n" "$fix_theme"
 [[ -f "$HOME/.themes/b1n-dark/index.theme" ]] && r_ok "tema GTK" "$HOME/.themes/b1n-dark" || r_fail "tema GTK" "$fix_theme"
@@ -274,7 +278,7 @@ else
 fi
 if have google-chrome-stable; then
     grep -qs '"system_theme"' /opt/google/chrome/initial_preferences \
-        && r_ok "Chrome: perfis novos" "tema GTK + abas na barra de título" \
+        && r_ok "Chrome: perfis novos" "tema GTK + $([[ "$DESKTOP" == cinnamon ]] && echo 'barra do sistema' || echo 'abas na barra de título')" \
         || r_warn "Chrome: perfis novos" "sem initial_preferences · sudo scripts/setup-apps.sh --only browsers --no-upgrade"
     n=0 m=0 frame=true frame_txt="abas na barra de título"
     # no Cinnamon o Chrome usa a barra do sistema (moldura reta do Muffin)

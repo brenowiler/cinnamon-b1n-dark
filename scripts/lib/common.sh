@@ -68,12 +68,15 @@ B1N_MONO_FONT="JetBrainsMono Nerd Font"
 B1N_NERD_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download"
 B1N_NERD_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/JetBrainsMonoNerdFont"
 
-b1n_has_font() { fc-list : family 2>/dev/null | grep -qiF "$1"; }
+# Captura a lista antes do grep: com pipefail, "fc-list | grep -q" falha por
+# SIGPIPE quando a fonte aparece cedo na lista (e a fonte parecia ausente).
+b1n_has_font() { local l; l="$(fc-list : family 2>/dev/null)"; grep -qiF -- "$1" <<<"$l"; }
 
-# Fonte da interface dos apps: Adwaita Sans (GNOME 48); em GNOME mais antigo, Cantarell.
+# Fonte da interface dos apps: Adwaita Sans (GNOME 48); sem ela, a Inter (de
+# que a Adwaita Sans deriva) e, por último, a Cantarell.
 b1n_ui_font() {
     local f
-    for f in "Adwaita Sans" "Cantarell" "DejaVu Sans"; do
+    for f in "Adwaita Sans" "Inter" "Cantarell" "DejaVu Sans"; do
         b1n_has_font "$f" && { printf '%s' "$f"; return 0; }
     done
     printf 'Sans'

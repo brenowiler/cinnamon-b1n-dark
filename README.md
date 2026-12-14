@@ -79,7 +79,7 @@ cd cinnamon-b1n-dark && ./b1n-dark-installer --full
 
 São as mesmas fases do GNOME (sistema e aplicativos, apps web, tema, perfis dos apps e conferência),
 com as [versões nativas](#versões-nativas-todas-as-janelas-com-a-mesma-moldura) dos apps por padrão. A tela de
-login (LightDM com o `lightdm-gtk-greeter`) fica escura, com o fundo Europa. Só o visual, sem os aplicativos:
+login (LightDM: o `slick-greeter`, padrão do Debian 13, ou o `lightdm-gtk-greeter`) fica escura, com o fundo Europa. Só o visual, sem os aplicativos:
 `./b1n-dark-installer --theme`. Para forçar um desktop: `./scripts/install.sh --desktop cinnamon`.
 
 ![Janelas no Cinnamon](docs/img/preview-cinnamon-janelas.png)
