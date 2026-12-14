@@ -158,7 +158,9 @@ apply_settings() {
     dset /org/nemo/list-view/default-zoom-level "'smaller'"
     dset /org/nemo/preferences/ignore-view-metadata true
     dset /org/nemo/window-state/side-pane-view "'places'"
-    ok "lista compacta, igual em todas as pastas"
+    # sem a barra de menus (Arquivo, Editar…): a tecla Alt mostra o menu
+    dset /org/nemo/window-state/start-with-menu-bar false
+    ok "lista compacta, igual em todas as pastas, sem barra de menus (Alt mostra)"
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi
     if [[ $DO_POWER -eq 1 ]]; then apply_power; fi
