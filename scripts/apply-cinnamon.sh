@@ -140,6 +140,7 @@ apply_settings() {
     ok "moldura reta de 1 px no Muffin e nos apps GTK · — □ × à direita · títulos em $B1N_MONO_FONT Bold 10"
 
     apply_workspaces
+    apply_panel_icons
 
     step "Toque (touchpad)"
     local tp=/org/cinnamon/desktop/peripherals/touchpad
@@ -162,6 +163,36 @@ apply_settings() {
 }
 
 # Áreas de trabalho no jeito do Omarchy: quantidade fixa, Super+N vai, Super+Shift+N leva.
+# Ícones do lado direito do painel num tamanho só. O Cinnamon põe os ícones
+# coloridos da bandeja (Bluetooth, Flameshot, apps) em 24 px e os simbólicos
+# (rede, som, bateria) em 16 px: as caixas têm larguras diferentes e o espaço
+# entre os ícones fica desigual. Com os dois em 16 px o passo é o mesmo.
+B1N_PANEL_ICON=16
+apply_panel_icons() {
+    step "Painel (ícones da direita)"
+    local key cur new
+    for key in panel-zone-icon-sizes panel-zone-symbolic-icon-sizes; do
+        cur="$(dconf read /org/cinnamon/$key 2>/dev/null)"
+        [[ -n "$cur" ]] || cur="$(gsettings get org.cinnamon $key 2>/dev/null || true)"
+        new="$(python3 - "$cur" "$B1N_PANEL_ICON" <<'PY'
+import ast, json, sys
+raw, size = sys.argv[1].strip(), int(sys.argv[2])
+try:
+    zones = json.loads(ast.literal_eval(raw)) if raw else []
+except Exception:
+    zones = []
+if not zones:
+    zones = [{"panelId": 1, "left": 0, "center": 0, "right": size}]
+for z in zones:
+    z["right"] = size
+print(json.dumps(zones))
+PY
+)" || continue
+        dset /org/cinnamon/$key "$(q "$new")"
+    done
+    ok "ícones da bandeja e do sistema em ${B1N_PANEL_ICON} px: espaçamento igual entre eles"
+}
+
 apply_workspaces() {
     local n="${B1N_WORKSPACES:-5}" i kb=/org/cinnamon/desktop/keybindings/wm
     [[ "$n" =~ ^[0-9]+$ && $n -ge 1 && $n -le 9 ]] || { warn "B1N_WORKSPACES=$n inválido (1 a 9); usando 5"; n=5; }

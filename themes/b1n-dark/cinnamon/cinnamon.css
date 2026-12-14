@@ -106,7 +106,7 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 .panel-dummy  { background-color: rgba(225, 235, 247, 0.35); }
 .panel-dummy:entered { background-color: rgba(225, 235, 247, 0.55); }
 
-#panelLeft, #panelCenter, #panelRight { spacing: 2px; }
+#panelLeft, #panelCenter { spacing: 2px; }
 #panelLeft.vertical, #panelCenter.vertical, #panelRight.vertical { spacing: 2px; }
 
 .applet-box {
@@ -117,6 +117,13 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
   transition-duration: 80;
 }
 .applet-box.vertical { padding: 5px 0; }
+/* Lado direito com passo uniforme entre os ícones (bandeja e sistema): sem
+ * espaço entre os applets nem entre ícone e rótulo. Sem isso, applets com
+ * rótulo vazio (impressora, som) ficavam 4 px mais largos que os outros
+ * (rede, ícones da bandeja) e o espaçamento variava. Cada caixa já tem 7 px
+ * de cada lado. */
+#panelRight { spacing: 0; }
+#panelRight .applet-box { spacing: 0; }
 .applet-box:hover, .applet-box:checked {
   background-color: #232326;
   color: #ffffff;
