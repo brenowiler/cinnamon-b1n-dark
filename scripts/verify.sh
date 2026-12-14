@@ -276,17 +276,33 @@ if have google-chrome-stable; then
     grep -qs '"system_theme"' /opt/google/chrome/initial_preferences \
         && r_ok "Chrome: perfis novos" "tema GTK + abas na barra de título" \
         || r_warn "Chrome: perfis novos" "sem initial_preferences · sudo scripts/setup-apps.sh --only browsers --no-upgrade"
-    n=0 m=0
+    n=0 m=0 frame=true frame_txt="abas na barra de título"
+    # no Cinnamon o Chrome usa a barra do sistema (moldura reta do Muffin)
+    [[ "$DESKTOP" == cinnamon ]] && frame=false frame_txt="barra do sistema"
     for f in "$CFG"/google-chrome/*/Preferences; do
         [[ -f "$f" ]] || continue
         n=$((n + 1))
-        grep -q '"system_theme":1' "$f" && grep -q '"custom_chrome_frame":true' "$f" && m=$((m + 1))
+        grep -q '"system_theme":1' "$f" && grep -q "\"custom_chrome_frame\":$frame" "$f" && m=$((m + 1))
     done
     if [[ $n -eq 0 ]]; then r_na "Chrome: perfis" "nunca aberto (o perfil novo já nasce com o tema)"
-    elif [[ $m -eq $n ]]; then r_ok "Chrome: perfis" "$m de $n com tema GTK e abas na barra de título"
+    elif [[ $m -eq $n ]]; then r_ok "Chrome: perfis" "$m de $n com tema GTK e $frame_txt"
     else r_warn "Chrome: perfis" "$m de $n · feche o Chrome e rode scripts/apply-app-profiles.sh --only chrome"; fi
 else
     r_na "Google Chrome" "não instalado"
+fi
+web=() bad=0
+for f in "${XDG_DATA_HOME:-$HOME/.local/share}"/applications/b1n-webapp-*.desktop; do
+    [[ -f "$f" ]] || continue
+    web+=("$(sed -n 's/^Name=//p' "$f" | head -1)")
+    ex="$(sed -n 's/^Exec="\([^"]*\)".*/\1/p' "$f")"
+    [[ -x "$ex" ]] || bad=1
+done
+if [[ ${#web[@]} -eq 0 ]]; then
+    r_warn "Apps web" "nenhum · scripts/webapps.sh (ChatGPT, Claude, Outlook e Teams)"
+elif [[ $bad -eq 1 ]]; then
+    r_warn "Apps web" "o navegador dos atalhos sumiu · rode scripts/webapps.sh de novo"
+else
+    r_ok "Apps web" "$(IFS=,; echo "${web[*]}" | sed 's/,/, /g')"
 fi
 
 # ----------------------------------------------------------- aplicativos ---

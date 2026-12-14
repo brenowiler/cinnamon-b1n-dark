@@ -6,17 +6,25 @@
 #                             disco. Para aqui se algo impedir a instalação.
 #   Fase 1  Sistema e apps    apt update/full-upgrade, pacotes base, Flatpak,
 #                             aplicativos, políticas dos navegadores, login
-#   Fase 2  Tema              GTK, fontes, ícones, Qt, Flatpak, GNOME Shell
+#   Fase 2  Apps web          ChatGPT, Claude e Outlook/Teams de cada empresa
+#                             no Chrome, com a moldura do sistema (webapps.sh)
+#   Fase 3  Tema              GTK, fontes, ícones, Qt, Flatpak, GNOME Shell
 #                             ou Cinnamon (moldura do Muffin, painel, terminal)
-#   Fase 3  Perfis dos apps   Firefox, Chrome, VS Code, Flameshot…
-#   Fase 4  Conferência       verify.sh: cada item com OK / AVISO / FALHA
+#   Fase 4  Perfis dos apps   Firefox, Chrome, VS Code, Flameshot…
+#   Fase 5  Conferência       verify.sh: cada item com OK / AVISO / FALHA
+#
+# Por padrão entram as versões que seguem o tema e a moldura do sistema
+# (Dissent, Spot e apps web); as versões Electron entram com --with.
 #
 # Uma fase que falha não impede as seguintes (exceto a 0). No fim aparece o
 # resumo por fase e o caminho do log com toda a saída.
 #
 # Uso: scripts/full-install.sh [opções]   (ou: ./b1n-dark-installer --full)
 #   --skip-apps        pula a fase 1 (só tema e perfis)
-#   --skip LISTA       pula estas etapas da fase 1 (ex.: spotify,hoptodesk)
+#   --skip LISTA       pula estas etapas da fase 1 (ex.: spot,hoptodesk)
+#   --with LISTA       inclui versões Electron (discord,teams,spotify,chatgpt,claude)
+#   --contas LISTA     empresas do Microsoft 365 (padrão: Teknisa,Sodexo)
+#   --sem-webapps      pula a fase 2
 #   --no-upgrade       não roda apt full-upgrade
 #   --layout MODO      mac (padrão) ou keep
 #   --icons TEMA       kora (padrão), kora-grey, nordzy-teal, nordzy ou papirus
@@ -30,18 +38,21 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 ROOT="$B1N_PROJECT_ROOT"
 B1N_ARGS=("$@")
-DO_APPS=1 SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=kora YES=0 FORCE=0
+DO_APPS=1 DO_WEB=1 WITH="" CONTAS="" SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=kora YES=0 FORCE=0
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --skip-apps)  DO_APPS=0 ;;
         --skip)       SKIP="${2:?informe a lista}"; shift ;;
+        --with)       WITH="${2:?informe a lista}"; shift ;;
+        --contas)     CONTAS="${2:?informe a lista}"; shift ;;
+        --sem-webapps) DO_WEB=0 ;;
         --no-upgrade) NO_UPGRADE=1 ;;
         --layout)     LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --icons)      ICONS="${2:?informe o tema}"; shift ;;
         --yes|-y)     YES=1 ;;
         --force)      FORCE=1 ;;
-        -h|--help)    sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)    awk 'NR > 2 && /^# ====/ { exit } NR > 2' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1 (veja --help)" ;;
     esac
     shift
@@ -137,17 +148,22 @@ preflight() {
 plan() {
     step "Plano"
     if [[ $DO_APPS -eq 1 ]]; then
-        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, tela de login${SKIP:+ (pulando: $SKIP)}"
+        echo "  1. Sistema e apps: apt$([[ $NO_UPGRADE -eq 1 ]] || echo ' + full-upgrade'), base, Flatpak, aplicativos, navegadores, tela de login${WITH:+ (com: $WITH)}${SKIP:+ (pulando: $SKIP)}"
     else
         echo "  1. Sistema e apps: pulada (--skip-apps)"
     fi
-    if [[ "$(b1n_desktop)" == cinnamon ]]; then
-        echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, Cinnamon (moldura reta do Muffin, painel, terminal)"
+    if [[ $DO_WEB -eq 1 ]]; then
+        echo "  2. Apps web: ChatGPT, Claude, Outlook e Teams de ${CONTAS:-Teknisa,Sodexo} (moldura do sistema)"
     else
-        echo "  2. Tema: GTK, fontes, ícones ($ICONS), Qt, GNOME Shell, layout $LAYOUT"
+        echo "  2. Apps web: pulada (--sem-webapps)"
     fi
-    echo "  3. Perfis: Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver"
-    echo "  4. Conferência"
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then
+        echo "  3. Tema: GTK, fontes, ícones ($ICONS), Qt, Cinnamon (moldura reta do Muffin, painel, terminal)"
+    else
+        echo "  3. Tema: GTK, fontes, ícones ($ICONS), Qt, GNOME Shell, layout $LAYOUT"
+    fi
+    echo "  4. Perfis: Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver"
+    echo "  5. Conferência"
     echo "  Log completo: $B1N_LOG_FILE"
     if [[ $YES -eq 0 && -t 0 ]]; then
         local ans
@@ -165,19 +181,23 @@ if ! preflight; then
 fi
 plan
 
-# ------------------------------------------------------------- fases 1–4 ---
+# ------------------------------------------------------------- fases 1–5 ---
 apps_args=(--target-user "${USER:-$(id -un)}")
 [[ $NO_UPGRADE -eq 1 ]] && apps_args+=(--no-upgrade)
 [[ -n "$SKIP" ]] && apps_args+=(--skip "$SKIP")
+[[ -n "$WITH" ]] && apps_args+=(--with "$WITH")
+web_args=()
+[[ -n "$CONTAS" ]] && web_args+=(--contas "$CONTAS")
 
 if [[ $DO_APPS -eq 1 ]]; then
     phase 1 "Sistema e aplicativos" sudo env B1N_DESKTOP="$(b1n_desktop)" B1N_LOG_FILE="$B1N_LOG_FILE" B1N_COLOR="${B1N_COLOR:-}" \
         bash "$ROOT/scripts/setup-apps.sh" "${apps_args[@]}"
     hash -r   # comandos recém-instalados (gnome-extensions, flatpak…)
 fi
-phase 2 "Tema" bash "$ROOT/scripts/install.sh" --no-root --no-profiles --layout "$LAYOUT" --icons "$ICONS"
-phase 3 "Perfis dos apps" bash "$ROOT/scripts/apply-app-profiles.sh"
-phase 4 "Conferência" bash "$ROOT/scripts/verify.sh"
+[[ $DO_WEB -eq 1 ]] && phase 2 "Apps web" bash "$ROOT/scripts/webapps.sh" "${web_args[@]}"
+phase 3 "Tema" bash "$ROOT/scripts/install.sh" --no-root --no-profiles --layout "$LAYOUT" --icons "$ICONS"
+phase 4 "Perfis dos apps" bash "$ROOT/scripts/apply-app-profiles.sh"
+phase 5 "Conferência" bash "$ROOT/scripts/verify.sh"
 
 # ----------------------------------------------------------------- resumo ---
 printf '\n%s%s════ Resumo da instalação completa ════%s\n' "$_c_bold" "$_c_cyan" "$_c_off"

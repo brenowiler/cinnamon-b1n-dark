@@ -13,8 +13,12 @@
 #        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io),
 #                              claude-desktop (Anthropic)
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
-#        Flathub               Discord, Teams for Linux, Whatsie, Spotify,
-#                              Telegram, OBS Studio
+#        Flathub               Dissent (Discord em GTK4), Spot (Spotify em GTK4),
+#                              Whatsie, Telegram, OBS Studio
+#      Versões nativas são o padrão: seguem o tema e a moldura do sistema. As
+#      versões Electron (discord, spotify, teams, chatgpt, claude), que
+#      desenham a própria barra, só entram com --with ou --only. ChatGPT,
+#      Claude, Outlook e Teams viram apps web (scripts/webapps.sh, sem root).
 #   4. Navegadores: Firefox e Chrome seguem o tema do sistema (políticas)
 #   5. Tela de login: GDM (GNOME) ou LightDM (Cinnamon) escura, com as fontes b1n
 #   6. Energia: fechar a tampa do notebook não suspende nem desliga a tela
@@ -27,13 +31,14 @@
 #   --target-user NOME   usuário que entra no grupo wireshark (padrão: $SUDO_USER)
 #   --no-upgrade         pula o apt full-upgrade
 #   --only LISTA         executa só estas etapas (vírgula)
+#   --with LISTA         inclui etapas opcionais (Electron) na instalação padrão
 #   --skip LISTA         pula estas etapas (vírgula)
 #   --remove LISTA       remove estes aplicativos (vírgula) em vez de instalar
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
-#         dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt
-#         claude browsers login power
+#         dbeaver hoptodesk dissent whatsie spot telegram obs browsers login power
+#         opcionais (Electron): discord teams spotify chatgpt claude
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
 #         power (tampa fechada não suspende: systemd-logind)
@@ -45,7 +50,11 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk dissent discord teams whatsie spot spotify telegram obs chatgpt claude browsers login power)
+# Versões Electron: desenham a própria barra de título (cantos e botões
+# próprios). Ficam fora da instalação padrão; entram com --with ou --only.
+OPTIONAL_STEPS=" discord teams spotify chatgpt claude "
+WITH=""
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
 ONLY=""
@@ -53,7 +62,7 @@ SKIP=""
 REMOVE=""
 HOPTODESK_DEB_URL="${HOPTODESK_DEB_URL:-https://www.hoptodesk.com/hoptodesk.deb}"
 
-usage() { sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { awk 'NR > 2 && /^# ====/ { exit } NR > 2' "$0" | sed 's/^# \{0,1\}//'; }
 
 ORIG_ARGS=("$@")
 while [[ $# -gt 0 ]]; do
@@ -62,6 +71,7 @@ while [[ $# -gt 0 ]]; do
         --no-upgrade)  DO_UPGRADE=0 ;;
         --only)        ONLY=",${2:?},"; shift ;;
         --skip)        SKIP=",${2:?},"; shift ;;
+        --with)        WITH=",${2:?},"; shift ;;
         --remove)      REMOVE="${2:?}"; shift ;;
         --list)        printf '%s\n' "${ALL_STEPS[@]}"; exit 0 ;;
         -h|--help)     usage; exit 0 ;;
@@ -92,6 +102,7 @@ APT_PROBLEMS="$WORKDIR/apt-problems"   # repositórios que falharam no apt updat
 want() {
     local s="$1"
     [[ -n "$ONLY" && "$ONLY" != *",$s,"* ]] && return 1
+    [[ -z "$ONLY" && "$OPTIONAL_STEPS" == *" $s "* && "$WITH" != *",$s,"* ]] && return 1
     [[ -n "$SKIP" && "$SKIP" == *",$s,"* ]] && return 1
     return 0
 }
@@ -192,7 +203,14 @@ flatpak_app() {
 # primeiro comando que falha encerra a etapa e fica registrado no log.
 run_step() {
     local name="$1" rc t0=$SECONDS
-    want "$name" || { RESULT[$name]="pulado"; return 0; }
+    if ! want "$name"; then
+        if [[ "$OPTIONAL_STEPS" == *" $name "* && -z "$ONLY" && "$SKIP" != *",$name,"* ]]; then
+            RESULT[$name]="opcional"
+        else
+            RESULT[$name]="pulado"
+        fi
+        return 0
+    fi
     step "Etapa: $name"
     rm -f "$WORKDIR/result"
     set +e
@@ -366,6 +384,11 @@ step_hoptodesk() {
     fi
 }
 
+# Dissent (antigo gtkcord4): cliente do Discord em GTK4/libadwaita, segue o
+# tema inteiro. Não oficial e sem chamadas de voz/vídeo.
+step_dissent() { flatpak_app so.libdb.dissent; }
+# Spot: cliente do Spotify em GTK4/libadwaita (exige conta Premium).
+step_spot()    { flatpak_app dev.alextren.Spot; }
 step_discord() { flatpak_app com.discordapp.Discord; }
 step_teams()   { flatpak_app com.github.IsmaelMartinez.teams_for_linux; }
 step_whatsie() { flatpak_app com.ktechpit.whatsie; }
@@ -380,6 +403,8 @@ step_telegram() {
         ok "Telegram já instalado fora do Flathub; mantido"; return 0
     fi
     flatpak_app org.telegram.desktop
+    # A opção fica nas configurações do próprio Telegram (arquivo binário):
+    log "  Telegram: para a moldura reta do sistema, ative em Configurações › Avançado › \"Usar moldura de janela do sistema\""
 }
 
 # OBS Studio: o Flathub é a distribuição Linux oficial recomendada pelo projeto
@@ -635,6 +660,8 @@ remove_app() {
             if have flatpak && flatpak info --system com.hoptodesk.HopToDesk >/dev/null 2>&1; then
                 flatpak uninstall --system -y --noninteractive com.hoptodesk.HopToDesk
             fi ;;
+        dissent)   flatpak uninstall --system -y --noninteractive so.libdb.dissent ;;
+        spot)      flatpak uninstall --system -y --noninteractive dev.alextren.Spot ;;
         discord)   flatpak uninstall --system -y --noninteractive com.discordapp.Discord ;;
         teams)     flatpak uninstall --system -y --noninteractive com.github.IsmaelMartinez.teams_for_linux ;;
         whatsie)   flatpak uninstall --system -y --noninteractive com.ktechpit.whatsie ;;

@@ -85,6 +85,10 @@ dump_log() { # arquivo
     journalctl --user -b --since "-1h" --no-pager 2>/dev/null | grep -iE 'gnome-shell|JS ERROR|extension' | tail -n 150 \
         || echo "(journal indisponível)"
 
+    title "Apps web e Flatpaks"
+    bash "$ROOT/scripts/webapps.sh" --list 2>/dev/null || echo "(nenhum app web)"
+    flatpak list --app --columns=application,version 2>/dev/null || echo "(flatpak ausente)"
+
     title "Repositórios APT configurados"
     ls -1 /etc/apt/sources.list.d/ 2>/dev/null
     title "Pacotes relevantes"

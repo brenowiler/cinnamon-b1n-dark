@@ -208,13 +208,47 @@
       "removable": true
     },
     {
+      "id": "webapps",
+      "kind": "user",
+      "category": "internet",
+      "name": "Apps web",
+      "monogram": "Wa",
+      "summary": "ChatGPT, Claude, Outlook e Teams de cada empresa",
+      "description": "Apps web no Chrome, cada um em janela própria com a moldura reta do sistema: ChatGPT, Claude e o Outlook e o Teams de cada empresa do Microsoft 365 (Teknisa e Sodexo; outras com scripts/webapps.sh --contas). Cada app tem a própria pasta de dados, então as contas não se misturam e o painel mostra o ícone certo, com a inicial da empresa. Remover tira os atalhos e mantém os logins.",
+      "method": "Chrome (--app)",
+      "check": {
+        "file": "~/.local/share/applications/b1n-webapp-chatgpt.desktop"
+      },
+      "requires": [
+        "chrome"
+      ],
+      "removable": true
+    },
+    {
+      "id": "dissent",
+      "kind": "root",
+      "category": "internet",
+      "name": "Dissent",
+      "monogram": "Ds",
+      "summary": "Discord em GTK4, com o tema do sistema",
+      "description": "Cliente do Discord em GTK4/libadwaita (antigo gtkcord4), pelo Flathub: segue o tema b1n inteiro, com a moldura reta, as cores e as fontes do sistema. Cliente não oficial e sem chamadas de voz ou vídeo; para isso, use o Discord oficial (opcional) ou o navegador.",
+      "method": "Flathub",
+      "check": {
+        "flatpak": "so.libdb.dissent"
+      },
+      "requires": [
+        "flatpak"
+      ],
+      "removable": true
+    },
+    {
       "id": "discord",
       "kind": "root",
       "category": "internet",
       "name": "Discord",
       "monogram": "Dc",
       "summary": "Voz, vídeo e chat",
-      "description": "Versão do Flathub, que se atualiza sozinha (o .deb oficial não tem repositório).",
+      "description": "Versão do Flathub, que se atualiza sozinha (o .deb oficial não tem repositório). Versão Electron: desenha a própria barra de título (cantos e botões próprios). Opcional: o padrão é o Dissent.",
       "method": "Flathub",
       "check": {
         "flatpak": "com.discordapp.Discord"
@@ -222,7 +256,8 @@
       "requires": [
         "flatpak"
       ],
-      "removable": true
+      "removable": true,
+      "optional": true
     },
     {
       "id": "teams",
@@ -231,7 +266,7 @@
       "name": "Teams for Linux",
       "monogram": "Tm",
       "summary": "Microsoft Teams: reuniões, chat e chamadas",
-      "description": "Cliente não oficial do Microsoft Teams para Linux (projeto de código aberto, sem vínculo com a Microsoft), pelo Flathub. Atualiza sozinho.",
+      "description": "Cliente não oficial do Microsoft Teams para Linux (projeto de código aberto, sem vínculo com a Microsoft), pelo Flathub. Atualiza sozinho. Versão Electron. Opcional: o padrão são os apps web Teams por empresa, com a moldura do sistema.",
       "method": "Flathub",
       "check": {
         "flatpak": "com.github.IsmaelMartinez.teams_for_linux"
@@ -239,7 +274,8 @@
       "requires": [
         "flatpak"
       ],
-      "removable": true
+      "removable": true,
+      "optional": true
     },
     {
       "id": "whatsie",
@@ -372,13 +408,30 @@
       "removable": true
     },
     {
+      "id": "spot",
+      "kind": "root",
+      "category": "midia",
+      "name": "Spot",
+      "monogram": "Sp",
+      "summary": "Spotify em GTK4, com o tema do sistema",
+      "description": "Cliente do Spotify em GTK4/libadwaita, pelo Flathub: segue o tema b1n inteiro. Exige conta Premium e usa uma API não oficial, então pode parar de funcionar quando o Spotify muda algo; nesse caso, use o Spotify oficial (opcional).",
+      "method": "Flathub",
+      "check": {
+        "flatpak": "dev.alextren.Spot"
+      },
+      "requires": [
+        "flatpak"
+      ],
+      "removable": true
+    },
+    {
       "id": "spotify",
       "kind": "root",
       "category": "midia",
       "name": "Spotify",
       "monogram": "Sp",
       "summary": "Streaming de música",
-      "description": "Versão do Flathub, que evita a rotação de chaves do repositório APT do Spotify.",
+      "description": "Versão do Flathub, que evita a rotação de chaves do repositório APT do Spotify. Versão Electron: desenha a própria barra de título. Opcional: o padrão é o Spot.",
       "method": "Flathub",
       "check": {
         "flatpak": "com.spotify.Client"
@@ -386,7 +439,8 @@
       "requires": [
         "flatpak"
       ],
-      "removable": true
+      "removable": true,
+      "optional": true
     },
     {
       "id": "obs",
@@ -433,7 +487,7 @@
       "name": "ChatGPT",
       "monogram": "Gp",
       "summary": "App oficial da OpenAI (prévia para Linux)",
-      "description": "Pacote .deb oficial da OpenAI, que registra o próprio repositório e passa a atualizar pelo apt. Suporte oficial: Debian 13+ e Ubuntu 24.04+, amd64 e arm64. O .deb é validado antes de instalar.",
+      "description": "Pacote .deb oficial da OpenAI, que registra o próprio repositório e passa a atualizar pelo apt. Suporte oficial: Debian 13+ e Ubuntu 24.04+, amd64 e arm64. O .deb é validado antes de instalar. Versão Electron: desenha a própria barra de título. Opcional: o padrão é o app web ChatGPT, com a moldura do sistema.",
       "method": ".deb oficial",
       "check": {
         "deb": "chatgpt"
@@ -441,7 +495,8 @@
       "requires": [
         "base"
       ],
-      "removable": true
+      "removable": true,
+      "optional": true
     },
     {
       "id": "claude",
@@ -450,7 +505,7 @@
       "name": "Claude",
       "monogram": "Cl",
       "summary": "App oficial da Anthropic (beta para Linux)",
-      "description": "Repositório apt oficial da Anthropic (downloads.claude.ai), com a chave conferida pela impressão digital publicada na documentação. Atualiza pelo apt. Suporte: Ubuntu 22.04+ e Debian 12+, amd64 e arm64.",
+      "description": "Repositório apt oficial da Anthropic (downloads.claude.ai), com a chave conferida pela impressão digital publicada na documentação. Atualiza pelo apt. Suporte: Ubuntu 22.04+ e Debian 12+, amd64 e arm64. Versão Electron: desenha a própria barra de título. Opcional: o padrão é o app web Claude, com a moldura do sistema.",
       "method": "repo Anthropic",
       "check": {
         "deb": "claude-desktop"
@@ -458,7 +513,8 @@
       "requires": [
         "base"
       ],
-      "removable": true
+      "removable": true,
+      "optional": true
     }
   ]
 }

@@ -77,7 +77,8 @@ git clone https://github.com/brenowiler/cinnamon-b1n-dark.git
 cd cinnamon-b1n-dark && ./b1n-dark-installer --full
 ```
 
-São as mesmas fases do GNOME (sistema e aplicativos, tema, perfis dos apps e conferência). A tela de
+São as mesmas fases do GNOME (sistema e aplicativos, apps web, tema, perfis dos apps e conferência),
+com as [versões nativas](#versões-nativas-todas-as-janelas-com-a-mesma-moldura) dos apps por padrão. A tela de
 login (LightDM com o `lightdm-gtk-greeter`) fica escura, com o fundo Europa. Só o visual, sem os aplicativos:
 `./b1n-dark-installer --theme`. Para forçar um desktop: `./scripts/install.sh --desktop cinnamon`.
 
@@ -121,6 +122,51 @@ Só a parte do Cinnamon, ou desfazê-la (as árvores `/org/cinnamon/`, terminal 
 > Testado num Cinnamon 6.0 real em Xvfb (capturas acima; o fundo cinza é do teste). O Debian 13 traz
 > o Cinnamon 6.4, da mesma geração: a moldura continua vindo do CSS do tema GTK.
 
+## Versões nativas: todas as janelas com a mesma moldura
+
+Apps Electron que desenham a própria barra de título (Discord, Spotify, ChatGPT, Claude) ficam com
+cantos, botões e contorno próprios, e nenhum tema muda isso. Por isso a instalação padrão usa versões
+que seguem o tema e a moldura do sistema:
+
+| Em vez de (Electron) | Padrão | Como fica |
+|---|---|---|
+| Discord | **Dissent** (Flathub `so.libdb.dissent`), GTK4/libadwaita | tema b1n inteiro: moldura, cores e fontes. Cliente não oficial, sem chamadas de voz/vídeo |
+| Spotify | **Spot** (Flathub `dev.alextren.Spot`), GTK4/libadwaita | tema b1n inteiro. Exige Premium e usa API não oficial: pode parar quando o Spotify muda algo |
+| ChatGPT e Claude (`.deb`) | **apps web** ChatGPT e Claude | janela própria no Chrome, com a moldura do sistema; o conteúdo é o site |
+| Teams for Linux | **apps web Outlook e Teams de cada empresa** (Teknisa e Sodexo) | idem, cada empresa com a inicial no ícone |
+
+Telegram (Qt) e Whatsie (Qt) já não são Electron e ficam. O Telegram só precisa de um clique, que não
+dá para automatizar (a opção fica num arquivo binário dele): **Configurações › Avançado › Usar moldura
+de janela do sistema**.
+
+**Apps web** (`scripts/webapps.sh`, fase 2 da instalação completa): cada um abre no Chrome em janela
+sem abas, com a barra do sistema, e tem a própria pasta de dados em `~/.local/share/b1n-dark/webapps/`.
+As contas nunca se misturam (nem com o seu Chrome pessoal) e cada janela tem uma classe própria, então
+o painel e a dock mostram o ícone certo: o Chrome sozinho daria a mesma identificação ao "Teams" das
+duas empresas. Na primeira vez, entre com a conta de cada app (o Outlook e o Teams da mesma empresa
+pedem login cada um).
+
+```bash
+./scripts/webapps.sh --contas "Teknisa,Sodexo,Outra"
+```
+
+```bash
+./scripts/webapps.sh --remove
+```
+
+`--remove` tira atalhos e ícones e mantém os logins; `--purge` apaga também as pastas de dados.
+
+As versões Electron continuam disponíveis, só não entram sozinhas: na Central (marcadas como
+opcionais) ou na linha de comando:
+
+```bash
+./b1n-dark-installer --full --with discord,spotify
+```
+
+```bash
+sudo ./scripts/setup-apps.sh --only claude,chatgpt --no-upgrade
+```
+
 ## Instalação completa em fases
 
 `./b1n-dark-installer --full` (o mesmo que `scripts/full-install.sh`):
@@ -129,9 +175,10 @@ Só a parte do Cinnamon, ou desfazê-la (as árvores `/org/cinnamon/`, terminal 
 |---|---|---|
 | 0 · Pré-verificação | Debian 13, sessão GNOME rodando (dconf respondendo), `python3`, Dash to Dock, espaço em disco, acesso a deb.debian.org e ao Flathub, `sudo` (pede a senha aqui, uma vez) | **para antes de mudar qualquer coisa** e diz o que resolver |
 | 1 · Sistema e aplicativos | conserta instalações interrompidas do dpkg, `apt update` + `full-upgrade`, pacotes base, fontes e extensões do GNOME, Flatpak + Flathub, aplicativos, políticas dos navegadores, tela de login (GDM) | cada etapa é isolada: a que falha para no primeiro erro (o comando e a linha vão para o log) e as outras continuam |
-| 2 · Tema | GTK, fontes, ícones, Qt, Flatpak e o GNOME (tema do Shell, dock, terminal, fundo, energia, toque) | um erro no GNOME não impede o resto |
-| 3 · Perfis dos apps | Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver | apps não instalados são pulados |
-| 4 · Conferência | `verify.sh`: cada item com OK / AVISO / FALHA e o comando para corrigir | — |
+| 2 · Apps web | ChatGPT, Claude e Outlook/Teams de cada empresa no Chrome, com a moldura do sistema ([detalhes](#versões-nativas-todas-as-janelas-com-a-mesma-moldura)) | sem Chrome, a fase avisa e o resto segue |
+| 3 · Tema | GTK, fontes, ícones, Qt, Flatpak e o GNOME ou o Cinnamon (tema, dock ou painel, terminal, fundo, energia, toque) | um erro no GNOME não impede o resto |
+| 4 · Perfis dos apps | Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver | apps não instalados são pulados |
+| 5 · Conferência | `verify.sh`: cada item com OK / AVISO / FALHA e o comando para corrigir | — |
 
 No fim aparece o resumo por fase, com o tempo de cada uma e o caminho do log. Rodar de novo é seguro:
 o instalador refaz só o que falta.
@@ -139,7 +186,10 @@ o instalador refaz só o que falta.
 | Opção | Efeito |
 |---|---|
 | `--skip-apps` | pula a fase 1 (só tema e perfis) |
-| `--skip LISTA` | pula etapas da fase 1, ex.: `--skip spotify,hoptodesk` |
+| `--skip LISTA` | pula etapas da fase 1, ex.: `--skip spot,hoptodesk` |
+| `--with LISTA` | inclui versões Electron: `discord`, `teams`, `spotify`, `chatgpt`, `claude` |
+| `--contas LISTA` | empresas do Microsoft 365 dos apps web (padrão: `Teknisa,Sodexo`) |
+| `--sem-webapps` | pula a fase 2 |
 | `--no-upgrade` | não roda o `apt full-upgrade` |
 | `--layout mac\|keep` · `--icons TEMA` | repassadas ao tema |
 | `--yes` | não pede confirmação do plano |
@@ -258,7 +308,8 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   quadrado, ícones de 36 px juntos e pontos branco-gelo nos apps abertos. Ela se esconde quando uma janela
   encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark`, porque o GNOME dá prioridade
   ao CSS das extensões sobre o tema do Shell. Recebe os apps instalados que existirem: Arquivos,
-  Chrome/Firefox, terminal, VS Code, Telegram, Discord, Teams, Spotify, OBS, DBeaver e Configurações.
+  Chrome/Firefox, terminal, VS Code, Telegram, Dissent, Teams e Outlook de cada empresa, Whatsie,
+  ChatGPT, Claude, Spot, OBS, DBeaver e Configurações (ou as versões Electron, se instaladas).
 - **Áreas de trabalho no jeito do Omarchy**: 5 áreas fixas, com os números **1 2 3 4 5** no canto
   esquerdo da barra (no lugar do botão Atividades). A área atual fica destacada em branco-gelo, as que
   têm janelas ficam acesas e as vazias, apagadas. Clique num número para ir até a área; a rodinha do
@@ -275,7 +326,7 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   No GNOME, `Super+1…9` abria os apps da dock; esses atalhos são desligados para dar lugar às áreas.
   Para outra quantidade (1 a 9): `B1N_WORKSPACES=7 ./scripts/apply-gnome.sh`. O indicador mora na
   extensão `b1n-dark@b1n-dark`; desligá-la devolve o botão Atividades.
-- **Bandeja** (AppIndicator) na barra, para Discord, Telegram, Spotify e afins.
+- **Bandeja** (AppIndicator) na barra, para Telegram, Whatsie e afins.
 - As árvores do dconf tocadas (`/org/gnome/desktop/`, `shell`, `mutter`, energia, terminal, Nautilus)
   ficam no backup e voltam com `--restore` ou `uninstall.sh`.
 
@@ -289,7 +340,7 @@ sudo ./scripts/setup-apps.sh --list
 ```
 
 ```bash
-sudo ./scripts/setup-apps.sh --skip hoptodesk,spotify
+sudo ./scripts/setup-apps.sh --skip hoptodesk,spot
 ```
 
 ```bash
@@ -297,7 +348,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 ```
 
 ```bash
-sudo ./scripts/setup-apps.sh --remove discord,spotify
+sudo ./scripts/setup-apps.sh --remove dissent,spot
 ```
 
 Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams whatsie spotify telegram obs chatgpt claude browsers login power`.
@@ -379,9 +430,10 @@ estado anterior. `--keep-gnome` mantém o visual do GNOME e reverte o resto. **O
 ```
 b1n-dark-installer                   lançador (Central, --full, --theme, --uninstall)
 installer/                           Central b1n (Python + GTK 3), catálogo e estilo
-themes/b1n-dark/                     tema GTK 3/4 + GNOME Shell
-├── gtk-3.0/ · gtk-4.0/              apps GTK, Flatpak e libadwaita
-└── gnome-shell/gnome-shell.css      barra suspensa, calendário, menu do sistema, visão geral
+themes/b1n-dark/                     tema GTK 3/4 + GNOME Shell + Cinnamon
+├── gtk-3.0/ · gtk-4.0/              apps GTK, Flatpak, libadwaita e a moldura do Muffin
+├── gnome-shell/gnome-shell.css      barra suspensa, calendário, menu do sistema, visão geral
+└── cinnamon/cinnamon.css            painel, menus e diálogos do Cinnamon
 gnome/
 ├── extension/b1n-dark@b1n-dark/     extensão só de CSS: dock quadrada e translúcida
 └── wallpaper/                       Europa (3840×2160 e 1920×1080)
@@ -395,10 +447,11 @@ configs/
                                      userChrome.css) e Chrome (initial_preferences)
 scripts/
 ├── full-install.sh                  instalação completa em fases (--full)
-├── install.sh · uninstall.sh · apply-gnome.sh · setup-apps.sh · apply-app-profiles.sh
+├── install.sh · uninstall.sh · apply-gnome.sh · apply-cinnamon.sh · setup-apps.sh · apply-app-profiles.sh
+├── webapps.sh                       apps web (ChatGPT, Claude, Outlook e Teams por empresa)
 ├── verify.sh · report.sh            conferência (--check) e relatório de diagnóstico (--report)
 ├── build-dist.sh                    gera o .deb e o .run em dist/
-└── lib/common.sh · lib/profile_tools.py
+└── lib/common.sh · lib/profile_tools.py · lib/webapp_icon.py
 tools/                               geradores (botões GTK, papel de parede)
 docs/app-overrides.md                Chrome, VS Code, Discord, Spotify, DBeaver…
 ```
@@ -481,13 +534,15 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | Qt (`.deb`): qBittorrent, Wireshark, Flameshot | `qt5ct`/`qt6ct` com a paleta b1n (21 papéis), fontes b1n e QSS de cantos retos; `QT_QPA_PLATFORMTHEME=qt5ct` em `~/.config/environment.d` |
 | GTK 3/4 (`.deb`) | tema `b1n-dark` pelo GSettings do GNOME, `settings.ini` + `gtk.css` |
 | libadwaita | `~/.config/gtk-4.0/gtk.css` (cores nomeadas) e `color-scheme=prefer-dark` |
-| Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark`. Teams for Linux e Whatsie rodam em X11 (XWayland) para o GNOME desenhar a moldura reta do b1n; Discord e Telegram desenham a própria barra arredondada mesmo em X11, e o OBS fica em Wayland para não perder a captura de tela |
+| Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark`. Dissent e Spot (GTK4/libadwaita) seguem o tema inteiro. Teams for Linux e Whatsie rodam em X11 (XWayland) para o GNOME desenhar a moldura reta do b1n; Discord e Telegram desenham a própria barra arredondada mesmo em X11 (no Telegram, a opção "Usar moldura de janela do sistema" resolve), e o OBS fica em Wayland para não perder a captura de tela |
 | Firefox | tema "Sistema" com as cores do GTK b1n-dark, abas na barra de título (no Cinnamon, barra do sistema), cantos retos ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
 | Chrome / Chromium | tema GTK com as cores do b1n-dark e abas na barra de título (no Cinnamon, barra do sistema) ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
-| Electron (VS Code, Discord, Teams, ChatGPT, Claude) | barra de título do sistema quando o app a usa (o perfil do VS Code já ativa); ajustes em [`docs/app-overrides.md`](docs/app-overrides.md) |
+| Apps web (ChatGPT, Claude, Outlook, Teams) | Chrome em janela própria com a barra do sistema e o tema GTK ([detalhes](#versões-nativas-todas-as-janelas-com-a-mesma-moldura)) |
+| Electron (VS Code; opcionais: Discord, Teams, Spotify, ChatGPT, Claude) | barra de título do sistema quando o app a usa (o perfil do VS Code já ativa); ajustes em [`docs/app-overrides.md`](docs/app-overrides.md) |
 
 > Apps Electron que desenham a própria barra de título (Discord, Spotify, ChatGPT, Claude) mantêm os
-> botões deles: o sistema não consegue trocá-los.
+> botões deles: o sistema não consegue trocá-los. Por isso são opcionais e o padrão são as versões
+> nativas ou web.
 
 ## Aplicativos e método de instalação
 
@@ -500,14 +555,17 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | Visual Studio Code | repositório oficial Microsoft | `vscode.sources` + `/usr/share/keyrings/microsoft.gpg`, os mesmos caminhos da documentação da Microsoft |
 | DBeaver CE | repositório oficial `dbeaver.io` | atualiza pelo `apt`. O JRE vem embutido no pacote |
 | HopToDesk | `.deb` oficial, com fallback para o Flathub | o arquivo é validado com `dpkg-deb` antes da instalação |
-| Discord | Flathub (`com.discordapp.Discord`) | o `.deb` oficial não tem repositório e não se atualiza sozinho |
-| [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) | Flathub | cliente não oficial do Microsoft Teams, de código aberto |
+| Dissent | Flathub (`so.libdb.dissent`) | Discord em GTK4/libadwaita, segue o tema e a moldura do sistema |
+| Apps web: ChatGPT, Claude, Outlook e Teams de cada empresa | Chrome (`--app`), sem root (`scripts/webapps.sh`) | moldura do sistema, uma pasta de dados por app, ícone com a inicial da empresa |
+| Discord *(opcional)* | Flathub (`com.discordapp.Discord`) | o `.deb` oficial não tem repositório e não se atualiza sozinho |
+| [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) *(opcional)* | Flathub | cliente não oficial do Microsoft Teams, de código aberto |
 | Whatsie | Flathub (`com.ktechpit.whatsie`) | distribuição oficial do projeto |
-| Spotify | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
+| Spot | Flathub (`dev.alextren.Spot`) | Spotify em GTK4/libadwaita (Premium), segue o tema e a moldura do sistema |
+| Spotify *(opcional)* | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
 | Telegram | Flathub (`org.telegram.desktop`) | atualiza sozinho |
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos |
-| ChatGPT | `.deb` oficial da OpenAI | registra o repositório da OpenAI e passa a atualizar pelo `apt`. amd64/arm64 |
-| Claude | repositório APT oficial da Anthropic | chave verificada pela impressão digital antes de ser gravada. amd64/arm64 |
+| ChatGPT *(opcional)* | `.deb` oficial da OpenAI | registra o repositório da OpenAI e passa a atualizar pelo `apt`. amd64/arm64 |
+| Claude *(opcional)* | repositório APT oficial da Anthropic | chave verificada pela impressão digital antes de ser gravada. amd64/arm64 |
 | git, curl, wget, gh, whois | APT (etapa `cli`) | ferramentas de linha de comando |
 
 ## Requisitos

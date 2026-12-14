@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# b1n dark — apps web no lugar das versões Electron, com a moldura do sistema.
+#
+#   ChatGPT                    chatgpt.com
+#   Claude                     claude.ai
+#   Outlook <empresa>          outlook.office.com/mail   (uma por conta 365)
+#   Teams <empresa>            teams.cloud.microsoft     (uma por conta 365)
+#
+# Cada app abre no Chrome (ou Chromium) em janela própria, sem abas, com a
+# barra de título do sistema: o Muffin/Mutter desenha a mesma moldura reta
+# de 1 px das outras janelas. Cada um tem a própria pasta de dados
+# (~/.local/share/b1n-dark/webapps/<app>), então:
+#   • as contas nunca se misturam (nem com o seu Chrome pessoal);
+#   • cada janela tem uma classe própria e o painel/dock mostra o ícone certo
+#     (o Chrome dá a mesma identificação a dois "Teams" de perfis diferentes).
+# Os ícones vêm do tema de ícones (Papirus) com a inicial da empresa no canto.
+#
+# Uso: scripts/webapps.sh [opções]
+#   --contas LISTA   empresas do Microsoft 365 (vírgula; padrão: Teknisa,Sodexo)
+#   --sem-ia         não cria ChatGPT e Claude
+#   --sem-365        não cria Outlook e Teams
+#   --remove         remove os atalhos e ícones (mantém logins e dados)
+#   --purge          remove também as pastas de dados (sai das contas)
+#   --list           lista os apps web instalados
+# Variável: B1N_CONTAS_365 (mesmo formato de --contas)
+# ==========================================================================
+set -euo pipefail
+
+# shellcheck source=lib/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
+
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+APPS_DIR="$DATA/applications"
+WEB_DIR="$DATA/b1n-dark/webapps"
+ICON_DIR="$WEB_DIR/icons"
+PREFIX="b1n-webapp-"
+CONTAS="${B1N_CONTAS_365:-Teknisa,Sodexo}"
+IA=1 M365=1 MODE=install
+
+B1N_ARGS=("$@")
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --contas)  CONTAS="${2?informe a lista}"; shift ;;
+        --sem-ia)  IA=0 ;;
+        --sem-365) M365=0 ;;
+        --remove)  MODE=remove ;;
+        --purge)   MODE=purge ;;
+        --list)    MODE=list ;;
+        -h|--help) sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) die "Opção desconhecida: $1 (veja --help)" ;;
+    esac
+    shift
+done
+[[ $EUID -ne 0 ]] || die "Execute como seu usuário, não como root."
+
+# ------------------------------------------------------------- remoção ---
+installed_slugs() {
+    local f
+    for f in "$APPS_DIR/$PREFIX"*.desktop; do
+        [[ -f "$f" ]] && grep -q '^X-B1n-WebApp=true' "$f" || continue
+        f="${f##*/"$PREFIX"}"; echo "${f%.desktop}"
+    done
+}
+
+case "$MODE" in
+    list)
+        for s in $(installed_slugs); do
+            printf '  %-22s %s\n' "$s" "$(sed -n 's/^Name=//p' "$APPS_DIR/$PREFIX$s.desktop" | head -1)"
+        done
+        exit 0 ;;
+    remove|purge)
+        b1n_log_start webapps "${B1N_ARGS[@]}"
+        step "Removendo apps web"
+        n=0
+        for s in $(installed_slugs); do
+            rm -f "$APPS_DIR/$PREFIX$s.desktop" "$ICON_DIR/$s.svg"
+            n=$((n + 1))
+        done
+        rmdir "$ICON_DIR" 2>/dev/null || true
+        if [[ $MODE == purge && -d "$WEB_DIR" ]]; then
+            if pgrep -f -- "--user-data-dir=$WEB_DIR/" >/dev/null 2>&1; then
+                die "há apps web abertos; feche-os e rode de novo com --purge"
+            fi
+            rm -rf -- "${WEB_DIR:?}"
+            ok "pastas de dados apagadas (logins removidos)"
+        fi
+        have update-desktop-database && update-desktop-database -q "$APPS_DIR" 2>/dev/null || true
+        ok "$n app(s) web removido(s)$([[ $MODE == remove ]] && echo '; logins mantidos em '"$WEB_DIR")"
+        exit 0 ;;
+esac
+
+b1n_log_start webapps "${B1N_ARGS[@]}"
+step "Apps web (moldura do sistema)"
+
+BROWSER=""
+for b in google-chrome-stable google-chrome chromium chromium-browser; do
+    have "$b" && { BROWSER="$(command -v "$b")"; break; }
+done
+if [[ -z "$BROWSER" ]]; then
+    warn "Chrome/Chromium não encontrado: instale o Chrome (sudo scripts/setup-apps.sh --only chrome) e rode de novo"
+    exit 1
+fi
+have python3 || die "python3 é necessário para os apps web."
+PT=(python3 "$B1N_PROJECT_ROOT/scripts/lib/profile_tools.py")
+
+# Ícone do tema de ícones, o primeiro nome que existir.
+theme_icon() {
+    local name base size
+    for name in "$@"; do
+        for base in "$HOME/.local/share/icons" /usr/share/icons; do
+            for size in Papirus/64x64/apps Papirus/scalable/apps hicolor/scalable/apps; do
+                [[ -f "$base/$size/$name.svg" ]] && { readlink -f "$base/$size/$name.svg"; return 0; }
+            done
+        done
+    done
+    echo "-"
+}
+
+# Pasta de dados nova já nasce com a moldura do sistema, tema GTK e sem a
+# tela de boas-vindas. Numa pasta existente só reaplica as preferências do
+# b1n (se o app não estiver aberto).
+seed_profile() { # pasta nome
+    local dir="$1" name="$2" pf="$1/Default/Preferences"
+    mkdir -p "$dir/Default"
+    [[ -f "$dir/First Run" ]] || : > "$dir/First Run"
+    if [[ -L "$dir/SingletonLock" ]]; then
+        log "  $name está aberto; preferências mantidas"; return 0
+    fi
+    [[ -s "$pf" ]] || printf '{}\n' > "$pf"
+    "${PT[@]}" json-set "$pf" browser.custom_chrome_frame false
+    "${PT[@]}" json-set "$pf" extensions.theme.system_theme 1
+    "${PT[@]}" json-set "$pf" browser.theme.color_scheme2 0
+    "${PT[@]}" json-set "$pf" profile.name "\"$name\""
+    "${PT[@]}" json-set "$pf" browser.check_default_browser false
+}
+
+# webapp slug "Nome" url "Categorias;" monograma selo ícone-do-tema...
+webapp() {
+    local slug="$1" name="$2" url="$3" cats="$4" mono="$5" badge="$6"; shift 6
+    local dir="$WEB_DIR/$slug" icon="$ICON_DIR/$slug.svg" cls="$PREFIX$slug"
+    local desk="$APPS_DIR/$PREFIX$slug.desktop" src
+    seed_profile "$dir" "$name"
+    src="$(theme_icon "$@")"
+    python3 "$B1N_PROJECT_ROOT/scripts/lib/webapp_icon.py" "$icon" "$src" "$mono" "$badge"
+    # --class dá à janela (X11) uma classe só deste app, que o painel liga ao
+    # StartupWMClass; --ozone-platform=x11 garante isso também no GNOME
+    # (Wayland), onde o Mutter desenha a mesma moldura do tema.
+    cat > "$desk" <<DESK
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=$name
+Comment=$url (app web do b1n dark)
+Exec="$BROWSER" "--user-data-dir=$dir" --class=$cls --ozone-platform=x11 --no-first-run --no-default-browser-check "--app=$url"
+Icon=$icon
+StartupWMClass=$cls
+StartupNotify=true
+Terminal=false
+Categories=$cats
+X-B1n-WebApp=true
+DESK
+    chmod 0644 "$desk"
+    ok "$name$([[ "$src" == - ]] && echo ' (ícone com monograma)')"
+}
+
+mkdir -p "$APPS_DIR" "$ICON_DIR"
+n=0
+if [[ $IA -eq 1 ]]; then
+    webapp chatgpt "ChatGPT" "https://chatgpt.com/" "Network;Utility;" Gp "" chatgpt openai
+    webapp claude  "Claude"  "https://claude.ai/"   "Network;Utility;" Cl "" claude claude-desktop anthropic
+    n=$((n + 2))
+fi
+if [[ $M365 -eq 1 ]]; then
+    IFS=',' read -r -a LISTA <<<"$CONTAS"
+    for conta in "${LISTA[@]}"; do
+        conta="$(echo "$conta" | xargs)"; [[ -n "$conta" ]] || continue
+        s="$(python3 -c 'import re, sys, unicodedata as u
+t = u.normalize("NFKD", sys.argv[1]).encode("ascii", "ignore").decode().lower()
+print(re.sub(r"[^a-z0-9]+", "-", t).strip("-"))' "$conta")"
+        webapp "outlook-$s" "Outlook $conta" "https://outlook.office.com/mail/" \
+            "Network;Office;Email;" Ol "${conta:0:1}" ms-outlook outlook solstice-microsoft-outlook
+        webapp "teams-$s" "Teams $conta" "https://teams.cloud.microsoft/" \
+            "Network;Chat;InstantMessaging;VideoConference;" Tm "${conta:0:1}" teams teams-for-linux solstice-microsoft-365-teams
+        n=$((n + 2))
+    done
+fi
+have update-desktop-database && update-desktop-database -q "$APPS_DIR" 2>/dev/null || true
+ok "$n app(s) web no menu · na primeira vez, entre com a conta de cada um"
+log "  dados: $WEB_DIR (um login por app; apague com: scripts/webapps.sh --purge)"

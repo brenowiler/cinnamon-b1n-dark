@@ -163,6 +163,10 @@ class Plan:
             u = Unit(key, label)
             self.commands.append((["bash", os.path.join(SCRIPTS, script)] + args, [u], False))
 
+        if "webapps" in rem:
+            user_cmd("webapps.sh", ["--remove"], "rm:webapps", "Remover os apps web (mantém os logins)")
+        if "webapps" in inst:
+            user_cmd("webapps.sh", [], "step:webapps", "Criar os apps web (moldura do sistema)")
         if "theme" in rem:
             user_cmd("uninstall.sh", [], "rm:theme", "Remover o tema b1n dark")
         elif "profiles" in rem:
@@ -702,9 +706,13 @@ class Installer(Gtk.Application):
     def full_install(self):
         self.queue.clear()
         for iid, item in self.items.items():
-            # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam
+            # apps já presentes ficam de fora; tema, perfis e atualização sempre rodam.
+            # Versões Electron (optional) só entram escolhidas uma a uma.
+            if item.get("optional"):
+                continue
             if iid in ("system", "theme", "profiles") or not self.status.get(iid):
-                if iid == "login" and not (shutil.which("gdm3") or os.path.exists("/usr/sbin/gdm3")):
+                if iid == "login" and not any(shutil.which(g) or os.path.exists("/usr/sbin/" + g)
+                                              for g in ("gdm3", "lightdm")):
                     continue
                 self.queue[iid] = "install"
         self.after_queue()

@@ -318,19 +318,21 @@ apply_power() {
 }
 
 # -------------------------------------------------------- layout ---
-# Apps da dock: o primeiro que existir de cada linha (IDs .desktop)
+# Apps da dock: o primeiro que existir de cada linha (IDs .desktop). Um
+# nome com * fixa todos os que casarem (apps web de cada empresa).
 DOCK_APPS=(
     "org.gnome.Nautilus"
     "google-chrome|firefox-esr|firefox|org.mozilla.firefox"
     "org.gnome.Terminal|org.gnome.Console"
     "code|com.visualstudio.code"
     "org.telegram.desktop|telegramdesktop"
-    "com.discordapp.Discord"
-    "com.github.IsmaelMartinez.teams_for_linux"
+    "so.libdb.dissent|com.discordapp.Discord"
+    "b1n-webapp-teams-*|com.github.IsmaelMartinez.teams_for_linux"
+    "b1n-webapp-outlook-*"
     "com.ktechpit.whatsie"
-    "chatgpt"
-    "claude-desktop"
-    "com.spotify.Client"
+    "b1n-webapp-chatgpt|chatgpt"
+    "b1n-webapp-claude|claude-desktop"
+    "dev.alextren.Spot|com.spotify.Client"
     "com.obsproject.Studio"
     "dbeaver-ce|io.dbeaver.DBeaverCommunity"
     "org.gnome.Settings"
@@ -350,7 +352,14 @@ dock_ids() {
     for entry in "${DOCK_APPS[@]}"; do
         IFS='|' read -ra alts <<<"$entry"
         for alt in "${alts[@]}"; do
-            if desktop_exists "$alt"; then printf '%s.desktop\n' "$alt"; break; fi
+            if [[ "$alt" == *'*'* ]]; then
+                local f found=0
+                for f in "$DATA/applications/"$alt.desktop; do
+                    [[ -f "$f" ]] || continue
+                    printf '%s\n' "${f##*/}"; found=1
+                done
+                [[ $found -eq 1 ]] && break
+            elif desktop_exists "$alt"; then printf '%s.desktop\n' "$alt"; break; fi
         done
     done
 }

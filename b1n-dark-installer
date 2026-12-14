@@ -4,9 +4,9 @@
 #
 #   b1n-dark-installer              abre a Central (loja gráfica)
 #   b1n-dark-installer --full       instalação completa pelo terminal, em fases:
-#                                   pré-verificação, sistema e apps, tema,
+#                                   pré-verificação, sistema e apps, apps web, tema,
 #                                   perfis e conferência (aceita as opções de
-#                                   scripts/full-install.sh, ex.: --skip spotify)
+#                                   scripts/full-install.sh, ex.: --skip spot ou --with discord)
 #   b1n-dark-installer --theme      só o tema e os perfis, pelo terminal
 #   b1n-dark-installer --check      confere a instalação item por item
 #   b1n-dark-installer --report     gera ~/b1n-dark-relatorio-*.txt para enviar
