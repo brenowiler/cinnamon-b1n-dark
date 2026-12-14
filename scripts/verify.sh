@@ -85,7 +85,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
     [[ "$v" == ":minimize,maximize,close" ]] && r_ok "botões dos apps GTK" "$v" \
         || r_warn "botões dos apps GTK" "atual: ${v:-padrão} · $fix_theme"
     v="$(dr $w/titlebar-font)"
-    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_cinn"
+    [[ "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_cinn"
     if have flameshot; then
         [[ "$(dconf read /org/cinnamon/desktop/keybindings/custom-keybindings/b1n-flameshot-area/binding 2>/dev/null)" == "['Print']" \
            && "$(dconf read /org/cinnamon/desktop/keybindings/custom-list 2>/dev/null)" == *b1n-flameshot-area* ]] \
@@ -102,7 +102,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
     else r_warn "áreas de trabalho" "padrão do Cinnamon, sem Super+N · $fix_cinn"; fi
     v="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
     v="$(dr "/org/gnome/terminal/legacy/profiles:/:$v/font")"
-    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão} · $fix_cinn"
+    [[ "$v" == "$B1N_MONO_FONT"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão} · $fix_cinn"
     dconf read /org/cinnamon/desktop/background/picture-uri 2>/dev/null | grep -q 'backgrounds/b1n-dark/' \
         && r_ok "papel de parede" "Europa" || r_warn "papel de parede" "outro · $fix_cinn"
     [[ "$(dconf read /org/cinnamon/desktop/peripherals/touchpad/tap-to-click 2>/dev/null)" == true ]] \
@@ -143,7 +143,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dr $i/font-name)"
     [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr /org/gnome/desktop/wm/preferences/titlebar-font)"
-    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_gnome"
+    [[ "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/icon-theme)"
     want="$(installed_env B1N_ICON_THEME)"
     case "$v" in
@@ -192,7 +192,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
         && r_fail "extensões" "desligadas no app Extensões · ligue a chave geral"
     v="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
     v="$(dr "/org/gnome/terminal/legacy/profiles:/:$v/font")"
-    [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão} · $fix_gnome"
+    [[ "$v" == "$B1N_MONO_FONT"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão} · $fix_gnome"
     if dconf read /org/gnome/desktop/background/picture-uri-dark 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "Europa"
     else r_warn "papel de parede" "não é o Europa (opção --no-wallpaper ou alterado depois)"; fi
     pw=/org/gnome/settings-daemon/plugins/power
@@ -229,8 +229,8 @@ fi
 # --------------------------------------------------------- fontes e GTK ---
 section "Fontes e GTK"
 fonts="$(fc-list : family 2>/dev/null || true)"
-grep -qi "JetBrainsMono Nerd Font" <<<"$fonts" && r_ok "JetBrainsMono Nerd Font" "a do Omarchy" \
-    || r_fail "JetBrainsMono Nerd Font" "$fix_theme (baixa da release oficial das Nerd Fonts)"
+grep -qiF "$B1N_MONO_FONT" <<<"$fonts" && r_ok "$B1N_MONO_FONT" "fonte mono escolhida ($B1N_MONO)" \
+    || r_fail "$B1N_MONO_FONT" "$fix_theme (baixa da release oficial das Nerd Fonts)"
 if grep -qi "Adwaita Sans" <<<"$fonts"; then r_ok "fonte dos apps" "Adwaita Sans"
 elif grep -qiE "^Inter|,Inter" <<<"$fonts"; then r_ok "fonte dos apps" "Inter (sem a Adwaita Sans no repositório)"
 elif grep -qi "Cantarell" <<<"$fonts"; then r_warn "fonte dos apps" "Cantarell · sudo apt install fonts-adwaita-sans"

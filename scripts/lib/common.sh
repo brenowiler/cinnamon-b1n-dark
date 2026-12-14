@@ -60,13 +60,58 @@ b1n_button_layout() {
 }
 
 # --------------------------------------------------------------- fontes ---
-# Tipografia do Omarchy: JetBrainsMono Nerd Font na interface do Shell, no
-# terminal e nos títulos; Adwaita Sans (padrão do GNOME) dentro dos apps.
-B1N_MONO_FONT="JetBrainsMono Nerd Font"
+# Fonte monoespaçada da interface (painel, menus, títulos, terminal, código):
+#   iosevka   (padrão) Iosevka Nerd Font: estreita, letras mais juntas
+#   jetbrains          JetBrainsMono Nerd Font: a do Omarchy, mais larga
+# Escolha: install.sh --mono iosevka|jetbrains (ou B1N_MONO=...). Fica guardada
+# em $B1N_STATE_DIR/mono-font e vale para as próximas execuções.
+# Dentro dos apps continua a Adwaita Sans (padrão do GNOME).
+B1N_MONO_JETBRAINS="JetBrainsMono Nerd Font"   # nome usado nos arquivos do repositório
+b1n_mono_choice() {
+    local c="${B1N_MONO:-}"
+    [[ -n "$c" || ! -r "$B1N_STATE_DIR/mono-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/mono-font")"
+    case "$c" in jetbrains|iosevka) ;; *) c=iosevka ;; esac
+    printf '%s' "$c"
+}
 # O Debian não empacota as Nerd Fonts: vêm da release oficial no GitHub,
 # conferidas pelo SHA-256 publicado na mesma release.
 B1N_NERD_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download"
-B1N_NERD_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/JetBrainsMonoNerdFont"
+B1N_FONTS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+b1n_mono_setup() { # [iosevka|jetbrains] — sem argumento, a escolha guardada
+    [[ -z "${1:-}" ]] || B1N_MONO="$1"
+    B1N_MONO="$(b1n_mono_choice)"
+    if [[ "$B1N_MONO" == jetbrains ]]; then
+        B1N_MONO_FONT="JetBrainsMono Nerd Font"
+        B1N_NERD_PKG="JetBrainsMono.tar.xz"
+        B1N_NERD_DIR="$B1N_FONTS_DIR/JetBrainsMonoNerdFont"
+        B1N_NERD_FILES=(--wildcards 'JetBrainsMonoNerdFont-*.ttf' 'OFL.txt')
+    else
+        B1N_MONO_FONT="Iosevka Nerd Font"
+        B1N_NERD_PKG="Iosevka.tar.xz"
+        B1N_NERD_DIR="$B1N_FONTS_DIR/IosevkaNerdFont"
+        # só os pesos usados (o pacote completo tem ~80 arquivos)
+        B1N_NERD_FILES=(IosevkaNerdFont-Regular.ttf IosevkaNerdFont-Italic.ttf IosevkaNerdFont-Medium.ttf
+                        IosevkaNerdFont-SemiBold.ttf IosevkaNerdFont-Bold.ttf IosevkaNerdFont-BoldItalic.ttf LICENSE.md)
+    fi
+}
+b1n_mono_setup
+# Guarda a escolha para as próximas execuções (install, perfis, verificação).
+b1n_mono_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$B1N_MONO" > "$B1N_STATE_DIR/mono-font"; }
+
+# Troca a fonte mono nos arquivos instalados (CSS, fontconfig, QSS, user.js…):
+# o repositório traz JetBrainsMono Nerd Font; com --mono iosevka vira Iosevka.
+b1n_mono_sed() { # arquivo|diretório...
+    [[ "$B1N_MONO_FONT" != "$B1N_MONO_JETBRAINS" ]] || return 0
+    local p
+    for p in "$@"; do
+        if [[ -d "$p" ]]; then
+            grep -rlF --include='*.css' --include='*.qss' --include='*.conf' "$B1N_MONO_JETBRAINS" "$p" 2>/dev/null \
+                | while IFS= read -r f; do sed -i "s/$B1N_MONO_JETBRAINS/$B1N_MONO_FONT/g" "$f"; done || true
+        elif [[ -f "$p" ]]; then
+            sed -i "s/$B1N_MONO_JETBRAINS/$B1N_MONO_FONT/g" "$p"
+        fi
+    done
+}
 
 # Captura a lista antes do grep: com pipefail, "fc-list | grep -q" falha por
 # SIGPIPE quando a fonte aparece cedo na lista (e a fonte parecia ausente).
@@ -82,22 +127,22 @@ b1n_ui_font() {
     printf 'Sans'
 }
 
-# Baixa a JetBrainsMono Nerd Font para a pasta do usuário (vale também para
+# Baixa a Nerd Font escolhida para a pasta do usuário (vale também para
 # os apps Flatpak). Retorna 1 sem mexer em nada se o download ou o SHA-256 falhar.
 b1n_install_nerd_font() {
     local dest="${1:-$B1N_NERD_DIR}" tmp sum
     have curl && have tar && have sha256sum || return 1
     tmp="$(mktemp -d)"
-    if ! curl -fsSL --retry 2 --max-time 300 -o "$tmp/f.tar.xz" "$B1N_NERD_URL/JetBrainsMono.tar.xz" \
+    if ! curl -fsSL --retry 2 --max-time 600 -o "$tmp/f.tar.xz" "$B1N_NERD_URL/$B1N_NERD_PKG" \
         || ! curl -fsSL --retry 2 --max-time 60 -o "$tmp/sha.txt" "$B1N_NERD_URL/SHA-256.txt"; then
         rm -rf "$tmp"; return 1
     fi
-    sum="$(awk '$2 == "JetBrainsMono.tar.xz" { print $1 }' "$tmp/sha.txt")"
+    sum="$(awk -v p="$B1N_NERD_PKG" '$2 == p { print $1 }' "$tmp/sha.txt")"
     if [[ -z "$sum" || "$(sha256sum "$tmp/f.tar.xz" | cut -d' ' -f1)" != "$sum" ]]; then
         rm -rf "$tmp"; return 1
     fi
     mkdir -p "$dest"
-    if ! tar -xJf "$tmp/f.tar.xz" -C "$dest" --wildcards 'JetBrainsMonoNerdFont-*.ttf' 'OFL.txt'; then
+    if ! tar -xJf "$tmp/f.tar.xz" -C "$dest" "${B1N_NERD_FILES[@]}"; then
         rm -rf "$tmp"; return 1
     fi
     : > "$dest/.b1n-dark"   # marca: o uninstall.sh só remove a pasta que ele mesmo criou

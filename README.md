@@ -95,7 +95,7 @@ apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas ig
 |---|---|---|
 | Cantos | retos | retos, inclusive campos, botões e a barra de caminho |
 | Contorno | 1 px `#3d3f43` com foco, `#2c2c30` sem foco | o mesmo |
-| Barra de título | 28 px, linha de 1 px embaixo, título centralizado na JetBrainsMono Nerd Font Bold 10 | o mesmo |
+| Barra de título | 28 px, linha de 1 px embaixo, título centralizado na fonte mono (Iosevka Nerd Font) Bold 10 | o mesmo |
 | Botões | — □ × à direita, traço de 1 px, fechar em vermelho no hover | os mesmos desenhos |
 
 - **Chrome e Firefox** passam a usar a barra do sistema: as molduras próprias deles têm cantos
@@ -103,7 +103,7 @@ apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas ig
   para os existentes (com o navegador fechado).
 - Apps GTK 3 com barra integrada e subtítulo (Discos, por exemplo) ficam um pouco mais altos, porque
   o GTK 3 reserva a linha do subtítulo. Contorno, cantos e botões são os mesmos.
-- **Painel e menus** no tema b1n-dark, retos, com a fonte do Omarchy (JetBrainsMono Nerd Font). Menu à
+- **Painel e menus** no tema b1n-dark, retos, com a fonte mono estreita (Iosevka Nerd Font). Menu à
   esquerda, apps no centro (como uma dock, com 1 px entre os botões), bandeja e relógio à direita, com
   os ícones da bandeja num tamanho só (`--layout keep` mantém a disposição do painel).
 
@@ -273,6 +273,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--with-apps` | executa `scripts/setup-apps.sh` antes de instalar o tema |
 | `--layout MODO` | `mac` *(padrão: barra suspensa no topo + dock embaixo)* ou `keep` (mantém a dock e os favoritos atuais) |
 | `--no-layout` | o mesmo que `--layout keep` |
+| `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
 | `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy` ou `papirus` |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
@@ -400,7 +401,7 @@ Os navegadores pegam o tema sozinhos, em duas camadas:
 
 | | Sistema (etapa `browsers`, vale para perfis novos) | Seus perfis (perfil `firefox` / `chrome`) |
 |---|---|---|
-| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes Adwaita Sans / JetBrainsMono Nerd Font, mais um `userChrome.css` com cantos retos e o marcador branco-gelo na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
+| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes Adwaita Sans / Iosevka Nerd Font (ou a mono escolhida), mais um `userChrome.css` com cantos retos e o marcador branco-gelo na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
 | **Chrome** | `/opt/google/chrome/initial_preferences`: tema **GTK**, que usa as cores do tema b1n-dark, e abas na barra de título | os mesmos ajustes nas `Preferences` de cada perfil (Chrome e Chromium), com o navegador fechado |
 
 - **Cores:** o Firefox, no tema "Sistema", e o Chrome, no tema GTK, desenham com as cores do GTK
@@ -500,22 +501,29 @@ cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
   Implementação própria (o Sierra é GPL-3; nenhum CSS dele foi copiado).
 - **Janelas:** barras de título do tema GTK b1n-dark com botões — □ × de traço fino à direita; o fechar
   fica vermelho no hover.
-- **Tipografia igual à do Omarchy:**
+- **Tipografia:** monoespaçada estreita na interface, Adwaita Sans dentro dos apps.
 
   | Onde | Fonte |
   |---|---|
-  | Barra superior, menus, calendário, notificações e visão geral (GNOME Shell) | **JetBrainsMono Nerd Font** 10 |
-  | Títulos das janelas | **JetBrainsMono Nerd Font** Bold 10 |
-  | Terminal, editores, código e campos de largura fixa (`monospace`) | **JetBrainsMono Nerd Font** 10 |
-  | Texto dentro dos apps (`sans-serif`) | **Adwaita Sans** 11, o padrão do GNOME, como nos apps GTK do Omarchy |
+  | Painel, menus, calendário e notificações (Cinnamon / GNOME Shell) | **Iosevka Nerd Font** 10 |
+  | Títulos das janelas | **Iosevka Nerd Font** Bold 10 |
+  | Terminal, editores, código e campos de largura fixa (`monospace`) | **Iosevka Nerd Font** 10 |
+  | Texto dentro dos apps (`sans-serif`) | **Adwaita Sans** 11, o padrão do GNOME |
 
-  O Debian não empacota a JetBrainsMono Nerd Font: o `install.sh` baixa a release oficial das
-  [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) (licença OFL), confere o SHA-256 publicado na mesma
-  release e instala em `~/.local/share/fonts/JetBrainsMonoNerdFont` (vale também para os Flatpak). Sem
+  A [Iosevka](https://github.com/be5invis/Iosevka) (licença OFL) tem letras mais estreitas e juntas que a
+  JetBrains Mono: cabe mais texto no painel, nos menus e no terminal. Para voltar à fonte do Omarchy:
+  `./b1n-dark-installer --theme --mono jetbrains` (e `--mono iosevka` para trocar de novo).
+
+  ![Menu do Cinnamon: JetBrains Mono à esquerda, Iosevka à direita](docs/img/fonte-mono-antes-depois.png)
+
+  O Debian não empacota as Nerd Fonts: o `install.sh` baixa a release oficial das
+  [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) (licença OFL; a Iosevka são ~90 MB, uma vez só),
+  confere o SHA-256 publicado na mesma release e instala só os pesos usados em
+  `~/.local/share/fonts/IosevkaNerdFont` (ou `JetBrainsMonoNerdFont`) (vale também para os Flatpak). Sem
   internet, fica a JetBrains Mono comum até a próxima execução. Aplicadas no GNOME (dconf), no Shell, no
   qt5ct/qt6ct, no fontconfig, no Firefox, no VS Code, no Wireshark e no DBeaver. Algarismos tabulares e zero
   cortado via fontconfig. O `uninstall.sh` remove a fonte baixada.
-- **Arquivos:** lista com pastas expansíveis; GNOME Terminal com JetBrainsMono Nerd Font 10, fundo `#242427` e cursor branco-azulado.
+- **Arquivos:** lista com pastas expansíveis; terminal com a fonte mono escolhida (Iosevka Nerd Font 10), fundo `#242427` e cursor branco-azulado.
 
 ### Ícones
 

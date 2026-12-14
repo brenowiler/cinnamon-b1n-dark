@@ -72,9 +72,12 @@ guard() { # guard PERFIL — faz o backup único de cada arquivo do perfil
 p_vscode() {
     have code || { log "  VS Code não instalado"; return 0; }
     guard vscode
-    local f; f="$(files_for vscode)"; f="${f#*|}"
-    if "${PT[@]}" json-merge "$f" "$ROOT/configs/apps/vscode-settings.json"; then
-        ok "VS Code: barra nativa, JetBrainsMono Nerd Font, paleta b1n"
+    local f src rc=0; f="$(files_for vscode)"; f="${f#*|}"
+    src="$(mktemp)"; cp "$ROOT/configs/apps/vscode-settings.json" "$src"; b1n_mono_sed "$src"
+    "${PT[@]}" json-merge "$f" "$src" || rc=$?
+    rm -f "$src"
+    if [[ $rc -eq 0 ]]; then
+        ok "VS Code: barra nativa, $B1N_MONO_FONT, paleta b1n"
     else
         warn "VS Code: settings.json não pôde ser lido com segurança; veja docs/app-overrides.md"
     fi
@@ -157,12 +160,12 @@ p_firefox() {
         log "  nenhum perfil do Firefox; as políticas do sistema (etapa browsers) já valem para o perfil novo"
         return 0
     fi
-    local d n=0 js="$ROOT/configs/apps/firefox-user.js" tmpjs=""
+    local d n=0 js tmpjs
+    tmpjs="$(mktemp)"; cp "$ROOT/configs/apps/firefox-user.js" "$tmpjs"; js="$tmpjs"
+    b1n_mono_sed "$tmpjs"
     if [[ "$(b1n_desktop)" == cinnamon ]]; then
         # Cinnamon: barra de título do sistema (moldura reta do Muffin)
-        tmpjs="$(mktemp)"
-        sed 's/"browser.tabs.inTitlebar", 1)/"browser.tabs.inTitlebar", 0)/' "$js" > "$tmpjs"
-        js="$tmpjs"
+        sed -i 's/"browser.tabs.inTitlebar", 1)/"browser.tabs.inTitlebar", 0)/' "$tmpjs"
     fi
     while IFS= read -r d; do
         _write_block "$d/user.js" "$FF_JS_BEGIN" "$FF_JS_END" "$js"
@@ -170,7 +173,7 @@ p_firefox() {
         n=$((n + 1))
     done <<<"$profiles"
     [[ -z "$tmpjs" ]] || rm -f "$tmpjs"
-    ok "Firefox: tema do sistema, $([[ -n "$tmpjs" ]] && echo 'moldura do Muffin' || echo 'abas na barra de título'), Adwaita Sans/JetBrainsMono Nerd Font e cantos retos ($n perfil(is))"
+    ok "Firefox: tema do sistema, $([[ "$(b1n_desktop)" == cinnamon ]] && echo 'moldura do Muffin' || echo 'abas na barra de título'), Adwaita Sans/$B1N_MONO_FONT e cantos retos ($n perfil(is))"
     if firefox_running; then log "  o Firefox está aberto: vale ao reiniciá-lo"; fi
 }
 
@@ -336,16 +339,16 @@ p_wireshark() {
     have wireshark || { log "  Wireshark não instalado"; return 0; }
     guard wireshark
     local f; f="$(files_for wireshark)"; f="${f#*|}"
-    "${PT[@]}" kv-set "$f" gui.qt.font_name "JetBrainsMono Nerd Font,10,-1,5,50,0,0,0,0,0"
-    ok "Wireshark: JetBrainsMono Nerd Font 10 nos painéis de pacotes"
+    "${PT[@]}" kv-set "$f" gui.qt.font_name "$B1N_MONO_FONT,10,-1,5,50,0,0,0,0,0"
+    ok "Wireshark: $B1N_MONO_FONT 10 nos painéis de pacotes"
 }
 
 p_dbeaver() {
     have dbeaver-ce || have dbeaver || { log "  DBeaver não instalado"; return 0; }
     guard dbeaver
     local f; f="$(files_for dbeaver)"; f="${f#*|}"
-    "${PT[@]}" eq-set "$f" org.eclipse.jface.textfont "1|JetBrainsMono Nerd Font|10.0|0|GTK|1|;"
-    ok "DBeaver: JetBrainsMono Nerd Font 10 no editor SQL"
+    "${PT[@]}" eq-set "$f" org.eclipse.jface.textfont "1|$B1N_MONO_FONT|10.0|0|GTK|1|;"
+    ok "DBeaver: $B1N_MONO_FONT 10 no editor SQL"
 }
 
 restore_all() {

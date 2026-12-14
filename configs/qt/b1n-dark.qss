@@ -111,7 +111,7 @@ QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 
 QStatusBar { background-color: #2a2a2d; border-top: 1px solid #3b3b3f; color: #9ba7b5; }
-QStatusBar QLabel { font-family: "JetBrains Mono"; }
+QStatusBar QLabel { font-family: "JetBrainsMono Nerd Font"; }
 QGroupBox { border: 1px solid #3b3b3f; border-radius: 0; margin-top: 10px; padding-top: 6px; }
 QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; color: #9ba7b5; }
 QToolBar { background: #313134; border: none; border-bottom: 1px solid #3b3b3f; spacing: 2px; }
