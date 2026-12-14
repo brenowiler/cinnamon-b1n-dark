@@ -100,7 +100,9 @@ apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas ig
   para os existentes (com o navegador fechado).
 - Apps GTK 3 com barra integrada e subtítulo (Discos, por exemplo) ficam um pouco mais altos, porque
   o GTK 3 reserva a linha do subtítulo. Contorno, cantos e botões são os mesmos.
-- **Painel e menus** no tema b1n-dark, retos, com a fonte do Omarchy (JetBrainsMono Nerd Font).
+- **Painel e menus** no tema b1n-dark, retos, com a fonte do Omarchy (JetBrainsMono Nerd Font). Menu à
+  esquerda, apps no centro (como uma dock, com 1 px entre os botões), bandeja e relógio à direita, com
+  os ícones da bandeja num tamanho só (`--layout keep` mantém a disposição do painel).
 
   ![Menu do Cinnamon](docs/img/preview-cinnamon-menu.png)
 

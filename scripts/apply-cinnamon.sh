@@ -47,7 +47,8 @@ while [[ $# -gt 0 ]]; do
         --restore)      ACTION=restore ;;
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
-        --layout|--no-layout) [[ "$1" == --layout ]] && shift ;;   # aceito por compatibilidade (só GNOME)
+        --layout)    LAYOUT="${2:?mac ou keep}"; shift ;;   # keep: não mexe na disposição do painel
+        --no-layout) LAYOUT=keep ;;
         -h|--help)      sed -n '3,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
@@ -141,6 +142,7 @@ apply_settings() {
 
     apply_workspaces
     apply_panel_icons
+    [[ "${LAYOUT:-mac}" == keep ]] || apply_panel_layout
 
     step "Toque (touchpad)"
     local tp=/org/cinnamon/desktop/peripherals/touchpad
@@ -191,6 +193,42 @@ PY
         dset /org/cinnamon/$key "$(q "$new")"
     done
     ok "ícones da bandeja e do sistema em ${B1N_PANEL_ICON} px: espaçamento igual entre eles"
+}
+
+# Lista de apps (grouped-window-list) no centro do painel, como uma dock:
+# menu à esquerda, apps no meio, bandeja e relógio à direita. O separador
+# entre o menu e a lista sai (sem a lista ao lado, ele sobra). Volta com
+# --restore (backup de /org/cinnamon/); --layout keep não mexe.
+apply_panel_layout() {
+    step "Painel (apps no centro)"
+    local cur new
+    cur="$(dconf read /org/cinnamon/enabled-applets 2>/dev/null)"
+    [[ -n "$cur" ]] || cur="$(gsettings get org.cinnamon enabled-applets 2>/dev/null || true)"
+    new="$(python3 - "$cur" <<'PY'
+import ast, sys
+raw = sys.argv[1].strip()
+if raw.startswith("@as"): raw = raw[3:].strip()
+try:
+    items = list(ast.literal_eval(raw)) if raw else []
+except Exception:
+    sys.exit(1)
+gwl = [i for i in items if i.split(":")[3:4] == ["grouped-window-list@cinnamon.org"]]
+if not gwl:
+    sys.exit(1)
+out = []
+for i in items:
+    panel, zone, order, uuid = i.split(":")[:4]
+    rest = i.split(":")[4:]
+    if uuid == "separator@cinnamon.org" and zone == "left":
+        continue
+    if uuid == "grouped-window-list@cinnamon.org":
+        i = ":".join([panel, "center", "0", uuid] + rest)
+    out.append(i)
+print("[" + ", ".join(repr(x) for x in out) + "]")
+PY
+)" || { warn "lista de apps (grouped-window-list) não encontrada no painel; disposição mantida"; return 0; }
+    dset /org/cinnamon/enabled-applets "$new"
+    ok "menu à esquerda · apps no centro · bandeja e relógio à direita"
 }
 
 apply_workspaces() {

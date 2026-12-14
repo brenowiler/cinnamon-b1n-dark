@@ -152,6 +152,10 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active { backg
 
 /* ------------------------------------------------------- Lista de janelas --- */
 .window-list-box { spacing: 2px; padding: 0 2px; }
+/* Lista de apps agrupada: o applet usa o "spacing" daqui como margem entre
+ * os botões (sem ele, 6 px). 0 vira 6 no applet, por isso 1 px. */
+.grouped-window-list-box { spacing: 1px; }
+.grouped-window-list-box.vertical { spacing: 1px; }
 .window-list-item-box,
 .grouped-window-list-item-box {
   border-radius: 0;
