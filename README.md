@@ -106,6 +106,8 @@ apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas ig
 
 - **5 áreas de trabalho fixas** com `Super+1…5` (ir) e `Super+Shift+1…5` (levar a janela). A lista de
   janelas do painel usava `Super+número` para abrir apps; isso é desligado.
+- **Print Screen** abre a seleção do Flameshot; `Shift+Print` captura a tela inteira e
+  `Ctrl+Shift+Print` fica com a captura do próprio Cinnamon.
 - GNOME Terminal com a paleta Europa, Nemo em lista compacta, toque para clicar no touchpad, papel de
   parede Europa e energia sempre ligada (`--keep-power` mantém a sua).
 

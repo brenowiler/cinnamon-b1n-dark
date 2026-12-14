@@ -234,8 +234,54 @@ FS_SHELL=/org/gnome/shell/keybindings
 FS_BINDINGS=("b1n-flameshot-area|Print|script --command \"flameshot gui\" /dev/null"
              "b1n-flameshot-full|<Shift>Print|script --command \"flameshot full --clipboard\" /dev/null")
 
+# Cinnamon: Print é da captura do próprio Cinnamon (media-keys). O perfil a
+# passa para Ctrl+Shift+Print e cria atalhos personalizados do Cinnamon
+# (custom-list + custom-keybindings, os mesmos de Configurações → Teclado →
+# Atalhos personalizados). No X11 o "flameshot gui" roda direto.
+FS_CBACKUP="$B1N_STATE_DIR/flameshot-keys-cinnamon.backup"
+FS_CMK=/org/cinnamon/desktop/keybindings/media-keys
+FS_CKB=/org/cinnamon/desktop/keybindings
+FS_CBINDINGS=("b1n-flameshot-area|Print|flameshot gui"
+              "b1n-flameshot-full|<Shift>Print|flameshot full --clipboard")
+
+flameshot_keys_cinnamon() {
+    mkdir -p "$B1N_STATE_DIR"
+    local k b name key cmd list
+    if [[ ! -f "$FS_CBACKUP" ]]; then
+        : > "$FS_CBACKUP"
+        for k in "$FS_CMK/screenshot" "$FS_CMK/area-screenshot" "$FS_CMK/area-screenshot-clip" "$FS_CKB/custom-list"; do
+            printf '%s\t%s\n' "$k" "$(dconf read "$k" 2>/dev/null || true)" >> "$FS_CBACKUP"
+        done
+    fi
+    # captura do Cinnamon (tela inteira) fica em Ctrl+Shift+Print
+    dconf write "$FS_CMK/screenshot" "['<Control><Shift>Print']"
+    dconf write "$FS_CMK/area-screenshot" "@as []"
+    dconf write "$FS_CMK/area-screenshot-clip" "@as []"
+    list="$(dconf read "$FS_CKB/custom-list" 2>/dev/null || true)"
+    for b in "${FS_CBINDINGS[@]}"; do
+        IFS='|' read -r name key cmd <<< "$b"
+        local path="$FS_CKB/custom-keybindings/$name/"
+        dconf write "${path}name" "'Flameshot ($key)'"
+        dconf write "${path}binding" "['$key']"
+        dconf write "${path}command" "'$cmd'"
+        list="$(python3 - "$list" "$name" <<'PY'
+import ast, sys
+s = sys.argv[1].strip()
+if s.startswith('@as'): s = s[3:].strip()
+try: l = list(ast.literal_eval(s)) if s else []
+except Exception: l = []
+if sys.argv[2] not in l: l.append(sys.argv[2])
+print('[' + ', '.join(repr(x) for x in l) + ']')
+PY
+)"
+    done
+    dconf write "$FS_CKB/custom-list" "$list"
+    ok "Print Screen → Flameshot (selecionar área) · Shift+Print → tela inteira · Ctrl+Shift+Print → captura do Cinnamon"
+}
+
 flameshot_keys() {
     have dconf || return 0
+    if [[ "$(b1n_desktop)" == cinnamon ]]; then flameshot_keys_cinnamon; return 0; fi
     dconf read /org/gnome/desktop/interface/gtk-theme >/dev/null 2>&1 || { log "  Print Screen: dconf indisponível (rode dentro do GNOME)"; return 0; }
     mkdir -p "$B1N_STATE_DIR"
     local k b name key cmd list
@@ -270,15 +316,20 @@ PY
 }
 
 flameshot_keys_restore() {
-    [[ -f "$FS_BACKUP" ]] && have dconf || return 0
-    local k v b
+    have dconf || return 0
+    [[ -f "$FS_BACKUP" || -f "$FS_CBACKUP" ]] || return 0
+    local k v b f
     for b in "${FS_BINDINGS[@]}"; do dconf reset -f "$FS_MK/custom-keybindings/${b%%|*}/"; done
-    while IFS=$'\t' read -r k v; do
-        [[ -n "$k" ]] || continue
-        if [[ -z "$v" ]]; then dconf reset "$k"; else dconf write "$k" "$v"; fi
-    done < "$FS_BACKUP"
-    rm -f "$FS_BACKUP"
-    ok "Print Screen devolvido à captura do GNOME"
+    for b in "${FS_CBINDINGS[@]}"; do dconf reset -f "$FS_CKB/custom-keybindings/${b%%|*}/"; done
+    for f in "$FS_BACKUP" "$FS_CBACKUP"; do
+        [[ -f "$f" ]] || continue
+        while IFS=$'\t' read -r k v; do
+            [[ -n "$k" ]] || continue
+            if [[ -z "$v" ]]; then dconf reset "$k"; else dconf write "$k" "$v"; fi
+        done < "$f"
+        rm -f "$f"
+    done
+    ok "Print Screen devolvido à captura do sistema"
 }
 
 p_wireshark() {

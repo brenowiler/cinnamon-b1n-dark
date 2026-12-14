@@ -86,6 +86,12 @@ if [[ $DCONF_OK -eq 1 ]]; then
         || r_warn "botões dos apps GTK" "atual: ${v:-padrão} · $fix_theme"
     v="$(dr $w/titlebar-font)"
     [[ "$v" == "JetBrainsMono Nerd Font"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_cinn"
+    if have flameshot; then
+        [[ "$(dconf read /org/cinnamon/desktop/keybindings/custom-keybindings/b1n-flameshot-area/binding 2>/dev/null)" == "['Print']" \
+           && "$(dconf read /org/cinnamon/desktop/keybindings/custom-list 2>/dev/null)" == *b1n-flameshot-area* ]] \
+            && r_ok "Print Screen" "Flameshot (seleção) · Shift+Print tela inteira" \
+            || r_warn "Print Screen" "captura do Cinnamon · scripts/apply-app-profiles.sh --only flameshot"
+    fi
     v="$(dr /org/cinnamon/desktop/interface/font-name)"
     [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
     grep -qsF "$B1N_MARK_BEGIN" "$CFG/gtk-4.0/gtk.css" && r_ok "apps GTK 4/libadwaita" "cantos retos (~/.config/gtk-4.0/gtk.css)" \
