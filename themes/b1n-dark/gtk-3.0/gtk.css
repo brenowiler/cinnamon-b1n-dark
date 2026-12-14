@@ -991,3 +991,10 @@ radio:checked:backdrop, radio:indeterminate:backdrop {
   border-color: @b1n_amber;
   color: @b1n_accent_fg;
 }
+
+/* Nemo na fonte monoespaçada da interface (a mesma do painel, menus e
+ * terminal; o install.sh troca pela escolhida em --mono) */
+.nemo-window, .nemo-window *, .nemo-window treeview.view, .nemo-window entry {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 10pt;
+}

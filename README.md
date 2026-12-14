@@ -113,7 +113,7 @@ apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas ig
   janelas do painel usava `Super+número` para abrir apps; isso é desligado.
 - **Print Screen** abre a seleção do Flameshot; `Shift+Print` captura a tela inteira e
   `Ctrl+Shift+Print` fica com a captura do próprio Cinnamon.
-- GNOME Terminal com a paleta Europa, Nemo em lista compacta e sem a barra de menus (a tecla Alt mostra o menu), toque para clicar no touchpad, papel de
+- GNOME Terminal com a paleta Europa, Nemo em lista compacta, na fonte mono da interface (extensão `nemo-python`, só dentro do Nemo) e sem a barra de menus (a tecla Alt mostra o menu), toque para clicar no touchpad, papel de
   parede Europa e energia sempre ligada (`--keep-power` mantém a sua).
 
 Só a parte do Cinnamon, ou desfazê-la (as árvores `/org/cinnamon/`, terminal e Nemo voltam do backup):

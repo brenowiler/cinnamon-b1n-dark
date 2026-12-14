@@ -260,7 +260,7 @@ step_base() {
         gnome-shell-extension-appindicator gnome-shell-extension-prefs gnome-tweaks nautilus)
     local what="extensões do GNOME (User Themes, Dash to Dock, AppIndicator)"
     if [[ "$(b1n_desktop)" == cinnamon ]]; then
-        desk=(nemo cinnamon-l10n)
+        desk=(nemo nemo-python cinnamon-l10n)
         what="Nemo"
     fi
     # Adwaita Sans: no Debian 13 o pacote é fonts-adwaita-sans; fonts-adwaita

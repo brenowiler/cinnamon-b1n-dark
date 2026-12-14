@@ -60,6 +60,8 @@ for nd in "$B1N_FONTS_DIR/JetBrainsMonoNerdFont" "$B1N_FONTS_DIR/IosevkaNerdFont
     if [[ -f "$nd/.b1n-dark" ]]; then rm -rf "${nd:?}"; ok "removido $nd"; fi
 done
 rm -f "${B1N_STATE_DIR:?}/mono-font" "${B1N_STATE_DIR:?}/cores"
+# extensão do Nemo que troca a fonte da lista (apply-cinnamon.sh)
+rm -f "${HOME:?}/.local/share/nemo-python/extensions/b1n-font.py"
 rmdir "$B1N_FONTS_DIR" 2>/dev/null || true
 rmdir "$CFG/fontconfig/conf.d" "$CFG/fontconfig" 2>/dev/null || true
 if have fc-cache; then fc-cache -f >/dev/null 2>&1 || true; fi
