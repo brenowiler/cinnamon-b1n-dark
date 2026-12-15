@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Converte PNGs RGBA/RGB (8 bits, sem entrelaçamento) para tons de cinza,
-mantendo a transparência. Só a biblioteca padrão (sem PIL).
+"""Converte PNGs para tons de cinza, mantendo a transparência: RGBA/RGB
+(8 bits, sem entrelaçamento) pixel a pixel, e PNGs com paleta (qualquer
+profundidade) trocando só as cores da paleta. Só a biblioteca padrão (sem PIL).
 
 Uso: png-grey.py ESCALA ENTRADA SAIDA [ENTRADA SAIDA ...]
   ESCALA  multiplica a luminância (ex.: 0.68 escurece a pasta bege do
@@ -67,10 +68,33 @@ def unfilter(raw, w, h, bpp):
     return out
 
 
+def tone(r, g, b, scale):
+    lum = (r * 299 + g * 587 + b * 114) // 1000
+    return min(255, int(lum * scale + 0.5))
+
+
+def grey_palette(data, dst, scale):
+    out = SIG
+    for kind, body in chunks(data):
+        if kind == b"PLTE":
+            pal = bytearray(body)
+            for i in range(0, len(pal) - 2, 3):
+                pal[i] = pal[i + 1] = pal[i + 2] = tone(pal[i], pal[i + 1], pal[i + 2], scale)
+            body = bytes(pal)
+        elif kind in (b"iCCP", b"sRGB", b"gAMA", b"cHRM", b"bKGD"):
+            continue
+        out += chunk(kind, body)
+    with open(dst, "wb") as f:
+        f.write(out)
+    return True
+
+
 def grey(src, dst, scale):
     data = open(src, "rb").read()
     if data[:8] != SIG:
         return False
+    if data[25] == 3:  # cor indexada (paleta)
+        return grey_palette(data, dst, scale)
     ihdr, idat, rest = None, b"", []
     for kind, body in chunks(data):
         if kind == b"IHDR":
@@ -85,8 +109,7 @@ def grey(src, dst, scale):
     bpp = 4 if ctype == 6 else 3
     px = unfilter(zlib.decompress(idat), w, h, bpp)
     for i in range(0, len(px), bpp):
-        lum = (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) // 1000
-        v = min(255, int(lum * scale + 0.5))
+        v = tone(px[i], px[i + 1], px[i + 2], scale)
         px[i] = px[i + 1] = px[i + 2] = v
     stride = w * bpp
     raw = b"".join(b"\x00" + bytes(px[y * stride:(y + 1) * stride]) for y in range(h))

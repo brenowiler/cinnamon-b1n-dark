@@ -511,7 +511,7 @@ elementary_src() {
     return 1
 }
 build_elementary() {
-    local base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src ver stamp tmp t dir sz f args
+    local base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src ver stamp tmp t dir sz f n l args
     if ! src="$(elementary_src)"; then
         if [[ $NO_ROOT -eq 1 ]] || ! have apt-get; then
             warn "elementary não instalado; instale: sudo apt install $ELEMENTARY_PKG"
@@ -529,7 +529,7 @@ build_elementary() {
     fi
     have python3 || { warn "python3 ausente (etapa 'base'): não dá para gerar as pastas cinza"; return 1; }
     ver="$(dpkg-query -W -f='${Version}' "$ELEMENTARY_PKG" 2>/dev/null || true)"; [[ -n "$ver" ]] || ver=local
-    stamp="$ver $ELEMENTARY_GREY_SCALE b1n1"
+    stamp="$ver $ELEMENTARY_GREY_SCALE b1n2"
     if [[ -f "$base/$B1N_ELEMENTARY/.b1n-installed" && "$(cat "$base/$B1N_ELEMENTARY/.b1n-installed")" == "$stamp" ]]; then
         ok "elementary cinza já montado ($ver)"; return 0
     fi
@@ -543,12 +543,18 @@ build_elementary() {
         [[ "$sz" =~ ^[0-9]+$ ]] || continue
         mkdir -p "$t/places/$sz"
         args=()
-        for f in "$dir"/folder*.png "$dir"/user-home*.png; do
+        # Pastas, pasta pessoal e área de trabalho viram cinza; atalhos
+        # (inode-directory, library-music, network…) que apontam para uma
+        # pasta vêm junto, senão o elementary original os resolve em azul.
+        for f in "$dir"/*.png; do
             [[ -e "$f" ]] || continue
+            n="${f##*/}"
             if [[ -L "$f" ]]; then
-                ln -s "$(readlink "$f")" "$t/places/$sz/${f##*/}"
-            else
-                args+=("$f" "$t/places/$sz/${f##*/}")
+                l="$(readlink "$f")"
+                [[ "$l" != */* && "$l" =~ ^(folder|user-home|user-desktop) ]] || continue
+                ln -s "$l" "$t/places/$sz/$n"
+            elif [[ "$n" =~ ^(folder|user-home|user-desktop) ]]; then
+                args+=("$f" "$t/places/$sz/$n")
             fi
         done
         if [[ ${#args[@]} -gt 0 ]]; then
