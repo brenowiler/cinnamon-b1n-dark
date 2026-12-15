@@ -18,10 +18,10 @@
 #   --ui-font MODO  fonte dos apps: aile (padrão: Iosevka Aile, a Iosevka
 #                   proporcional), plex (IBM Plex Sans), mono (a mesma do
 #                   terminal) ou sans (Adwaita Sans). Fica guardada.
-#   --icons TEMA    papirus-grey (padrão: Papirus com pastas cinza, visual
-#                   neutro e corporativo), elementary-grey (elementary,
-#                   documentos com cara de Office, pastas cinza; pacote do
-#                   Debian), colloid-grey (Colloid escuro,
+#   --icons TEMA    elementary-grey (padrão: elementary, documentos com
+#                   cara de Office, pastas cinza; pacote do Debian),
+#                   papirus-grey (Papirus com pastas cinza, visual neutro
+#                   e corporativo), colloid-grey (Colloid escuro,
 #                   apps em quadrados arredondados, pastas cinza; baixado
 #                   do GitHub), papirus (pastas petróleo), kora
 #                   (Kora, pastas azuis), kora-grey (Kora com pastas cinza),
@@ -55,7 +55,7 @@ DO_FLATPAK=1
 DO_PROFILES=1
 NO_ROOT=0
 LAYOUT="${LAYOUT:-mac}"
-ICONS="${ICONS:-papirus-grey}"
+ICONS="${ICONS:-elementary-grey}"
 GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
@@ -619,7 +619,7 @@ case "$ICONS" in
             warn "usando Papirus-Dark com pastas cinza no lugar do elementary"
             export ICON_THEME="$B1N_ICON_THEME"
         fi ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use papirus-grey, elementary-grey, colloid-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy)" ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use elementary-grey, papirus-grey, colloid-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then

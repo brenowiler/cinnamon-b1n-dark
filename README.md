@@ -21,7 +21,7 @@ e dock translúcida embaixo. Áreas de trabalho numeradas na barra, como no Omar
 ![Visão geral](docs/img/preview-gnome-visao-geral.png)
 
 > Capturas feitas num GNOME Shell real em Xvfb (ícones Papirus no teste; na instalação o padrão é o
-> Papirus com pastas cinza). As versões anteriores continuam nos branches [`xfce-final`](../../tree/xfce-final) (Xfce),
+> elementary com pastas cinza). As versões anteriores continuam nos branches [`xfce-final`](../../tree/xfce-final) (Xfce),
 > [`kde-final`](../../tree/kde-final) (KDE Plasma 6) e [`cinnamon-final`](../../tree/cinnamon-final)
 > (Cinnamon/Linux Mint, paleta antiga).
 
@@ -276,7 +276,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
 | `--ui-font MODO` | fonte dos apps: `aile` *(padrão: Iosevka Aile)*, `plex` (IBM Plex Sans), `mono` (a mesma do terminal) ou `sans` (Adwaita Sans 11). Fica guardada |
 | `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
-| `--icons TEMA` | `papirus-grey` *(padrão: Papirus com pastas cinza)*, `elementary-grey` (elementary, pastas cinza), `colloid-grey` (Colloid escuro, pastas cinza), `papirus` (pastas petróleo), `kora` (pastas azuis), `kora-grey`, `nordzy-teal` ou `nordzy` |
+| `--icons TEMA` | `elementary-grey` *(padrão: elementary com pastas cinza)*, `papirus-grey` (Papirus com pastas cinza), `colloid-grey` (Colloid escuro, pastas cinza), `papirus` (pastas petróleo), `kora` (pastas azuis), `kora-grey`, `nordzy-teal` ou `nordzy` |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--keep-power` | não mexe na energia (suspensão, tela) |
@@ -574,20 +574,20 @@ cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
 
 ### Ícones
 
-**Papirus cinza** (`b1n-Papirus-Dark`, padrão): o visual mais neutro e corporativo. As pastas ficam
+**elementary cinza** (`b1n-elementary-Grey`, padrão): ícones de formato livre, sem o quadrado arredondado
+de app de celular, e documentos com cara de Office (Word, Excel e PowerPoint com a letra do programa,
+ZIP como caixa). Usa o pacote `elementary-xfce-icon-theme` do Debian (instalado na etapa `base`, ou pelo
+próprio `install.sh` quando falta) e monta por cima, no seu HOME, o `b1n-elementary-Grey`: só as pastas,
+convertidas para cinza por `tools/png-grey.py`, e os — □ × finos. Apps que o elementary não desenha
+(Chrome, VS Code, Teams) usam o ícone do Papirus-Dark. Sem o pacote, o instalador usa o Papirus cinza.
+
+**Papirus cinza** (`--icons papirus-grey`): o visual mais neutro e corporativo. As pastas ficam
 no mesmo cinza das janelas e a cor fica só nos arquivos (PDF vermelho, planilha verde, documento
 azul), o que facilita reconhecer o tipo de arquivo de relance. Usa o Papirus-Dark do Debian (etapa
 `base`, sem download) e só aponta as pastas e os ícones de usuário para a variante cinza, no seu
 HOME. É o pacote mais completo: Chrome, Teams, VS Code, LibreOffice e os apps web têm ícone próprio.
 Vale para GTK, Qt e Flatpak. O tema também traz os ícones `window-*-symbolic` no traço fino de 1px, para
 o Firefox e os apps sem o CSS do b1n desenharem — □ × iguais aos das outras janelas.
-
-**elementary cinza** (`--icons elementary-grey`): ícones de formato livre, sem o quadrado arredondado
-de app de celular, e documentos com cara de Office (Word, Excel e PowerPoint com a letra do programa,
-ZIP como caixa). Usa o pacote `elementary-xfce-icon-theme` do Debian (instalado na etapa `base`, ou pelo
-próprio `install.sh` quando falta) e monta por cima, no seu HOME, o `b1n-elementary-Grey`: só as pastas,
-convertidas para cinza por `tools/png-grey.py`, e os — □ × finos. Apps que o elementary não desenha
-(Chrome, VS Code, Teams) usam o ícone do Papirus-Dark. Sem o pacote, o instalador usa o Papirus cinza.
 
 **[Colloid](https://github.com/vinceliuice/Colloid-icon-theme)** (`--icons colloid-grey`): versão escura
 com pastas cinza. Os apps ficam em quadrados arredondados do mesmo tamanho, num visual mais polido,
@@ -603,7 +603,7 @@ que o Kora não desenha vem do Papirus-Dark. Se o download falhar, o instalador 
 pastas petróleo.
 
 ```bash
-./scripts/install.sh --icons elementary-grey  # elementary, pastas cinza
+./scripts/install.sh --icons papirus-grey  # Papirus, pastas cinza
 ./scripts/install.sh --icons colloid-grey  # Colloid escuro, pastas cinza
 ./scripts/install.sh --icons kora          # Kora, pastas azuis
 ./scripts/install.sh --icons kora-grey     # Kora com pastas cinza
