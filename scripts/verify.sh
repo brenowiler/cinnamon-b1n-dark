@@ -93,7 +93,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
             || r_warn "Print Screen" "captura do Cinnamon · scripts/apply-app-profiles.sh --only flameshot"
     fi
     v="$(dr /org/cinnamon/desktop/interface/font-name)"
-    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* || "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
+    [[ "$v" == "$(b1n_ui_font)"* || "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
     grep -qsF "$B1N_MARK_BEGIN" "$CFG/gtk-4.0/gtk.css" && r_ok "apps GTK 4/libadwaita" "cantos retos (~/.config/gtk-4.0/gtk.css)" \
         || r_fail "apps GTK 4/libadwaita" "cantos arredondados · $fix_theme"
     if [[ "$(dconf read /org/cinnamon/muffin/dynamic-workspaces 2>/dev/null)" == false \
@@ -141,7 +141,7 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dr $i/color-scheme)"
     [[ "$v" == prefer-dark ]] && r_ok "modo escuro" "$v" || r_fail "modo escuro" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/font-name)"
-    [[ "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* || "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
+    [[ "$v" == "$(b1n_ui_font)"* || "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr /org/gnome/desktop/wm/preferences/titlebar-font)"
     [[ "$v" == "$B1N_MONO_FONT"* ]] && r_ok "fonte dos títulos" "$v" || r_warn "fonte dos títulos" "atual: ${v:-padrão} · $fix_gnome"
     v="$(dr $i/icon-theme)"
@@ -231,10 +231,15 @@ section "Fontes e GTK"
 fonts="$(fc-list : family 2>/dev/null || true)"
 grep -qiF "$B1N_MONO_FONT" <<<"$fonts" && r_ok "$B1N_MONO_FONT" "fonte mono escolhida ($B1N_MONO)" \
     || r_fail "$B1N_MONO_FONT" "$fix_theme (baixa da release oficial das Nerd Fonts)"
-if grep -qi "Adwaita Sans" <<<"$fonts"; then r_ok "fonte dos apps" "Adwaita Sans"
-elif grep -qiE "^Inter|,Inter" <<<"$fonts"; then r_ok "fonte dos apps" "Inter (sem a Adwaita Sans no repositório)"
-elif grep -qi "Cantarell" <<<"$fonts"; then r_warn "fonte dos apps" "Cantarell · sudo apt install fonts-adwaita-sans"
-else r_fail "fonte dos apps" "sudo apt install fonts-adwaita-sans"; fi
+uiw="$(b1n_ui_wanted)"
+if [[ -n "$uiw" ]]; then
+    grep -qiF "$uiw" <<<"$fonts" && r_ok "fonte dos apps" "$uiw (--ui-font $(b1n_ui_choice))" \
+        || r_fail "fonte dos apps" "$uiw ausente · $fix_theme"
+fi
+if grep -qi "Adwaita Sans" <<<"$fonts"; then r_ok "fonte da tela de login" "Adwaita Sans"
+elif grep -qiE "^Inter|,Inter" <<<"$fonts"; then r_ok "fonte da tela de login" "Inter (sem a Adwaita Sans no repositório)"
+elif grep -qi "Cantarell" <<<"$fonts"; then r_warn "fonte da tela de login" "Cantarell · sudo apt install fonts-adwaita-sans"
+else r_fail "fonte da tela de login" "sudo apt install fonts-adwaita-sans"; fi
 grep -qi "JetBrains Mono" <<<"$fonts" && r_ok "JetBrains Mono" "" || r_fail "JetBrains Mono" "sudo apt install fonts-jetbrains-mono"
 [[ -f "$CFG/fontconfig/conf.d/99-b1n-typography.conf" ]] && r_ok "fontconfig b1n" "" || r_fail "fontconfig b1n" "$fix_theme"
 [[ -f "$HOME/.themes/b1n-dark/index.theme" ]] && r_ok "tema GTK" "$HOME/.themes/b1n-dark" || r_fail "tema GTK" "$fix_theme"
