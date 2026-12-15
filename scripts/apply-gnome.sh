@@ -7,6 +7,7 @@
 #   apply-gnome.sh --restore       volta tudo ao estado anterior
 #   apply-gnome.sh --keep-power    não mexe na energia (suspensão, tela)
 #   apply-gnome.sh --no-wallpaper  não troca o papel de parede
+#   apply-gnome.sh --no-sefaz      não instala o Monitor SEFAZ
 #
 # Tema: GTK b1n-dark, tema do GNOME Shell b1n-dark (barra superior suspensa
 # a 8 px das bordas, cantos retos, na disposição do Flat Remix GNOME: áreas
@@ -27,6 +28,11 @@
 # primeira mudança, as árvores tocadas são salvas em
 # ~/.local/state/b1n-dark/backup/ e o --restore as devolve.
 #
+# Monitor SEFAZ: extensão com a disponibilidade dos webservices da NF-e,
+# NFC-e, CT-e e demais documentos por estado (bandeira na barra). Baixada de
+# github.com/brenowiler/omarchy-monitor-sefaz a cada execução (instala ou
+# atualiza); se não houver rede, fica a versão já instalada.
+#
 # Energia (notebook): nunca suspende por inatividade e a tela não apaga nem
 # bloqueia sozinha (a tampa fica na etapa "power" do setup-apps.sh).
 #
@@ -43,6 +49,7 @@ B1N_ARGS=("$@")
 LAYOUT=mac
 DO_WALLPAPER=1
 DO_POWER=1
+DO_SEFAZ=1
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --restore)      ACTION=restore ;;
@@ -50,7 +57,8 @@ while [[ $# -gt 0 ]]; do
         --no-layout)    LAYOUT=keep ;;
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
-        -h|--help)      sed -n '3,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --no-sefaz)     DO_SEFAZ=0 ;;
+        -h|--help)      sed -n '3,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -76,6 +84,10 @@ DCONF_TREES=(
     "terminal:/org/gnome/terminal/legacy/"
     "nautilus:/org/gnome/nautilus/"
 )
+
+SEFAZ_UUID="monitor-sefaz@b1n"
+SEFAZ_DIR="$DATA/gnome-shell/extensions/$SEFAZ_UUID"
+SEFAZ_TAR="https://codeload.github.com/brenowiler/omarchy-monitor-sefaz/tar.gz/refs/heads/main"
 
 EXT_USER_THEME="user-theme@gnome-shell-extensions.gcampax.github.com"
 EXT_DOCKS="dash-to-dock@micxgx.gmail.com ubuntu-dock@ubuntu.com"
@@ -418,13 +430,45 @@ apply_layout() {
     mkdir -p "$STATE_LAYOUT"; touch "$STATE_LAYOUT/applied"
 }
 
+# --------------------------------------------------- Monitor SEFAZ ---
+apply_sefaz() {
+    step "Monitor SEFAZ"
+    local tmp src
+    if ! have curl || ! have tar; then
+        warn "Monitor SEFAZ: faltam curl e tar"; return 0
+    fi
+    tmp="$(mktemp -d)"
+    if curl -fsSL --retry 2 --max-time 120 -o "$tmp/sefaz.tar.gz" "$SEFAZ_TAR" \
+       && tar -xzf "$tmp/sefaz.tar.gz" -C "$tmp" \
+       && src="$(find "$tmp" -mindepth 2 -maxdepth 3 -path '*/gnome/install.sh' -printf '%h\n' | head -1)" \
+       && [[ -n "$src" ]] && bash "$src/install.sh" >"$tmp/install.log" 2>&1; then
+        enable_extensions "$SEFAZ_UUID"
+        ok "Monitor SEFAZ: bandeira de $(dconf read /org/gnome/shell/extensions/monitor-sefaz/estado-principal 2>/dev/null | tr -d "'" | grep . || echo SP) na barra · opções: gnome-extensions prefs $SEFAZ_UUID"
+    elif ext_installed "$SEFAZ_UUID"; then
+        warn "Monitor SEFAZ: não deu para baixar a versão nova; fica a instalada"
+        enable_extensions "$SEFAZ_UUID"
+    else
+        [[ -f "$tmp/install.log" ]] && tail -3 "$tmp/install.log" >&2
+        warn "Monitor SEFAZ: não deu para baixar (sem rede?) · rode de novo: scripts/apply-gnome.sh --layout keep"
+    fi
+    rm -rf -- "${tmp:?}"
+}
+
+restore_sefaz() {
+    [[ -f "$SEFAZ_DIR/metadata.json" ]] || return 0
+    have gnome-extensions && gnome-extensions disable "$SEFAZ_UUID" >/dev/null 2>&1 || true
+    rm -rf -- "${SEFAZ_DIR:?}"
+    dconf reset -f /org/gnome/shell/extensions/monitor-sefaz/ 2>/dev/null || true
+    ok "Monitor SEFAZ removido"
+}
+
 # Extensões instaladas com a sessão no ar só carregam após sair e entrar
 # (no Wayland o Shell não reinicia sozinho).
 report_session() {
     have gnome-extensions || return 0
     [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]] || return 0
     local u st pend=()
-    for u in "$EXT_USER_THEME" "$EXT_UUID"; do
+    for u in "$EXT_USER_THEME" "$EXT_UUID" "$SEFAZ_UUID"; do
         ext_installed "$u" || continue
         st="$(gnome-extensions info "$u" 2>/dev/null | sed -n 's/^ *\(State\|Estado\): *//p' | head -1 || true)"
         [[ "$st" == ACTIVE || "$st" == ENABLED ]] || pend+=("$u")
@@ -448,6 +492,7 @@ restore() {
         dconf load "$path" < "$bk"
         rm -f "$bk"; ok "$path"; any=1
     done
+    restore_sefaz
     rm -rf "$EXT_DIR" "$WALL_DIR" "$STATE_LAYOUT"
     rmdir "$DATA/backgrounds" 2>/dev/null || true
     if [[ $any -eq 1 ]]; then ok "configurações do GNOME como antes (saia e entre para o Shell voltar ao padrão)"
@@ -465,6 +510,7 @@ case "$ACTION" in
         install_assets
         apply_settings
         if [[ $LAYOUT == mac ]]; then apply_layout; fi
+        if [[ $DO_SEFAZ -eq 1 ]]; then apply_sefaz; fi
         report_session
         ;;
     restore) restore ;;

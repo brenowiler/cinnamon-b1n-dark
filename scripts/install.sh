@@ -26,6 +26,7 @@
 #   --desktop D     gnome ou cinnamon (padrão: o da sessão em curso)
 #   --no-wallpaper  mantém o papel de parede atual
 #   --keep-power    não mexe na energia (suspensão, tela)
+#   --no-sefaz      GNOME: não instala o Monitor SEFAZ (bandeira na barra)
 #   --no-flatpak    não aplica overrides do Flatpak
 #   --no-gtk-env    não define GTK_THEME=b1n-dark nos apps Flatpak
 #   --no-profiles   não aplica perfis visuais dos apps (VS Code, Chrome…)
@@ -50,9 +51,10 @@ NO_ROOT=0
 LAYOUT="${LAYOUT:-mac}"
 ICONS="${ICONS:-kora}"
 GNOME_ARGS=()
+SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,38p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,39p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -67,6 +69,7 @@ while [[ $# -gt 0 ]]; do
         --no-gnome|--no-xfce|--no-plasma) DO_GNOME=0 ;;
         --no-wallpaper) GNOME_ARGS+=(--no-wallpaper) ;;
         --keep-power)   GNOME_ARGS+=(--keep-power) ;;
+        --no-sefaz)     SEFAZ_ARGS+=(--no-sefaz) ;;
         --no-flatpak)   DO_FLATPAK=0 ;;
         --no-gtk-env)   export B1N_FLATPAK_GTK_THEME_ENV=0 ;;
         --no-profiles)  DO_PROFILES=0 ;;
@@ -511,7 +514,7 @@ if [[ $DO_GNOME -eq 1 && $DESKTOP == cinnamon ]]; then
         env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-cinnamon.sh" "${GNOME_ARGS[@]}"
 elif [[ $DO_GNOME -eq 1 ]]; then
     run_part "GNOME (Shell, dock, terminal, fundo)" \
-        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-gnome.sh" --layout "$LAYOUT" "${GNOME_ARGS[@]}"
+        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-gnome.sh" --layout "$LAYOUT" "${GNOME_ARGS[@]}" "${SEFAZ_ARGS[@]}"
 fi
 
 # ------------------------------------------------ 10. perfis de apps ---

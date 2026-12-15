@@ -280,6 +280,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--keep-power` | não mexe na energia (suspensão, tela) |
+| `--no-sefaz` | GNOME: não instala o [Monitor SEFAZ](#monitor-sefaz) |
 | `--no-flatpak` | não aplica overrides do Flatpak |
 | `--no-gtk-env` | não define `GTK_THEME=b1n-dark` nos apps Flatpak |
 | `--no-profiles` | não aplica os perfis visuais dos apps |
@@ -337,6 +338,14 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   Para outra quantidade (1 a 9): `B1N_WORKSPACES=7 ./scripts/apply-gnome.sh`. O indicador mora na
   extensão `b1n-dark@b1n-dark`; desligá-la devolve o botão Atividades.
 - **Bandeja** (AppIndicator) na barra, para Telegram, Whatsie e afins.
+- <a id="monitor-sefaz"></a>**Monitor SEFAZ** no lado direito da barra: a bandeira do estado principal,
+  com alerta amarelo ou vermelho quando a NF-e, NFC-e, CT-e, MDF-e, NFS-e ou outro documento fiscal tem
+  problema nesse estado. O clique abre um painel com abas por documento, os serviços do autorizador, os
+  estados acompanhados, a grade com os 27 estados e as contingências; o clique do meio atualiza e o
+  direito abre o painel oficial. Avisa por notificação quando a situação muda. É a extensão
+  [omarchy-monitor-sefaz](https://github.com/brenowiler/omarchy-monitor-sefaz), baixada (ou atualizada)
+  a cada execução. Opções no app **Extensões** ou em `gnome-extensions prefs monitor-sefaz@b1n`;
+  `--no-sefaz` não instala, e o `--restore` remove.
 - As árvores do dconf tocadas (`/org/gnome/desktop/`, `shell`, `mutter`, energia, terminal, Nautilus)
   ficam no backup e voltam com `--restore` ou `uninstall.sh`.
 

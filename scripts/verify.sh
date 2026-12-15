@@ -170,6 +170,12 @@ if [[ $DCONF_OK -eq 1 ]]; then
     else r_fail "barra superior suspensa" "tema do Shell não ligado · $fix_gnome"; fi
     ext_installed b1n-dark@b1n-dark && ext_on b1n-dark@b1n-dark && r_ok "extensão b1n-dark (áreas na barra e dock)" "" \
         || r_fail "extensão b1n-dark (áreas na barra e dock)" "não ligada · $fix_gnome"
+    if ext_installed monitor-sefaz@b1n; then
+        ext_on monitor-sefaz@b1n && r_ok "Monitor SEFAZ" "bandeira de $(dr /org/gnome/shell/extensions/monitor-sefaz/estado-principal | grep . || echo SP) na barra" \
+            || r_warn "Monitor SEFAZ" "instalado, mas desligado (app Extensões) ou esperando sair e entrar"
+    else
+        r_na "Monitor SEFAZ" "não instalado (--no-sefaz) · para instalar: scripts/apply-gnome.sh --layout keep"
+    fi
     v="$(dconf read /org/gnome/desktop/wm/preferences/num-workspaces 2>/dev/null)"
     if [[ "$(dconf read /org/gnome/mutter/dynamic-workspaces 2>/dev/null)" == false \
           && "$(dr /org/gnome/desktop/wm/keybindings/switch-to-workspace-1)" == "['<Super>1']" ]]; then
