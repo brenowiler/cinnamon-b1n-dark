@@ -27,8 +27,8 @@
 #   --sem-webapps      pula a fase 2
 #   --no-upgrade       não roda apt full-upgrade
 #   --layout MODO      mac (padrão) ou keep
-#   --icons TEMA       kora (padrão), kora-grey, nordzy-teal, nordzy, papirus
-#                      ou papirus-grey (pastas cinza, visual corporativo)
+#   --icons TEMA       papirus-grey (padrão: pastas cinza, visual corporativo),
+#                      papirus, kora, kora-grey, nordzy-teal ou nordzy
 #   --yes              não pede confirmação
 #   --force            continua mesmo com bloqueios na pré-verificação
 # ==========================================================================
@@ -39,7 +39,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 ROOT="$B1N_PROJECT_ROOT"
 B1N_ARGS=("$@")
-DO_APPS=1 DO_WEB=1 WITH="" CONTAS="" SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=kora YES=0 FORCE=0
+DO_APPS=1 DO_WEB=1 WITH="" CONTAS="" SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=papirus-grey YES=0 FORCE=0
 
 while [[ $# -gt 0 ]]; do
     case "$1" in

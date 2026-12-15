@@ -18,11 +18,11 @@
 #   --ui-font MODO  fonte dos apps: aile (padrão: Iosevka Aile, a Iosevka
 #                   proporcional), plex (IBM Plex Sans), mono (a mesma do
 #                   terminal) ou sans (Adwaita Sans). Fica guardada.
-#   --icons TEMA    kora (padrão: Kora, pastas azuis), kora-grey (Kora com
-#                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
-#                   petróleo), nordzy (pastas azul Nord), papirus (pastas
-#                   petróleo) ou papirus-grey (Papirus com pastas cinza,
-#                   visual neutro e corporativo)
+#   --icons TEMA    papirus-grey (padrão: Papirus com pastas cinza, visual
+#                   neutro e corporativo), papirus (pastas petróleo), kora
+#                   (Kora, pastas azuis), kora-grey (Kora com pastas cinza),
+#                   nordzy-teal (Nordzy escuro, pastas petróleo) ou nordzy
+#                   (pastas azul Nord)
 #   --no-gnome      não aplica Shell, dock, terminal e fundo do GNOME
 #                   (no Cinnamon: painel, Muffin, terminal e fundo)
 #   --desktop D     gnome ou cinnamon (padrão: o da sessão em curso)
@@ -51,7 +51,7 @@ DO_FLATPAK=1
 DO_PROFILES=1
 NO_ROOT=0
 LAYOUT="${LAYOUT:-mac}"
-ICONS="${ICONS:-kora}"
+ICONS="${ICONS:-papirus-grey}"
 GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
@@ -438,7 +438,7 @@ case "$ICONS" in
     papirus-grey)
         step "Ícones (Papirus-Dark · pastas cinza)"
         if build_icon_theme grey cinza; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use kora, kora-grey, nordzy-teal, nordzy, papirus ou papirus-grey)" ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use papirus-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then

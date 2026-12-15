@@ -30,7 +30,7 @@
 # Tudo vai pelo dconf. Antes da primeira mudança as árvores tocadas são salvas
 # em ~/.local/state/b1n-dark/backup/ e o --restore as devolve.
 #
-# Variáveis: ICON_THEME (padrão: o instalado pelo install.sh, senão Papirus-Dark)
+# Variáveis: ICON_THEME (padrão: o escolhido no install.sh, senão Papirus-Dark)
 #            B1N_WORKSPACES (padrão: 5; de 1 a 9)
 # ==========================================================================
 set -euo pipefail
@@ -86,8 +86,14 @@ backup_cinnamon() {
 
 icon_theme() {
     local t="${ICON_THEME:-}"
+    # sem ICON_THEME: o tema escolhido na última instalação, se ainda existir
     if [[ -z "$t" ]]; then
-        for t in b1n-Kora b1n-Nordzy b1n-Papirus-Dark Papirus-Dark Adwaita; do
+        t="$(grep -s '^B1N_ICON_THEME=' "$B1N_STATE_DIR/install.env" | cut -d= -f2-)"
+        [[ -n "$t" && ( -f "$DATA/icons/$t/index.theme" || -f "$HOME/.icons/$t/index.theme" \
+           || -f "/usr/share/icons/$t/index.theme" ) ]] || t=""
+    fi
+    if [[ -z "$t" ]]; then
+        for t in b1n-Papirus-Dark b1n-Kora b1n-Nordzy Papirus-Dark Adwaita; do
             [[ -f "$DATA/icons/$t/index.theme" || -f "$HOME/.icons/$t/index.theme" \
                || -f "/usr/share/icons/$t/index.theme" ]] && break
         done

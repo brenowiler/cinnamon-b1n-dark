@@ -38,8 +38,8 @@
       "category": "aparencia",
       "name": "b1n dark",
       "monogram": "b1",
-      "summary": "GNOME Shell, GTK 3/4, libadwaita, Qt, Flatpak, ícones Kora e dock",
-      "description": "Tema GTK e do GNOME Shell com contorno de 1px e cantos retos, paleta Europa (grafite quase preto, destaque branco-gelo) e tipografia do Omarchy (JetBrainsMono Nerd Font no Shell, no terminal e nos títulos; Adwaita Sans nos apps) no GTK e no Qt. Barra superior suspensa no estilo Flat Remix (áreas de trabalho à esquerda, data e hora no centro abrindo notificações e calendário, ícones de sistema à direita) e dock translúcida embaixo com os seus apps, ícones Kora, papel de parede Europa (lua de Júpiter), GNOME Terminal e Arquivos no estilo b1n, toque para clicar no touchpad. Tudo é salvo antes e volta ao remover.",
+      "summary": "GNOME Shell, GTK 3/4, libadwaita, Qt, Flatpak, ícones Papirus cinza e dock",
+      "description": "Tema GTK e do GNOME Shell com contorno de 1px e cantos retos, paleta Europa (grafite quase preto, destaque branco-gelo) e tipografia do Omarchy (JetBrainsMono Nerd Font no Shell, no terminal e nos títulos; Adwaita Sans nos apps) no GTK e no Qt. Barra superior suspensa no estilo Flat Remix (áreas de trabalho à esquerda, data e hora no centro abrindo notificações e calendário, ícones de sistema à direita) e dock translúcida embaixo com os seus apps, ícones Papirus com pastas cinza, papel de parede Europa (lua de Júpiter), GNOME Terminal e Arquivos no estilo b1n, toque para clicar no touchpad. Tudo é salvo antes e volta ao remover.",
       "method": "tema local",
       "check": {
         "theme": "b1n-dark"

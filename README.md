@@ -21,7 +21,7 @@ e dock translúcida embaixo. Áreas de trabalho numeradas na barra, como no Omar
 ![Visão geral](docs/img/preview-gnome-visao-geral.png)
 
 > Capturas feitas num GNOME Shell real em Xvfb (ícones Papirus no teste; na instalação o padrão é o
-> Kora). As versões anteriores continuam nos branches [`xfce-final`](../../tree/xfce-final) (Xfce),
+> Papirus com pastas cinza). As versões anteriores continuam nos branches [`xfce-final`](../../tree/xfce-final) (Xfce),
 > [`kde-final`](../../tree/kde-final) (KDE Plasma 6) e [`cinnamon-final`](../../tree/cinnamon-final)
 > (Cinnamon/Linux Mint, paleta antiga).
 
@@ -276,7 +276,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
 | `--ui-font MODO` | fonte dos apps: `aile` *(padrão: Iosevka Aile)*, `plex` (IBM Plex Sans), `mono` (a mesma do terminal) ou `sans` (Adwaita Sans 11). Fica guardada |
 | `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
-| `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy`, `papirus` ou `papirus-grey` (Papirus com pastas cinza) |
+| `--icons TEMA` | `papirus-grey` *(padrão: Papirus com pastas cinza)*, `papirus` (pastas petróleo), `kora` (pastas azuis), `kora-grey`, `nordzy-teal` ou `nordzy` |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--keep-power` | não mexe na energia (suspensão, tela) |
@@ -569,23 +569,25 @@ cores do terminal (azul `#93b6f2`, ciano `#8fd8d2`, magenta `#cba6f7`).
 
 ### Ícones
 
-**[Kora](https://github.com/bikass/kora)** (`b1n-Kora`, padrão): ícones de apps arredondados e
-coloridos, pastas azuis e glifos claros na bandeja, que combinam com o painel escuro. A versão é fixa
-(v2.0.6, GPL-3.0), baixada do GitHub e montada no seu HOME, sem root e sem executar código baixado
-(se você já tem um clone em `~/kora`, ele é usado). O que o Kora não desenha vem do Papirus-Dark. Vale
-para GTK, Qt e Flatpak. Se o download falhar, o instalador cai no Papirus-Dark com pastas petróleo.
+**Papirus cinza** (`b1n-Papirus-Dark`, padrão): o visual mais neutro e corporativo. As pastas ficam
+no mesmo cinza das janelas e a cor fica só nos arquivos (PDF vermelho, planilha verde, documento
+azul), o que facilita reconhecer o tipo de arquivo de relance. Usa o Papirus-Dark do Debian (etapa
+`base`, sem download) e só aponta as pastas e os ícones de usuário para a variante cinza, no seu
+HOME. É o pacote mais completo: Chrome, Teams, VS Code, LibreOffice e os apps web têm ícone próprio.
+Vale para GTK, Qt e Flatpak.
+
+**[Kora](https://github.com/bikass/kora)** (`--icons kora`): ícones de apps arredondados e
+coloridos, com pastas azuis. A versão é fixa (v2.0.6, GPL-3.0), baixada do GitHub e montada no seu
+HOME, sem root e sem executar código baixado (se você já tem um clone em `~/kora`, ele é usado). O
+que o Kora não desenha vem do Papirus-Dark. Se o download falhar, o instalador cai no Papirus-Dark com
+pastas petróleo.
 
 ```bash
+./scripts/install.sh --icons kora          # Kora, pastas azuis
 ./scripts/install.sh --icons kora-grey     # Kora com pastas cinza
 ./scripts/install.sh --icons nordzy-teal   # Nordzy escuro, pastas petróleo
-./scripts/install.sh --icons papirus-grey  # Papirus com pastas cinza
+./scripts/install.sh --icons papirus       # Papirus com pastas petróleo
 ```
-
-**Papirus cinza** (`--icons papirus-grey`): o visual mais neutro e corporativo. As pastas ficam no
-mesmo cinza das janelas e a cor fica só nos arquivos (PDF vermelho, planilha verde, documento azul),
-o que facilita reconhecer o tipo de arquivo de relance. Usa o Papirus-Dark do Debian (etapa `base`,
-sem download) e só aponta as pastas e os ícones de usuário para a variante cinza, no seu HOME. É o
-pacote mais completo: Chrome, Teams, VS Code, LibreOffice e os apps web têm ícone próprio.
 
 ### Estados e papel de parede
 
