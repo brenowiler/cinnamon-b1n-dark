@@ -91,6 +91,9 @@ if [[ $DCONF_OK -eq 1 ]]; then
            && "$(dconf read /org/cinnamon/desktop/keybindings/custom-list 2>/dev/null)" == *b1n-flameshot-area* ]] \
             && r_ok "Print Screen" "Flameshot (seleção) · Shift+Print tela inteira" \
             || r_warn "Print Screen" "captura do Cinnamon · scripts/apply-app-profiles.sh --only flameshot"
+        grep -qs '^X-B1n-Dark=true' "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/Flameshot.desktop" \
+            && r_ok "Flameshot ao iniciar" "abre com a sessão$(pgrep -u "$USER" -x flameshot >/dev/null 2>&1 && echo ' · rodando agora')" \
+            || r_warn "Flameshot ao iniciar" "não abre sozinho · scripts/apply-app-profiles.sh --only flameshot"
     fi
     v="$(dr /org/cinnamon/desktop/interface/font-name)"
     [[ "$v" == "$(b1n_ui_font)"* || "$v" == "Adwaita Sans"* || "$v" == "Inter"* || "$v" == "Cantarell"* ]] && r_ok "fonte dos apps" "$v" || r_fail "fonte dos apps" "atual: ${v:-padrão} · $fix_cinn"
@@ -193,6 +196,17 @@ if [[ $DCONF_OK -eq 1 ]]; then
     v="$(dconf read /org/gnome/terminal/legacy/profiles:/default 2>/dev/null | tr -d "'")"
     v="$(dr "/org/gnome/terminal/legacy/profiles:/:$v/font")"
     [[ "$v" == "$B1N_MONO_FONT"* ]] && r_ok "terminal" "$v · paleta b1n" || r_warn "terminal" "fonte atual: ${v:-padrão} · $fix_gnome"
+    if have flameshot; then
+        k=/org/gnome/settings-daemon/plugins/media-keys
+        [[ "$(dconf read $k/custom-keybindings/b1n-flameshot-area/binding 2>/dev/null)" == "'Print'" \
+           && "$(dconf read $k/custom-keybindings 2>/dev/null)" == *b1n-flameshot-area* \
+           && "$(dconf read /org/gnome/shell/keybindings/show-screenshot-ui 2>/dev/null)" != *"'Print'"* ]] \
+            && r_ok "Print Screen" "Flameshot (seleção) · Shift+Print tela inteira" \
+            || r_warn "Print Screen" "captura do GNOME · scripts/apply-app-profiles.sh --only flameshot"
+        grep -qs '^X-B1n-Dark=true' "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/Flameshot.desktop" \
+            && r_ok "Flameshot ao iniciar" "abre com a sessão$(pgrep -u "$USER" -x flameshot >/dev/null 2>&1 && echo ' · rodando agora')" \
+            || r_warn "Flameshot ao iniciar" "não abre sozinho · scripts/apply-app-profiles.sh --only flameshot"
+    fi
     if dconf read /org/gnome/desktop/background/picture-uri-dark 2>/dev/null | grep -q 'backgrounds/b1n-dark/'; then r_ok "papel de parede" "Europa"
     else r_warn "papel de parede" "não é o Europa (opção --no-wallpaper ou alterado depois)"; fi
     pw=/org/gnome/settings-daemon/plugins/power

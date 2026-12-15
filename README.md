@@ -112,7 +112,7 @@ apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas ig
 - **5 áreas de trabalho fixas** com `Super+1…5` (ir) e `Super+Shift+1…5` (levar a janela). A lista de
   janelas do painel usava `Super+número` para abrir apps; isso é desligado.
 - **Print Screen** abre a seleção do Flameshot; `Shift+Print` captura a tela inteira e
-  `Ctrl+Shift+Print` fica com a captura do próprio Cinnamon.
+  `Ctrl+Shift+Print` fica com a captura do próprio Cinnamon. O Flameshot abre junto com a sessão.
 - GNOME Terminal com a paleta Europa, Nemo em lista compacta, na fonte mono da interface (extensão `nemo-python`, só dentro do Nemo) e sem a barra de menus (a tecla Alt mostra o menu), toque para clicar no touchpad, papel de
   parede Europa e energia sempre ligada (`--keep-power` mantém a sua).
 
@@ -395,7 +395,7 @@ sair continua funcionando. `--remove power` desfaz.
 ```
 
 Mescla os ajustes b1n nas configurações de Firefox, Chrome, VS Code, Flameshot, Wireshark e DBeaver sem
-apagar as suas. O perfil do Flameshot põe o **Print Screen** nele (atalhos personalizados do GNOME; Shift+Print tira a tela inteira e Ctrl+Shift+Print abre a captura do próprio GNOME). O original de cada arquivo é salvo uma vez e restaurado com `--restore`.
+apagar as suas. O perfil do Flameshot põe o **Print Screen** nele (atalhos personalizados do GNOME; Shift+Print tira a tela inteira e Ctrl+Shift+Print abre a captura do próprio GNOME), faz o Flameshot abrir junto com a sessão e, no GNOME com Wayland, grava a licença de captura para ele não pedir permissão a cada Print. O original de cada arquivo é salvo uma vez e restaurado com `--restore`.
 
 ### Firefox e Chrome seguem o tema
 

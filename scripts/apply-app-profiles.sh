@@ -220,7 +220,63 @@ p_flameshot() {
     mkdir -p "$pics/Capturas"
     "${PT[@]}" ini-set "$f" General savePath "$pics/Capturas"
     ok "Flameshot: interface branco-gelo/grafite, capturas em ${pics/#$HOME/\~}/Capturas"
+    "${PT[@]}" ini-set "$f" General startupLaunch true
+    flameshot_autostart
     flameshot_keys
+    flameshot_portal
+}
+
+# ------------------------------------------------- Flameshot ao iniciar ---
+# Mesmo arquivo que a opção "Iniciar com o sistema" do Flameshot cria; o
+# atraso deixa a bandeja (AppIndicator) subir antes. Abre agora se não estiver
+# rodando, para o Print Screen já funcionar nesta sessão.
+FS_AUTOSTART="$CFG/autostart/Flameshot.desktop"
+flameshot_autostart() {
+    mkdir -p "$CFG/autostart"
+    cat > "$FS_AUTOSTART" <<'EOF'
+[Desktop Entry]
+Name=Flameshot
+Comment=Capturas de tela (b1n-dark)
+Icon=org.flameshot.Flameshot
+Exec=flameshot
+Terminal=false
+Type=Application
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3
+X-B1n-Dark=true
+EOF
+    if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && ! pgrep -u "$USER" -x flameshot >/dev/null 2>&1; then
+        setsid -f flameshot >/dev/null 2>&1 < /dev/null || true
+    fi
+    ok "Flameshot abre junto com a sessão (~/.config/autostart/Flameshot.desktop)"
+}
+
+# GNOME no Wayland: o Flameshot captura pelo portal, que pede licença a cada
+# Print se ela não estiver gravada. Grava a licença para o Flameshot (pelo
+# id do app e pelo id vazio dos apps de fora do Flatpak).
+FS_PORTAL="$B1N_STATE_DIR/flameshot-portal"
+flameshot_portal() {
+    [[ "$(b1n_desktop)" == gnome && "${XDG_SESSION_TYPE:-}" == wayland ]] || return 0
+    have flatpak || { log "  Print Screen: sem o flatpak, o GNOME pode pedir licença a cada captura"; return 0; }
+    local id
+    for id in "" org.flameshot.Flameshot; do
+        flatpak permission-set screenshot screenshot "$id" yes >/dev/null 2>&1 || true
+    done
+    mkdir -p "$B1N_STATE_DIR"; touch "$FS_PORTAL"
+    ok "GNOME: captura de tela liberada para o Flameshot (sem pedir licença a cada Print)"
+}
+
+flameshot_autostart_restore() {
+    if grep -qs '^X-B1n-Dark=true' "$FS_AUTOSTART"; then
+        rm -f "${FS_AUTOSTART:?}"; ok "Flameshot não abre mais com a sessão"
+    fi
+    if [[ -f "$FS_PORTAL" ]] && have flatpak; then
+        local id
+        for id in "" org.flameshot.Flameshot; do
+            flatpak permission-remove screenshot screenshot "$id" >/dev/null 2>&1 || true
+        done
+        rm -f "${FS_PORTAL:?}"
+    fi
 }
 
 # ---------------------------------------------- Print Screen → Flameshot ---
@@ -362,6 +418,7 @@ restore_all() {
         done < <(files_for "$p")
     done
     want flameshot && flameshot_keys_restore
+    want flameshot && flameshot_autostart_restore
     if want firefox; then firefox_restore; fi
 }
 
