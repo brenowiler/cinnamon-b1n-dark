@@ -43,3 +43,44 @@
 
 /* Botões de janela: 6 px entre eles, como no GTK 3 e no Chrome (o libadwaita usa 3) */
 windowcontrols { border-spacing: 6px; }
+
+/* --------------------------------------------------------- ritmo único ---
+ * A mesma escala de folga do Shell e do painel do Monitor SEFAZ: 2 px dentro
+ * de um grupo, 4–6 px entre itens, 8–12 px na borda e entre seções. Os
+ * controles e o texto mantêm o tamanho; só o espaço entre eles diminui.
+ * (border-spacing é só do GTK 4, por isso fica neste arquivo.) */
+
+/* linhas das listas (Configurações, preferências dos apps, diálogos) */
+row > box.header { min-height: 40px; margin-left: 10px; margin-right: 10px; }
+row > box.header > box.title { margin-top: 4px; margin-bottom: 4px; border-spacing: 2px; }
+row > box.header > .prefixes, row > box.header > .suffixes { border-spacing: 6px; }
+preferencespage > scrolledwindow > viewport > clamp > box { margin: 12px; border-spacing: 12px; }
+preferencesgroup > box, preferencesgroup > box .labels { border-spacing: 4px; }
+preferencesgroup > box > box.header:not(.single-line) { margin-bottom: 4px; }
+preferencesgroup > box > box.single-line { min-height: 28px; }
+
+/* barra lateral (Arquivos, Configurações) */
+.navigation-sidebar { padding: 4px 0; }
+.navigation-sidebar > row { min-height: 30px; margin: 0 4px 1px; padding: 0 8px; }
+placessidebar .navigation-sidebar > row > revealer { padding: 0 10px; }
+
+/* menus e popovers */
+popover > contents { padding: 4px; }
+popover.menu > contents > stack > box,
+popover.menu > contents > scrolledwindow > viewport > stack > box { padding: 4px; }
+popover.menu modelbutton { min-height: 28px; padding: 0 10px; }
+popover.menu box.inline-buttons { padding: 0 10px; }
+popover.menu separator { margin: 2px 0; }
+
+/* telas vazias ("pasta vazia", "nenhum resultado") */
+statuspage > scrolledwindow > viewport > box { margin: 24px 12px; border-spacing: 18px; }
+statuspage > scrolledwindow > viewport > box > clamp > box { border-spacing: 8px; }
+statuspage > scrolledwindow > viewport > box > clamp > box > .icon:not(:last-child) { margin-bottom: 12px; }
+
+/* Arquivos (Nautilus) em lista: 2 px entre linhas e 3 px de folga na célula
+ * (o padrão é 8 e 6 px), 12 px nas laterais (padrão 24) */
+.nautilus-list-view columnview { padding-left: 12px; padding-right: 12px; }
+.nautilus-list-view columnview > listview { padding-top: 4px; padding-bottom: 12px; border-spacing: 2px; margin-left: -12px; margin-right: -12px; }
+.nautilus-list-view columnview > listview > row { margin-left: 12px; margin-right: 12px; }
+.nautilus-list-view #NautilusViewCell { padding: 3px 6px; }
+.nautilus-list-view button.star { min-height: 24px; min-width: 24px; margin-top: 0; margin-bottom: 0; }

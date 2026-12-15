@@ -3,7 +3,7 @@
  *
  * Parte do tema escuro do próprio GNOME e troca só o que é do b1n: paleta
  * grafite quase preto com branco-gelo e tons pastel (Europa), cantos retos, contorno de 1 px, a fonte do
- * Omarchy (JetBrainsMono Nerd Font) e a barra superior suspensa (solta 8 px do topo e das laterais), na
+ * Omarchy (JetBrainsMono Nerd Font) e a barra superior suspensa (solta 4 px do topo e das laterais), na
  * disposição do Flat Remix GNOME: áreas de trabalho à esquerda, data e hora
  * no centro (abre notificações + calendário) e ícones de sistema à direita.
  * A dock (Dash to Dock) fica compacta e translúcida.
@@ -27,7 +27,7 @@ stage {
 /* ----------------------------------------------- barra superior suspensa --- */
 /* O espaço em volta da barra fica no #panelBox (que reserva a faixa para as
  * janelas maximizadas); a barra em si é o #panel, com fundo e contorno. */
-#panelBox { padding: 8px 8px 0 8px; }
+#panelBox { padding: 4px 4px 0 4px; }
 
 #panel,
 #panel:overview,
@@ -99,7 +99,7 @@ stage {
   background-color: #313134;
   border: 1px solid #4b4b50;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  padding: 6px;
+  padding: 4px;
 }
 .popup-menu-item { color: #e1ebf7; }
 .popup-menu-item:hover,
@@ -187,7 +187,7 @@ stage {
 .notification-banner:hover, .notification-banner:focus { background-color: #38383c; }
 
 /* ---------------------------------------------- configurações rápidas --- */
-.quick-settings { background-color: #313134; padding: 14px; }
+.quick-settings { background-color: #313134; padding: 8px; }
 .quick-toggle, .quick-menu-toggle .quick-toggle {
   background-color: #38383c;
   border: 1px solid #45464b;
@@ -333,3 +333,32 @@ stage {
 .switcher-list .item-box:hover { background-color: #3f3f43; }
 .tile-preview { background-color: rgba(225, 235, 247, 0.12); border: 1px solid #e1ebf7; }
 .select-area-rubberband { background-color: rgba(225, 235, 247, 0.12); border: 1px solid #e1ebf7; }
+
+/* --------------------------------------------------------- ritmo único ---
+ * Mesma escala de folga em barra, menus, calendário, notificações e
+ * configurações rápidas (e no painel do Monitor SEFAZ): 2 px dentro de um
+ * grupo, 4–6 px entre itens, 8 px na borda dos painéis. As peças mantêm o
+ * tamanho; só o espaço entre elas diminui. */
+.popup-menu-item, .popup-sub-menu .popup-menu-item { padding: 6px 10px; spacing: 8px; }
+.popup-separator-menu-item { padding: 2px 0; }
+.popup-sub-menu { padding: 0; }
+
+.datemenu-popover { padding: 4px; }
+.datemenu-calendar-column { spacing: 4px; }
+.datemenu-calendar-column:ltr { margin-left: 4px; }
+.datemenu-calendar-column:rtl { margin-right: 4px; }
+.datemenu-calendar-column .datemenu-displays-box { spacing: 4px; }
+.datemenu-today-button { padding: 6px 8px; margin: 2px 0; }
+.events-button, .world-clocks-button, .weather-button { padding: 8px; margin: 2px 0; }
+.message-list-sections { spacing: 6px; }
+.message-list-sections:ltr { margin-right: 6px; }
+.message-list-sections:rtl { margin-left: 6px; }
+.message-list-section, .message-list-section-list { spacing: 4px; }
+.message-list-controls { padding: 6px 8px 4px; spacing: 6px; }
+.notification-banner { margin: 2px; }
+
+.quick-settings-grid { spacing-rows: 6px; spacing-columns: 6px; }
+.quick-settings-system-item > StBoxLayout { spacing: 6px; }
+.quick-toggle > StBoxLayout { spacing: 8px; }
+.quick-toggle-menu { margin: 6px 0 0; padding: 8px; }
+.quick-toggle-menu .header { spacing-rows: 2px; spacing-columns: 8px; padding-bottom: 4px; }

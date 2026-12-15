@@ -309,12 +309,17 @@ passa a **clicar com um toque** (tap-to-click, arrastar com toque duplo, palma i
 telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o chama.
 
 - **Barra superior suspensa** (tema do Shell `~/.themes/b1n-dark/gnome-shell`, carregado pela extensão
-  *User Themes*): 28 px, solta 8 px do topo e das laterais, vidro discreto (pouco fundo, contorno de luz fino e sombra suave) e cantos
+  *User Themes*): 28 px, solta 4 px do topo e das laterais, vidro discreto (pouco fundo, contorno de luz fino e sombra suave) e cantos
   retos, na disposição do [Flat Remix GNOME](https://github.com/daniruiz/flat-remix-gnome): áreas de
   trabalho numeradas à esquerda, data e hora no centro (abre notificações à esquerda e calendário à direita, com
   o dia de hoje em branco-gelo) e ícones de sistema à direita. Janelas maximizadas ficam abaixo dela.
   Menus, calendário, menu do sistema, notificações, visão geral e diálogos seguem a paleta b1n, todos
   retos.
+- **Ritmo único de espaçamento** em todo o sistema: 2 px dentro de um grupo, 4–6 px entre itens e 8–12 px
+  nas bordas e entre seções. Vale para a barra, os menus, o calendário, as notificações e as configurações
+  rápidas do Shell, para os apps GTK 4/libadwaita (linhas de 40 px em vez de 50, barra lateral, menus,
+  páginas de preferências), para a lista do Arquivos (linhas de 40 px em vez de 52) e para o painel do
+  Monitor SEFAZ. Controles, ícones e texto mantêm o tamanho; só a folga entre eles diminui.
 - **Dock** (Dash to Dock) embaixo, centralizada, do tamanho do conteúdo, fundo bem translúcido e
   quadrado, ícones de 36 px juntos e pontos branco-gelo nos apps abertos. Ela se esconde quando uma janela
   encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark`, porque o GNOME dá prioridade
