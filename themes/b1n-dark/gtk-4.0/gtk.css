@@ -594,3 +594,22 @@ radio:checked:backdrop, radio:indeterminate:backdrop {
   border-color: @b1n_amber;
   color: @b1n_accent_fg;
 }
+
+/* --------------------------------------------------------------------------
+ * Botões de janela: uma medida só em GTK 3 (Terminal), GTK 4/libadwaita
+ * (Nautilus) e Chrome (lê o GTK 3): 28×24 com 6 px entre eles, o mesmo
+ * espaçamento fixo do GtkHeaderBar. Fica no fim para vencer "headerbar button".
+ * -------------------------------------------------------------------------- */
+headerbar button.titlebutton, .titlebar button.titlebutton,
+headerbar windowcontrols > button, windowcontrols > button {
+  min-width: 26px;
+  min-height: 22px;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+/* GTK 3: a caixa dos botões estica na altura da barra; as margens (dentro do botão no GTK 3) deixam o quadrado em 24 px */
+headerbar:not(.default-decoration) button.titlebutton { margin-top: 2px; margin-bottom: 2px; }
+
+/* Botões de janela: 6 px entre eles, como no GTK 3 e no Chrome (o libadwaita usa 3) */
+windowcontrols { border-spacing: 6px; }

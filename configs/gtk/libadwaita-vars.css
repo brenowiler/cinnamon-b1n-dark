@@ -40,3 +40,6 @@
   --monospace-font-family: "JetBrainsMono Nerd Font";
   --document-font-family: "Adwaita Sans";
 }
+
+/* Botões de janela: 6 px entre eles, como no GTK 3 e no Chrome (o libadwaita usa 3) */
+windowcontrols { border-spacing: 6px; }
