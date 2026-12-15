@@ -171,6 +171,10 @@ p_firefox() {
         _write_block "$d/user.js" "$FF_JS_BEGIN" "$FF_JS_END" "$js"
         write_block "$d/chrome/userChrome.css" "$ROOT/configs/apps/firefox-userChrome.css"
         b1n_palette_sed "$d/chrome/userChrome.css"
+        # cores dentro dos ícones embutidos (data:, "#" escrito como %23)
+        if [[ -n "${B1N_PALETTE_SED:-}" ]]; then
+            sed -i -f <(sed -n '/^s\//s/#/%23/gp' "$B1N_PALETTE_SED") "$d/chrome/userChrome.css"
+        fi
         n=$((n + 1))
     done <<<"$profiles"
     [[ -z "$tmpjs" ]] || rm -f "$tmpjs"

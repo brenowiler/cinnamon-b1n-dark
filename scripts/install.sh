@@ -260,6 +260,10 @@ build_icon_theme() { # $1 cor do Papirus (darkcyan, grey...)  $2 rótulo em port
             n=$((n + 1))
         done
     done
+    # — □ × finos (1px), iguais aos botões do tema: o Firefox e apps sem o CSS
+    # do b1n desenham os botões da janela com estes ícones do tema de ícones
+    mkdir -p "$tmp/symbolic/actions"
+    install -m 0644 "$ROOT"/configs/icons/window/window-*-symbolic.svg "$tmp/symbolic/actions/"
     rm -rf "${dst:?}"
     mv "$tmp" "$dst"
     chmod 0755 "$dst"

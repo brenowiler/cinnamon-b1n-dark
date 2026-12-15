@@ -412,7 +412,7 @@ Os navegadores pegam o tema sozinhos, em duas camadas:
 
 | | Sistema (etapa `browsers`, vale para perfis novos) | Seus perfis (perfil `firefox` / `chrome`) |
 |---|---|---|
-| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes Adwaita Sans / Iosevka Nerd Font (ou a mono escolhida), mais um `userChrome.css` com cantos retos e o marcador branco-gelo na aba atual. Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
+| **Firefox** | políticas em `/etc/firefox-esr/policies/` e `/etc/firefox/policies/`: tema do sistema, abas na barra de título (como os apps do GNOME), userChrome liberado. São valores **padrão**: você ainda pode mudar no Firefox | `user.js` com as mesmas opções e as fontes Adwaita Sans / Iosevka Nerd Font (ou a mono escolhida), mais um `userChrome.css` com cantos retos, o marcador branco-gelo na aba atual, barra de abas compacta (28 px, a altura das barras GTK) e os botões — □ × finos de 1px iguais aos das outras janelas (× vermelho no hover). Em todos os perfis; se o Firefox nunca foi aberto, o perfil padrão é criado |
 | **Chrome** | `/opt/google/chrome/initial_preferences`: tema **GTK**, que usa as cores do tema b1n-dark, e abas na barra de título | os mesmos ajustes nas `Preferences` de cada perfil (Chrome e Chromium), com o navegador fechado |
 
 - **Cores:** o Firefox, no tema "Sistema", e o Chrome, no tema GTK, desenham com as cores do GTK
@@ -574,7 +574,8 @@ no mesmo cinza das janelas e a cor fica só nos arquivos (PDF vermelho, planilha
 azul), o que facilita reconhecer o tipo de arquivo de relance. Usa o Papirus-Dark do Debian (etapa
 `base`, sem download) e só aponta as pastas e os ícones de usuário para a variante cinza, no seu
 HOME. É o pacote mais completo: Chrome, Teams, VS Code, LibreOffice e os apps web têm ícone próprio.
-Vale para GTK, Qt e Flatpak.
+Vale para GTK, Qt e Flatpak. O tema também traz os ícones `window-*-symbolic` no traço fino de 1px, para
+o Firefox e os apps sem o CSS do b1n desenharem — □ × iguais aos das outras janelas.
 
 **[Kora](https://github.com/bikass/kora)** (`--icons kora`): ícones de apps arredondados e
 coloridos, com pastas azuis. A versão é fixa (v2.0.6, GPL-3.0), baixada do GitHub e montada no seu
