@@ -95,7 +95,7 @@ dump_log() { # arquivo
     dpkg-query -W -f='${Package} ${Version} ${Status}\n' gnome-shell gnome-shell-extensions mutter gdm3 cinnamon muffin nemo lightdm lightdm-gtk-greeter \
         gnome-shell-extension-dashtodock gnome-shell-extension-appindicator gnome-terminal dconf-cli \
         qt5ct qt6ct firefox-esr google-chrome-stable flatpak \
-        fonts-jetbrains-mono fonts-adwaita papirus-icon-theme python3-gi 2>/dev/null
+        fonts-jetbrains-mono fonts-adwaita papirus-icon-theme elementary-xfce-icon-theme python3-gi 2>/dev/null
 } > "$OUT" 2>&1
 
 chmod 0600 "$OUT"

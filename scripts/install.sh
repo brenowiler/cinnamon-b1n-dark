@@ -19,7 +19,9 @@
 #                   proporcional), plex (IBM Plex Sans), mono (a mesma do
 #                   terminal) ou sans (Adwaita Sans). Fica guardada.
 #   --icons TEMA    papirus-grey (padrão: Papirus com pastas cinza, visual
-#                   neutro e corporativo), colloid-grey (Colloid escuro,
+#                   neutro e corporativo), elementary-grey (elementary,
+#                   documentos com cara de Office, pastas cinza; pacote do
+#                   Debian), colloid-grey (Colloid escuro,
 #                   apps em quadrados arredondados, pastas cinza; baixado
 #                   do GitHub), papirus (pastas petróleo), kora
 #                   (Kora, pastas azuis), kora-grey (Kora com pastas cinza),
@@ -58,7 +60,7 @@ GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,43p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,45p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -492,6 +494,90 @@ build_colloid() {
     ok "ícones: Colloid $COLLOID_VERSION escuro, pastas cinza, em ${base/#$HOME/\~} ($B1N_COLLOID)"
 }
 
+# elementary (pacote elementary-xfce-icon-theme do Debian, GPL-3.0): ícones
+# de formato livre, documentos com cara de Office. Por cima dele, o tema
+# b1n-elementary-Grey só troca as pastas (PNG) por versões cinza, geradas
+# por tools/png-grey.py, e traz os — □ × finos. O resto vem do
+# elementary-xfce-dark (glifos claros para painel escuro) e do Papirus-Dark.
+B1N_ELEMENTARY=b1n-elementary-Grey
+ELEMENTARY_PKG=elementary-xfce-icon-theme
+ELEMENTARY_GREY_SCALE=0.7
+elementary_src() {
+    local d
+    for d in "$HOME/.local/share/icons" "$HOME/.icons" /usr/share/icons; do
+        [[ -f "$d/elementary-xfce/index.theme" && -f "$d/elementary-xfce-dark/index.theme" ]] \
+            && { printf '%s' "$d/elementary-xfce"; return 0; }
+    done
+    return 1
+}
+build_elementary() {
+    local base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src ver stamp tmp t dir sz f args
+    if ! src="$(elementary_src)"; then
+        if [[ $NO_ROOT -eq 1 ]] || ! have apt-get; then
+            warn "elementary não instalado; instale: sudo apt install $ELEMENTARY_PKG"
+            ICON_PROBLEM="elementary ausente: sudo apt install $ELEMENTARY_PKG e rode scripts/install.sh --icons elementary-grey"
+            return 1
+        fi
+        log "Instalando: $ELEMENTARY_PKG"
+        if [[ -t 0 ]]; then as_root apt-get install -y "$ELEMENTARY_PKG" || true
+        else sudo -n apt-get install -y "$ELEMENTARY_PKG" 2>/dev/null || true; fi
+        if ! src="$(elementary_src)"; then
+            warn "não consegui instalar o $ELEMENTARY_PKG; instale: sudo apt install $ELEMENTARY_PKG"
+            ICON_PROBLEM="elementary ausente: sudo apt install $ELEMENTARY_PKG e rode scripts/install.sh --icons elementary-grey"
+            return 1
+        fi
+    fi
+    have python3 || { warn "python3 ausente (etapa 'base'): não dá para gerar as pastas cinza"; return 1; }
+    ver="$(dpkg-query -W -f='${Version}' "$ELEMENTARY_PKG" 2>/dev/null || true)"; [[ -n "$ver" ]] || ver=local
+    stamp="$ver $ELEMENTARY_GREY_SCALE b1n1"
+    if [[ -f "$base/$B1N_ELEMENTARY/.b1n-installed" && "$(cat "$base/$B1N_ELEMENTARY/.b1n-installed")" == "$stamp" ]]; then
+        ok "elementary cinza já montado ($ver)"; return 0
+    fi
+    mkdir -p "$base"
+    tmp="$(mktemp -d "$base/.b1n-elementary.XXXXXX")"
+    t="$tmp/$B1N_ELEMENTARY"
+    mkdir -p "$t/actions/symbolic"
+    local dirs=() sections=""
+    for dir in "$src"/places/*/; do
+        dir="${dir%/}"; sz="${dir##*/}"
+        [[ "$sz" =~ ^[0-9]+$ ]] || continue
+        mkdir -p "$t/places/$sz"
+        args=()
+        for f in "$dir"/folder*.png "$dir"/user-home*.png; do
+            [[ -e "$f" ]] || continue
+            if [[ -L "$f" ]]; then
+                ln -s "$(readlink "$f")" "$t/places/$sz/${f##*/}"
+            else
+                args+=("$f" "$t/places/$sz/${f##*/}")
+            fi
+        done
+        if [[ ${#args[@]} -gt 0 ]]; then
+            python3 -I "$ROOT/tools/png-grey.py" "$ELEMENTARY_GREY_SCALE" "${args[@]}" 2>/dev/null \
+                || { rm -rf "${tmp:?}"; warn "falha ao gerar as pastas cinza do elementary"; return 1; }
+        fi
+        dirs+=("places/$sz")
+        sections+=$'\n'"$(awk -v h="[places/$sz]" '$0==h{p=1} p&&/^$/{exit} p' "$src/index.theme")"$'\n'
+    done
+    install -m 0644 "$ROOT"/configs/icons/window/window-*-symbolic.svg "$t/actions/symbolic/"
+    {
+        echo "[Icon Theme]"
+        echo "Name=b1n elementary Grey"
+        echo "Comment=elementary Xfce dark com pastas cinza (b1n dark)"
+        echo "Inherits=elementary-xfce-dark,Papirus-Dark,Adwaita,hicolor"
+        echo "Example=folder"
+        echo "Directories=$(IFS=,; echo "${dirs[*]}"),actions/symbolic"
+        printf '%s' "$sections"
+        printf '\n[actions/symbolic]\nSize=16\nContext=Actions\nMinSize=8\nMaxSize=512\nType=Scalable\n'
+    } > "$t/index.theme"
+    echo "$stamp" > "$t/.b1n-installed"
+    chmod 0755 "$t"
+    rm -rf "${base:?}/$B1N_ELEMENTARY"
+    mv "$t" "$base/$B1N_ELEMENTARY"
+    rm -rf "${tmp:?}"
+    have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$base/$B1N_ELEMENTARY" 2>/dev/null || true
+    ok "ícones: elementary $ver com pastas cinza ($B1N_ELEMENTARY)"
+}
+
 ICON_PROBLEM=""
 case "$ICONS" in
     kora|kora-grey)
@@ -525,7 +611,15 @@ case "$ICONS" in
             warn "usando Papirus-Dark com pastas cinza no lugar do Colloid"
             export ICON_THEME="$B1N_ICON_THEME"
         fi ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use papirus-grey, colloid-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy)" ;;
+    elementary-grey)
+        step "Ícones (elementary · pastas cinza)"
+        if build_elementary; then
+            export ICON_THEME="$B1N_ELEMENTARY"
+        elif build_icon_theme grey cinza; then
+            warn "usando Papirus-Dark com pastas cinza no lugar do elementary"
+            export ICON_THEME="$B1N_ICON_THEME"
+        fi ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use papirus-grey, elementary-grey, colloid-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then

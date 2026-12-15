@@ -66,6 +66,8 @@ if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$
                    || r_fail "ícones Kora" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons kora" ;;
         colloid*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Colloid* ]] \
                    || r_fail "ícones Colloid" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons colloid-grey" ;;
+        elementary*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-elementary* ]] \
+                   || r_fail "ícones elementary" "não instalados (ficou $(installed_env B1N_ICON_THEME)) · sudo apt install elementary-xfce-icon-theme e rode: scripts/install.sh --icons elementary-grey" ;;
     esac
 else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
 
@@ -136,6 +138,8 @@ if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$
                    || r_fail "ícones Kora" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons kora" ;;
         colloid*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Colloid* ]] \
                    || r_fail "ícones Colloid" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons colloid-grey" ;;
+        elementary*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-elementary* ]] \
+                   || r_fail "ícones elementary" "não instalados (ficou $(installed_env B1N_ICON_THEME)) · sudo apt install elementary-xfce-icon-theme e rode: scripts/install.sh --icons elementary-grey" ;;
     esac
 else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
 

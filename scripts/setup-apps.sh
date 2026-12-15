@@ -272,7 +272,7 @@ step_base() {
         curl wget gpg ca-certificates apt-transport-https \
         fontconfig libglib2.0-bin dconf-cli \
         fonts-jetbrains-mono "${adw[@]}" fonts-cantarell fonts-dejavu-core \
-        papirus-icon-theme adwaita-icon-theme dbus-bin python3 \
+        papirus-icon-theme elementary-xfce-icon-theme adwaita-icon-theme dbus-bin python3 \
         "${desk[@]}" gnome-terminal qt5ct qt6ct
     local missing=() p
     for p in fonts-jetbrains-mono; do pkg_installed "$p" || missing+=("$p"); done
