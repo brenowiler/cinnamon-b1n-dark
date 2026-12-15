@@ -276,7 +276,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
 | `--ui-font MODO` | fonte dos apps: `aile` *(padrão: Iosevka Aile)*, `plex` (IBM Plex Sans), `mono` (a mesma do terminal) ou `sans` (Adwaita Sans 11). Fica guardada |
 | `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
-| `--icons TEMA` | `papirus-grey` *(padrão: Papirus com pastas cinza)*, `papirus` (pastas petróleo), `kora` (pastas azuis), `kora-grey`, `nordzy-teal` ou `nordzy` |
+| `--icons TEMA` | `papirus-grey` *(padrão: Papirus com pastas cinza)*, `colloid-grey` (Colloid escuro, pastas cinza), `papirus` (pastas petróleo), `kora` (pastas azuis), `kora-grey`, `nordzy-teal` ou `nordzy` |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--keep-power` | não mexe na energia (suspensão, tela) |
@@ -577,6 +577,13 @@ HOME. É o pacote mais completo: Chrome, Teams, VS Code, LibreOffice e os apps w
 Vale para GTK, Qt e Flatpak. O tema também traz os ícones `window-*-symbolic` no traço fino de 1px, para
 o Firefox e os apps sem o CSS do b1n desenharem — □ × iguais aos das outras janelas.
 
+**[Colloid](https://github.com/vinceliuice/Colloid-icon-theme)** (`--icons colloid-grey`): versão escura
+com pastas cinza. Os apps ficam em quadrados arredondados do mesmo tamanho, num visual mais polido,
+perto do Windows 11. A versão é fixa (2026-08-10, GPL-3.0), baixada do GitHub (~40 MB) e montada no seu
+HOME como `b1n-Colloid-Grey`, sem root e sem executar código baixado (se você já tem um clone em
+`~/Colloid-icon-theme`, ele é usado). Apps que o Colloid não desenha usam o ícone do Papirus-Dark. Traz
+os mesmos — □ × finos. Se o download falhar, o instalador usa o Papirus cinza.
+
 **[Kora](https://github.com/bikass/kora)** (`--icons kora`): ícones de apps arredondados e
 coloridos, com pastas azuis. A versão é fixa (v2.0.6, GPL-3.0), baixada do GitHub e montada no seu
 HOME, sem root e sem executar código baixado (se você já tem um clone em `~/kora`, ele é usado). O
@@ -584,6 +591,7 @@ que o Kora não desenha vem do Papirus-Dark. Se o download falhar, o instalador 
 pastas petróleo.
 
 ```bash
+./scripts/install.sh --icons colloid-grey  # Colloid escuro, pastas cinza
 ./scripts/install.sh --icons kora          # Kora, pastas azuis
 ./scripts/install.sh --icons kora-grey     # Kora com pastas cinza
 ./scripts/install.sh --icons nordzy-teal   # Nordzy escuro, pastas petróleo

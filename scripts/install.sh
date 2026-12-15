@@ -19,7 +19,9 @@
 #                   proporcional), plex (IBM Plex Sans), mono (a mesma do
 #                   terminal) ou sans (Adwaita Sans). Fica guardada.
 #   --icons TEMA    papirus-grey (padrão: Papirus com pastas cinza, visual
-#                   neutro e corporativo), papirus (pastas petróleo), kora
+#                   neutro e corporativo), colloid-grey (Colloid escuro,
+#                   apps em quadrados arredondados, pastas cinza; baixado
+#                   do GitHub), papirus (pastas petróleo), kora
 #                   (Kora, pastas azuis), kora-grey (Kora com pastas cinza),
 #                   nordzy-teal (Nordzy escuro, pastas petróleo) ou nordzy
 #                   (pastas azul Nord)
@@ -56,7 +58,7 @@ GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,41p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,43p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -417,6 +419,79 @@ build_kora() { # $1 kora | kora-grey
     ok "ícones: Kora $KORA_VERSION em ${base/#$HOME/\~} ($B1N_KORA, $B1N_KORA_GREY)"
 }
 
+# Colloid (github.com/vinceliuice/Colloid-icon-theme, GPL-3.0): versão fixa,
+# baixada do GitHub e montada no HOME como b1n-Colloid-Grey (escuro, pastas
+# cinza), copiando os arquivos e trocando as cores com sed, como o install.sh
+# dele faz para "-t grey" escuro, mas sem executar código baixado. O que o
+# Colloid não desenha vem do Papirus-Dark.
+COLLOID_VERSION="${COLLOID_VERSION:-2026-08-10}"
+B1N_COLLOID=b1n-Colloid-Grey
+colloid_fetch() { # $1 pasta temporária → imprime a pasta extraída
+    local tmp="$1" url="https://github.com/vinceliuice/Colloid-icon-theme/archive/refs/tags/$COLLOID_VERSION.tar.gz" d
+    if have curl && curl -fSL --retry 3 --connect-timeout 20 -o "$tmp/colloid.tgz" "$url" 2>"$tmp/err"; then :
+    elif have wget && wget -q --tries=3 -O "$tmp/colloid.tgz" "$url" 2>>"$tmp/err"; then :
+    elif have python3 && python3 -I -c $'import sys,urllib.request\ntry: urllib.request.urlretrieve(sys.argv[1], sys.argv[2])\nexcept Exception as e: sys.exit("python: %s" % e)' \
+            "$url" "$tmp/colloid.tgz" 2>>"$tmp/err"; then :
+    elif have git && git clone -q --depth 1 --branch "$COLLOID_VERSION" https://github.com/vinceliuice/Colloid-icon-theme.git "$tmp/colloid-git" 2>>"$tmp/err"; then
+        printf '%s' "$tmp/colloid-git"; return 0
+    else
+        sed 's/^/    /' "$tmp/err" | tail -5 >&2; return 1
+    fi
+    tar -xzf "$tmp/colloid.tgz" -C "$tmp" 2>>"$tmp/err" || { sed 's/^/    /' "$tmp/err" | tail -5 >&2; return 1; }
+    d="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'Colloid-icon-theme-*' | head -1)"
+    [[ -n "$d" ]] && printf '%s' "$d"
+}
+build_colloid() {
+    local base="${XDG_DATA_HOME:-$HOME/.local/share}/icons" src="" tmp t stamp d
+    stamp="$COLLOID_VERSION b1n1"
+    if [[ -f "$base/$B1N_COLLOID/.b1n-installed" && "$(cat "$base/$B1N_COLLOID/.b1n-installed")" == "$stamp" ]]; then
+        ok "Colloid já instalado ($COLLOID_VERSION)"; return 0
+    fi
+    mkdir -p "$base"
+    tmp="$(mktemp -d "$base/.b1n-colloid.XXXXXX")"
+    if [[ -f "$HOME/Colloid-icon-theme/src/index.theme" ]]; then
+        src="$HOME/Colloid-icon-theme"; log "usando o clone do Colloid em ~/Colloid-icon-theme"
+    else
+        log "baixando o Colloid $COLLOID_VERSION de github.com/vinceliuice (~40 MB)"
+        src="$(colloid_fetch "$tmp")" || src=""
+    fi
+    if [[ -z "$src" || ! -f "$src/src/index.theme" || ! -d "$src/links" ]]; then
+        rm -rf "${tmp:?}"
+        warn "não foi possível baixar o Colloid $COLLOID_VERSION de github.com (sem internet ou bloqueado?)"
+        ICON_PROBLEM="Colloid não baixou de github.com; rode de novo: scripts/install.sh --icons colloid-grey"
+        return 1
+    fi
+    t="$tmp/$B1N_COLLOID"
+    mkdir -p "$t"
+    sed -e "s/^Name=.*/Name=b1n Colloid Grey/" -e "s/^Comment=.*/Comment=Colloid $COLLOID_VERSION escuro, pastas cinza (b1n dark)/" \
+        -e "s/^Inherits=.*/Inherits=Papirus-Dark,Adwaita,hicolor/" "$src/src/index.theme" > "$t/index.theme"
+    cp -r "$src"/src/{actions,apps,categories,devices,emblems,mimetypes,places,status} "$t/"
+    # variante escura: lixeira e rede escuras; pastas e apps na cor cinza do Colloid
+    cp "$src"/dark/*.svg "$t/places/scalable/" 2>/dev/null || true
+    cp "$src"/notint/*.svg "$t/places/scalable/" 2>/dev/null || true
+    find "$t/places/scalable" "$t/apps/scalable" -maxdepth 1 -type f -name '*.svg' \
+        -exec sed -i 's/#60c0f0/#888888/gI' {} +
+    # glifos pequenos e simbólicos claros, para fundo escuro
+    for d in {actions,devices,places,status}/{16,22,24} {actions,devices,status}/32 apps/22 categories/22 \
+             {actions,apps,categories,devices,emblems,mimetypes,places,status}/symbolic; do
+        [[ -d "$t/$d" ]] || continue
+        find "$t/$d" -maxdepth 1 -type f -name '*.svg' -exec sed -i 's/#363636/#dedede/gI' {} +
+    done
+    cp -a "$src"/links/. "$t/"
+    for d in actions apps categories devices emblems mimetypes places status; do
+        ln -sfn "$d" "$t/$d@2x"; ln -sfn "$d" "$t/$d@3x"
+    done
+    # — □ × finos (1px), iguais aos botões do tema (Firefox e apps sem o CSS do b1n)
+    install -m 0644 "$ROOT"/configs/icons/window/window-*-symbolic.svg "$t/actions/symbolic/"
+    echo "$stamp" > "$t/.b1n-installed"
+    chmod 0755 "$t"
+    rm -rf "${base:?}/$B1N_COLLOID"
+    mv "$t" "$base/$B1N_COLLOID"
+    rm -rf "${tmp:?}"
+    have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$base/$B1N_COLLOID" 2>/dev/null || true
+    ok "ícones: Colloid $COLLOID_VERSION escuro, pastas cinza, em ${base/#$HOME/\~} ($B1N_COLLOID)"
+}
+
 ICON_PROBLEM=""
 case "$ICONS" in
     kora|kora-grey)
@@ -442,7 +517,15 @@ case "$ICONS" in
     papirus-grey)
         step "Ícones (Papirus-Dark · pastas cinza)"
         if build_icon_theme grey cinza; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use papirus-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy)" ;;
+    colloid-grey)
+        step "Ícones (Colloid · escuro, pastas cinza)"
+        if build_colloid; then
+            export ICON_THEME="$B1N_COLLOID"
+        elif build_icon_theme grey cinza; then
+            warn "usando Papirus-Dark com pastas cinza no lugar do Colloid"
+            export ICON_THEME="$B1N_ICON_THEME"
+        fi ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use papirus-grey, colloid-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then

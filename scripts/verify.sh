@@ -64,6 +64,8 @@ if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$
     case "$(installed_env B1N_ICONS)" in
         kora*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Kora* ]] \
                    || r_fail "ícones Kora" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons kora" ;;
+        colloid*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Colloid* ]] \
+                   || r_fail "ícones Colloid" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons colloid-grey" ;;
     esac
 else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
 
@@ -132,6 +134,8 @@ if [[ -f "$B1N_STATE_DIR/install.env" ]]; then r_ok "instalação registrada" "$
     case "$(installed_env B1N_ICONS)" in
         kora*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Kora* ]] \
                    || r_fail "ícones Kora" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons kora" ;;
+        colloid*) [[ "$(installed_env B1N_ICON_THEME)" == b1n-Colloid* ]] \
+                   || r_fail "ícones Colloid" "não baixaram (ficou $(installed_env B1N_ICON_THEME)) · rode: scripts/install.sh --icons colloid-grey" ;;
     esac
 else r_fail "instalação registrada" "install.env ausente: a instalação não chegou ao fim ($fix_theme)"; fi
 

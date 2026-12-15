@@ -28,7 +28,7 @@
 #   --no-upgrade       não roda apt full-upgrade
 #   --layout MODO      mac (padrão) ou keep
 #   --icons TEMA       papirus-grey (padrão: pastas cinza, visual corporativo),
-#                      papirus, kora, kora-grey, nordzy-teal ou nordzy
+#                      colloid-grey, papirus, kora, kora-grey, nordzy-teal ou nordzy
 #   --yes              não pede confirmação
 #   --force            continua mesmo com bloqueios na pré-verificação
 # ==========================================================================
