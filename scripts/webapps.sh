@@ -14,7 +14,9 @@
 #   • as contas nunca se misturam (nem com o seu Chrome pessoal);
 #   • cada janela tem uma classe própria e o painel/dock mostra o ícone certo
 #     (o Chrome dá a mesma identificação a dois "Teams" de perfis diferentes).
-# Os ícones vêm do tema de ícones (Papirus) com a inicial da empresa no canto.
+# Os ícones vêm do tema de ícones (Papirus) com a inicial da empresa no canto;
+# ChatGPT e Claude, que os temas não desenham, usam os do MoreWaita (GPL-3.0),
+# baixados de uma versão fixa e conferidos pelo SHA-256.
 #
 # Uso: scripts/webapps.sh [opções]
 #   --contas LISTA   empresas do Microsoft 365 (vírgula; padrão: Teknisa,Sodexo)
@@ -77,7 +79,8 @@ case "$MODE" in
             rm -f "$APPS_DIR/$PREFIX$s.desktop" "$ICON_DIR/$s.svg"
             n=$((n + 1))
         done
-        rmdir "$ICON_DIR" 2>/dev/null || true
+        rm -f "$ICON_DIR"/marcas/*.svg
+        rmdir "$ICON_DIR/marcas" "$ICON_DIR" 2>/dev/null || true
         if [[ $MODE == purge && -d "$WEB_DIR" ]]; then
             if pgrep -f -- "--user-data-dir=$WEB_DIR/" >/dev/null 2>&1; then
                 die "há apps web abertos; feche-os e rode de novo com --purge"
@@ -117,6 +120,28 @@ theme_icon() {
     echo "-"
 }
 
+# Ícone de marca para apps que o tema de ícones não desenha (ChatGPT e
+# Claude): arquivo do MoreWaita (github.com/somepaulo/MoreWaita, GPL-3.0)
+# numa versão fixa, conferido pelo SHA-256 e guardado em icons/marcas.
+# Sem internet ou com o arquivo diferente, fica o monograma.
+MOREWAITA_REV=4cc08e84c77a3ebc5c20026282df93f67b5b44df
+brand_icon() { # nome-do-arquivo sha256 → caminho ou "-"
+    local name="$1" sum="$2" dst="$ICON_DIR/marcas/$1.svg" tmp
+    if [[ -f "$dst" ]] && echo "$sum  $dst" | sha256sum -c --status 2>/dev/null; then
+        echo "$dst"; return 0
+    fi
+    have curl || { echo "-"; return 0; }
+    mkdir -p "$ICON_DIR/marcas"
+    tmp="$(mktemp "$ICON_DIR/marcas/.baixando.XXXXXX")"
+    if curl -fsSL --retry 2 --connect-timeout 15 -o "$tmp" \
+            "https://raw.githubusercontent.com/somepaulo/MoreWaita/$MOREWAITA_REV/scalable/apps/$name.svg" 2>/dev/null \
+       && echo "$sum  $tmp" | sha256sum -c --status 2>/dev/null; then
+        mv -f "$tmp" "$dst"; chmod 0644 "$dst"; echo "$dst"
+    else
+        rm -f "$tmp"; echo "-"
+    fi
+}
+
 # Pasta de dados nova já nasce com a moldura do sistema, tema GTK e sem a
 # tela de boas-vindas. Numa pasta existente só reaplica as preferências do
 # b1n (se o app não estiver aberto).
@@ -142,7 +167,13 @@ webapp() {
     local desk="$APPS_DIR/$PREFIX$slug.desktop" src
     seed_profile "$dir" "$name"
     src="$(theme_icon "$@")"
-    python3 "$B1N_PROJECT_ROOT/scripts/lib/webapp_icon.py" "$icon" "$src" "$mono" "$badge"
+    local extra=() b
+    if [[ "$src" == - && -n "${BRAND[$slug]:-}" ]]; then
+        read -r -a b <<<"${BRAND[$slug]}"
+        src="$(brand_icon "${b[0]}" "${b[1]}")"
+        [[ "$src" == - ]] || extra=("--glifo=$(b1n_color "${b[2]}")")
+    fi
+    python3 "$B1N_PROJECT_ROOT/scripts/lib/webapp_icon.py" "$icon" "$src" "$mono" "$badge" "${extra[@]}"
     # --class dá à janela (X11) uma classe só deste app, que o painel liga ao
     # StartupWMClass; --ozone-platform=x11 garante isso também no GNOME
     # (Wayland), onde o Mutter desenha a mesma moldura do tema.
@@ -165,6 +196,11 @@ DESK
 }
 
 mkdir -p "$APPS_DIR" "$ICON_DIR"
+declare -A BRAND=(
+    # arquivo do MoreWaita · SHA-256 · cor do logotipo (sem o quadro de fundo)
+    [chatgpt]="chatgpt 88fe91fc8f8dffc6b9fe52f8fc0f4d157cb87da4aa7f1cea2ba0b1aab598321a #e1ebf7"
+    [claude]="claude-desktop e4baa879bb616d9db631f36d7c8b477cb7886c8b180a21ca4813a85569371908 #da7453"
+)
 n=0
 if [[ $IA -eq 1 ]]; then
     webapp chatgpt "ChatGPT" "https://chatgpt.com/" "Network;Utility;" Gp "" chatgpt openai

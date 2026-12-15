@@ -153,6 +153,12 @@ o painel e a dock mostram o ícone certo: o Chrome sozinho daria a mesma identif
 duas empresas. Na primeira vez, entre com a conta de cada app (o Outlook e o Teams da mesma empresa
 pedem login cada um).
 
+Ícones: Outlook e Teams vêm do tema de ícones, com a inicial da empresa no canto. ChatGPT e Claude, que
+os temas não desenham, usam os logotipos do [MoreWaita](https://github.com/somepaulo/MoreWaita)
+(GPL-3.0), baixados de uma versão fixa e conferidos pelo SHA-256, sem o quadro de fundo: só o
+logotipo, em formato livre como os outros (o nó do ChatGPT em branco-gelo, a estrela do Claude no
+laranja da marca). Sem internet, ficam com um monograma até a próxima execução.
+
 ```bash
 ./scripts/webapps.sh --contas "Teknisa,Sodexo,Outra"
 ```
