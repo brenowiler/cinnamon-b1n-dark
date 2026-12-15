@@ -228,7 +228,7 @@ window.csd {
   outline: none;
 }
 window.csd:backdrop {
-  box-shadow: 0 0 0 1px #3b3b3f, 0 2px 6px rgba(0, 0, 0, 0.40);
+  box-shadow: 0 0 0 1px #3b3b3f, 0 3px 12px rgba(0, 0, 0, 0.40);
 }
 window.csd.maximized, window.csd.fullscreen, window.csd.tiled,
 window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right, window.csd.tiled-bottom {

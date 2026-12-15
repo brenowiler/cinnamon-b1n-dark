@@ -115,7 +115,7 @@ window.csd {
   box-shadow: 0 0 0 1px @b1n_border_hi, 0 3px 12px rgba(0, 0, 0, 0.55);
   outline: none;
 }
-window.csd:backdrop { box-shadow: 0 0 0 1px @b1n_border, 0 2px 6px rgba(0, 0, 0, 0.40); }
+window.csd:backdrop { box-shadow: 0 0 0 1px @b1n_border, 0 3px 12px rgba(0, 0, 0, 0.40); }
 window.maximized, window.fullscreen, window.tiled { box-shadow: none; }
 
 headerbar {
