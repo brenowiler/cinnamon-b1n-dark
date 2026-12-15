@@ -20,7 +20,9 @@
 #                   terminal) ou sans (Adwaita Sans). Fica guardada.
 #   --icons TEMA    kora (padrão: Kora, pastas azuis), kora-grey (Kora com
 #                   pastas cinza), nordzy-teal (Nordzy escuro, pastas
-#                   petróleo), nordzy (pastas azul Nord) ou papirus
+#                   petróleo), nordzy (pastas azul Nord), papirus (pastas
+#                   petróleo) ou papirus-grey (Papirus com pastas cinza,
+#                   visual neutro e corporativo)
 #   --no-gnome      não aplica Shell, dock, terminal e fundo do GNOME
 #                   (no Cinnamon: painel, Muffin, terminal e fundo)
 #   --desktop D     gnome ou cinnamon (padrão: o da sessão em curso)
@@ -54,7 +56,7 @@ GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,39p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,41p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -229,8 +231,8 @@ ok "QT_QPA_PLATFORMTHEME=qt5ct a partir do próximo login (~/.config/environment
 # Papirus-Dark derivado no HOME (alternativa ao Nordzy): só aponta os nomes
 # genéricos de pasta para a cor escolhida, sem alterar /usr/share/icons.
 B1N_ICON_THEME=b1n-Papirus-Dark
-build_icon_theme() {
-    local color="$1" src="" d
+build_icon_theme() { # $1 cor do Papirus (darkcyan, grey...)  $2 rótulo em português
+    local color="$1" label="${2:-$1}" src="" d
     for d in "$HOME/.local/share/icons/Papirus-Dark" "$HOME/.icons/Papirus-Dark" /usr/share/icons/Papirus-Dark; do
         [[ -f "$d/index.theme" ]] && { src="$d"; break; }
     done
@@ -241,8 +243,8 @@ build_icon_theme() {
     dst="$base/$B1N_ICON_THEME"
     mkdir -p "$base"
     tmp="$(mktemp -d "$base/.b1n-icons.XXXXXX")"
-    sed -e "s/^Name=.*/Name=b1n Papirus Dark ($color)/" \
-        -e "s/^Comment=.*/Comment=Papirus-Dark com pastas $color (b1n dark)/" \
+    sed -e "s/^Name=.*/Name=b1n Papirus Dark ($label)/" \
+        -e "s/^Comment=.*/Comment=Papirus-Dark com pastas $label (b1n dark)/" \
         -e "s/^Inherits=.*/Inherits=Papirus-Dark,Adwaita,hicolor/" "$src/index.theme" > "$tmp/index.theme"
     local places link final new n=0
     for places in "$src"/*/places; do
@@ -262,7 +264,7 @@ build_icon_theme() {
     mv "$tmp" "$dst"
     chmod 0755 "$dst"
     have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$dst" 2>/dev/null || true
-    ok "ícones: $B1N_ICON_THEME (Papirus-Dark, pastas $color, $n ícones)"
+    ok "ícones: $B1N_ICON_THEME (Papirus-Dark, pastas $label, $n ícones)"
 }
 
 # Nordzy (github.com/alvatip/Nordzy-icon, GPL-3.0): traço limpo e paleta Nord
@@ -417,7 +419,7 @@ case "$ICONS" in
         step "Ícones (Kora · pastas $([[ $ICONS == kora ]] && echo azuis || echo cinza))"
         if build_kora "$ICONS"; then
             if [[ "$ICONS" == kora ]]; then export ICON_THEME="$B1N_KORA"; else export ICON_THEME="$B1N_KORA_GREY"; fi
-        elif build_icon_theme darkcyan; then
+        elif build_icon_theme darkcyan petróleo; then
             warn "usando Papirus-Dark com pastas azul-petróleo no lugar do Kora"
             export ICON_THEME="$B1N_ICON_THEME"
         fi ;;
@@ -426,14 +428,17 @@ case "$ICONS" in
         step "Ícones (Nordzy · pastas $([[ $f == default ]] && echo 'azul Nord' || echo 'petróleo'))"
         if build_nordzy "$f"; then
             export ICON_THEME="$B1N_NORDZY"
-        elif build_icon_theme darkcyan; then
+        elif build_icon_theme darkcyan petróleo; then
             warn "usando Papirus-Dark com pastas azul-petróleo no lugar do Nordzy"
             export ICON_THEME="$B1N_ICON_THEME"
         fi ;;
     papirus)
         step "Ícones (Papirus-Dark · pastas azul-petróleo)"
-        if build_icon_theme darkcyan; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
-    *) warn "tema de ícones desconhecido: $ICONS (use kora, kora-grey, nordzy-teal, nordzy ou papirus)" ;;
+        if build_icon_theme darkcyan petróleo; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
+    papirus-grey)
+        step "Ícones (Papirus-Dark · pastas cinza)"
+        if build_icon_theme grey cinza; then export ICON_THEME="$B1N_ICON_THEME"; fi ;;
+    *) warn "tema de ícones desconhecido: $ICONS (use kora, kora-grey, nordzy-teal, nordzy, papirus ou papirus-grey)" ;;
 esac
 # apps Qt usam o mesmo tema de ícones (o qtct foi escrito antes desta etapa)
 if [[ -n "${ICON_THEME:-}" ]]; then

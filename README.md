@@ -276,7 +276,7 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
 | `--ui-font MODO` | fonte dos apps: `aile` *(padrão: Iosevka Aile)*, `plex` (IBM Plex Sans), `mono` (a mesma do terminal) ou `sans` (Adwaita Sans 11). Fica guardada |
 | `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
-| `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy` ou `papirus` |
+| `--icons TEMA` | `kora` *(padrão: Kora, pastas azuis)*, `kora-grey` (pastas cinza), `nordzy-teal`, `nordzy`, `papirus` ou `papirus-grey` (Papirus com pastas cinza) |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |
 | `--keep-power` | não mexe na energia (suspensão, tela) |
@@ -578,7 +578,14 @@ para GTK, Qt e Flatpak. Se o download falhar, o instalador cai no Papirus-Dark c
 ```bash
 ./scripts/install.sh --icons kora-grey     # Kora com pastas cinza
 ./scripts/install.sh --icons nordzy-teal   # Nordzy escuro, pastas petróleo
+./scripts/install.sh --icons papirus-grey  # Papirus com pastas cinza
 ```
+
+**Papirus cinza** (`--icons papirus-grey`): o visual mais neutro e corporativo. As pastas ficam no
+mesmo cinza das janelas e a cor fica só nos arquivos (PDF vermelho, planilha verde, documento azul),
+o que facilita reconhecer o tipo de arquivo de relance. Usa o Papirus-Dark do Debian (etapa `base`,
+sem download) e só aponta as pastas e os ícones de usuário para a variante cinza, no seu HOME. É o
+pacote mais completo: Chrome, Teams, VS Code, LibreOffice e os apps web têm ícone próprio.
 
 ### Estados e papel de parede
 

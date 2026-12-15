@@ -27,7 +27,8 @@
 #   --sem-webapps      pula a fase 2
 #   --no-upgrade       não roda apt full-upgrade
 #   --layout MODO      mac (padrão) ou keep
-#   --icons TEMA       kora (padrão), kora-grey, nordzy-teal, nordzy ou papirus
+#   --icons TEMA       kora (padrão), kora-grey, nordzy-teal, nordzy, papirus
+#                      ou papirus-grey (pastas cinza, visual corporativo)
 #   --yes              não pede confirmação
 #   --force            continua mesmo com bloqueios na pré-verificação
 # ==========================================================================
