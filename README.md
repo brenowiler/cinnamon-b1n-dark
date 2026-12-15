@@ -1,7 +1,8 @@
 # b1n dark para GNOME e Cinnamon
 
-Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayland ou X11) ou
-**com Cinnamon** ([seção própria](#cinnamon-debian-13)), com provisionamento pós-instalação
+Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayland ou X11), o
+**Zorin OS 18** ([seção própria](#zorin-os-18-core-ou-pro)) ou o **Debian 13 com Cinnamon**
+([seção própria](#cinnamon-debian-13)), com provisionamento pós-instalação
 automatizado. Não gera ISO: roda sobre um sistema já instalado.
 
 Interface escura de contraste baixo com as cores do tema
@@ -63,6 +64,36 @@ O comando gera `~/b1n-dark-relatorio-*.txt` com os dados do sistema, a conferên
 ```bash
 ./scripts/uninstall.sh
 ```
+
+## Zorin OS 18 (Core ou Pro)
+
+O mesmo visual do GNOME funciona no **Zorin OS 18** (testado para o 18.2, baseado no Ubuntu 24.04 com
+GNOME 46). Os comandos são os mesmos da [instalação rápida](#instalação-rápida):
+
+```bash
+git clone https://github.com/brenowiler/cinnamon-b1n-dark.git
+```
+
+```bash
+cd cinnamon-b1n-dark && ./b1n-dark-installer --full
+```
+
+O que muda no Zorin:
+
+- **Barra e dock do b1n no lugar do painel do Zorin:** o Zorin Taskbar, o Zorin Menu e os ícones da
+  área de trabalho são desligados; entram a barra superior suspensa, as áreas de trabalho numeradas
+  (`Super+1…5`) e a dock embaixo (Dash to Dock, do repositório do Ubuntu). Continuam ligados a bandeja
+  do Zorin (AppIndicator) e o Tiling Shell.
+- **Fontes do próprio Zorin** (`--fontes sistema`, padrão no Zorin): a fonte da interface do Zorin
+  (Inter) vale nos apps, na barra, nos menus e nos títulos das janelas; a monoespaçada do Zorin vale no
+  terminal e no código. Nada de Iosevka nem Nerd Fonts. Para usar as do b1n mesmo assim:
+  `./scripts/install.sh --ui-font aile --mono iosevka`.
+- Cores, cantos retos, botões — □ ×, ícones elementary cinza, ritmo de espaçamento compacto, energia,
+  terminal e Monitor SEFAZ são os mesmos do Debian.
+
+Para voltar ao layout do Zorin: `./scripts/apply-gnome.sh --restore` (ou escolha um layout no
+**Zorin Appearance**). Trocar o tema do Shell pelo Zorin Appearance também desfaz a barra do b1n; rode
+`./scripts/install.sh` de novo para reaplicar.
 
 ## Cinnamon (Debian 13)
 
@@ -280,8 +311,9 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | `--layout MODO` | `mac` *(padrão: barra suspensa no topo + dock embaixo)* ou `keep` (mantém a dock e os favoritos atuais) |
 | `--no-layout` | o mesmo que `--layout keep` |
 | `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
-| `--ui-font MODO` | fonte dos apps: `aile` *(padrão: Iosevka Aile)*, `plex` (IBM Plex Sans), `mono` (a mesma do terminal) ou `sans` (Adwaita Sans 11). Fica guardada |
-| `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)* ou `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy). A escolha fica guardada para as próximas execuções |
+| `--ui-font MODO` | fonte dos apps: `aile` *(padrão: Iosevka Aile)*, `plex` (IBM Plex Sans), `mono` (a mesma do terminal), `sans` (Adwaita Sans 11) ou `sistema` (a da distribuição; padrão no Zorin). Fica guardada |
+| `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)*, `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy) ou `sistema` (a da distribuição; painel, menus e títulos passam para a fonte da interface; padrão no Zorin). A escolha fica guardada para as próximas execuções |
+| `--fontes sistema` | atalho para `--ui-font sistema --mono sistema`: mantém as fontes da distribuição (padrão no Zorin OS) |
 | `--icons TEMA` | `elementary-grey` *(padrão: elementary com pastas cinza)*, `papirus-grey` (Papirus com pastas cinza), `colloid-grey` (Colloid escuro, pastas cinza), `papirus` (pastas petróleo), `kora` (pastas azuis), `kora-grey`, `nordzy-teal` ou `nordzy` |
 | `--no-gnome` | não mexe no GNOME (Shell, dock, terminal, fundo); instala só GTK, Qt, fontes e ícones |
 | `--no-wallpaper` | mantém o papel de parede atual |

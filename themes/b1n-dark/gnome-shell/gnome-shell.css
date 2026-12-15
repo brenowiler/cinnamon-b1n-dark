@@ -19,7 +19,7 @@
 
 stage {
   /* a fonte do Omarchy: barra, menus, calendário, notificações e visão geral */
-  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace;
   font-size: 10pt;
   color: #e1ebf7;
 }

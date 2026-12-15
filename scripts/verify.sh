@@ -257,18 +257,25 @@ fi
 # --------------------------------------------------------- fontes e GTK ---
 section "Fontes e GTK"
 fonts="$(fc-list : family 2>/dev/null || true)"
-grep -qiF "$B1N_MONO_FONT" <<<"$fonts" && r_ok "$B1N_MONO_FONT" "fonte mono escolhida ($B1N_MONO)" \
-    || r_fail "$B1N_MONO_FONT" "$fix_theme (baixa da release oficial das Nerd Fonts)"
+if [[ "$B1N_MONO" == sistema ]]; then
+    r_ok "fonte mono" "a do sistema: $B1N_MONO_FONT $B1N_MONO_SIZE (--mono sistema)"
+else
+    grep -qiF "$B1N_MONO_FONT" <<<"$fonts" && r_ok "$B1N_MONO_FONT" "fonte mono escolhida ($B1N_MONO)" \
+        || r_fail "$B1N_MONO_FONT" "$fix_theme (baixa da release oficial das Nerd Fonts)"
+fi
 uiw="$(b1n_ui_wanted)"
 if [[ -n "$uiw" ]]; then
     grep -qiF "$uiw" <<<"$fonts" && r_ok "fonte dos apps" "$uiw (--ui-font $(b1n_ui_choice))" \
         || r_fail "fonte dos apps" "$uiw ausente · $fix_theme"
 fi
-if grep -qi "Adwaita Sans" <<<"$fonts"; then r_ok "fonte da tela de login" "Adwaita Sans"
+if [[ "$(b1n_ui_choice)" == sistema ]]; then r_ok "fonte da tela de login" "$(b1n_ui_font) (a do sistema)"
+elif grep -qi "Adwaita Sans" <<<"$fonts"; then r_ok "fonte da tela de login" "Adwaita Sans"
 elif grep -qiE "^Inter|,Inter" <<<"$fonts"; then r_ok "fonte da tela de login" "Inter (sem a Adwaita Sans no repositório)"
 elif grep -qi "Cantarell" <<<"$fonts"; then r_warn "fonte da tela de login" "Cantarell · sudo apt install fonts-adwaita-sans"
 else r_fail "fonte da tela de login" "sudo apt install fonts-adwaita-sans"; fi
-grep -qi "JetBrains Mono" <<<"$fonts" && r_ok "JetBrains Mono" "" || r_fail "JetBrains Mono" "sudo apt install fonts-jetbrains-mono"
+if [[ "$B1N_MONO" != sistema ]]; then
+    grep -qi "JetBrains Mono" <<<"$fonts" && r_ok "JetBrains Mono" "" || r_fail "JetBrains Mono" "sudo apt install fonts-jetbrains-mono"
+fi
 [[ -f "$CFG/fontconfig/conf.d/99-b1n-typography.conf" ]] && r_ok "fontconfig b1n" "" || r_fail "fontconfig b1n" "$fix_theme"
 [[ -f "$HOME/.themes/b1n-dark/index.theme" ]] && r_ok "tema GTK" "$HOME/.themes/b1n-dark" || r_fail "tema GTK" "$fix_theme"
 v="$(sed -n 's/^gtk-theme-name *= *//p' "$CFG/gtk-3.0/settings.ini" 2>/dev/null)"

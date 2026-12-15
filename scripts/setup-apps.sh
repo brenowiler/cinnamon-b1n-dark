@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==========================================================================
 # b1n dark — provisionamento pós-instalação do Debian 13 GNOME ou Cinnamon
+# e do Zorin OS 18 (Core ou Pro, baseado no Ubuntu 24.04)
 # (idempotente; o desktop vem da sessão ou de B1N_DESKTOP=gnome|cinnamon).
 #
 #   1. apt update && apt full-upgrade + pacotes base, fontes e extensões do GNOME
@@ -262,6 +263,16 @@ step_base() {
     if [[ "$(b1n_desktop)" == cinnamon ]]; then
         desk=(nemo nemo-python cinnamon-l10n)
         what="Nemo"
+    elif b1n_is_zorin; then
+        # Zorin OS (Ubuntu 24.04): a bandeja já vem (Zorin AppIndicator); a
+        # Dash to Dock vem do universe do Ubuntu, instalada à parte para um
+        # conflito com pacotes do Zorin não derrubar a etapa inteira.
+        desk=(gnome-shell-extensions gnome-shell-extension-prefs gnome-tweaks nautilus)
+        what="extensões do GNOME (User Themes, Dash to Dock)"
+        if ! pkg_installed gnome-shell-extension-dashtodock; then
+            apt_install_available gnome-shell-extension-dashtodock \
+                || warn "Dash to Dock não instalada pelo apt; instale pelo Gerenciador de Extensões"
+        fi
     fi
     # Adwaita Sans: no Debian 13 o pacote é fonts-adwaita-sans; fonts-adwaita
     # (metapacote) só existe em versões mais novas. A Inter é a reserva.
@@ -502,7 +513,8 @@ b1n_cinnamon_frame() { # destino json-de-ajuste
     rm -f "$tmp"
 }
 firefox_present() {
-    pkg_installed firefox-esr || pkg_installed firefox || [[ -x /usr/lib/firefox-esr/firefox-esr || -x /usr/lib/firefox/firefox ]]
+    pkg_installed firefox-esr || pkg_installed firefox || [[ -x /usr/lib/firefox-esr/firefox-esr || -x /usr/lib/firefox/firefox ]] \
+        || [[ -x /snap/bin/firefox ]]
 }
 step_browsers() {
     local done_any=0 d
@@ -641,12 +653,13 @@ step_login() {
         : > "$GDM_PROFILE.b1n-created"
     fi
     install -d -m 0755 "$GDM_DB_DIR"
-    cat > "$GDM_CONF" <<'CONF'
+    local gfont; gfont="$(b1n_ui_font) $(b1n_ui_size)"
+    cat > "$GDM_CONF" <<CONF
 # b1n-dark (gerado por setup-apps.sh; remova com --remove login)
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'
 accent-color='slate'
-font-name='Adwaita Sans 11'
+font-name='$gfont'
 clock-format='24h'
 clock-show-weekday=true
 show-battery-percentage=true
@@ -664,7 +677,7 @@ CONF
     if [[ -f /etc/X11/default-display-manager ]] && ! grep -q gdm /etc/X11/default-display-manager; then
         warn "o gerenciador de login padrão é $(cat /etc/X11/default-display-manager); vale quando o GDM estiver em uso (sudo dpkg-reconfigure gdm3)"
     fi
-    ok "tela de login GDM escura, Adwaita Sans, 24 h e toque para clicar (vale no próximo login)"
+    ok "tela de login GDM escura, $gfont, 24 h e toque para clicar (vale no próximo login)"
 }
 login_restore() {
     if [[ -f "$SLICK_CONF.b1n-orig" ]]; then mv -f "$SLICK_CONF.b1n-orig" "$SLICK_CONF"

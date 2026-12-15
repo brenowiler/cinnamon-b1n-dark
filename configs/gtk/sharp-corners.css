@@ -51,11 +51,11 @@
 /* Tipografia do Omarchy: títulos das janelas na JetBrainsMono Nerd Font (como
  * as barras de título do Hyprland) e subtítulo mono a 8.5pt */
 headerbar .title, .titlebar .title, windowtitle .title {
-  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace;
   font-weight: 600;
 }
 headerbar .subtitle, windowtitle .subtitle {
-  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace;
   font-size: 8.5pt;
 }
 

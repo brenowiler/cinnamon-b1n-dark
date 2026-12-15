@@ -2,7 +2,8 @@
 # ==========================================================================
 # b1n dark — instalação completa (aplicativos + tema), em fases.
 #
-#   Fase 0  Pré-verificação   Debian 13, sessão GNOME ou Cinnamon, sudo, internet,
+#   Fase 0  Pré-verificação   Debian 13 ou Zorin OS 18, sessão GNOME ou Cinnamon,
+#                             sudo, internet,
 #                             disco. Para aqui se algo impedir a instalação.
 #   Fase 1  Sistema e apps    apt update/full-upgrade, pacotes base, Flatpak,
 #                             aplicativos, políticas dos navegadores, login
@@ -85,6 +86,8 @@ preflight() {
     local id="" ver="" pv
     if [[ -r /etc/os-release ]]; then id="$(. /etc/os-release; echo "${ID:-}")"; ver="$(. /etc/os-release; echo "${VERSION_ID:-}")"; fi
     if [[ "$id" == debian && "$ver" == 13 ]]; then pre_ok "Debian 13 (trixie)"
+    elif [[ "$id" == zorin && "${ver%%.*}" == 18 ]]; then pre_ok "Zorin OS $ver (Ubuntu 24.04): painel do Zorin vira barra + dock do b1n, fontes do Zorin"
+    elif [[ "$id" == zorin ]]; then pre_warn "Zorin OS ${ver:-?}: o projeto é testado no 18"
     elif [[ "$id" == debian ]]; then pre_warn "Debian ${ver:-testing/sid}: o projeto é testado no 13"
     else pre_warn "sistema '${id:-?}': o projeto é feito para o Debian 13"; fi
 

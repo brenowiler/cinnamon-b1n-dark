@@ -10,14 +10,19 @@
 #                   ou keep (mantém a dock e os favoritos como estão)
 #   --no-layout     o mesmo que --layout keep
 #   --mono FONTE    fonte monoespaçada do painel, menus, títulos e terminal:
-#                   iosevka (padrão: Iosevka Nerd Font, estreita) ou jetbrains
-#                   (JetBrainsMono Nerd Font, a do Omarchy). Fica guardada.
+#                   iosevka (padrão: Iosevka Nerd Font, estreita), jetbrains
+#                   (JetBrainsMono Nerd Font, a do Omarchy) ou sistema (a do
+#                   Zorin/distribuição; painel e títulos na fonte da
+#                   interface). Fica guardada.
 #   --cores PALETA  equilux (padrão: cinza neutro do tema Equilux, contraste
 #                   baixo, seleção em cinza) ou azul (grafite médio, destaque
 #                   azul). Cantos retos e botões — □ × nas duas. Fica guardada.
 #   --ui-font MODO  fonte dos apps: aile (padrão: Iosevka Aile, a Iosevka
 #                   proporcional), plex (IBM Plex Sans), mono (a mesma do
-#                   terminal) ou sans (Adwaita Sans). Fica guardada.
+#                   terminal), sans (Adwaita Sans) ou sistema (a da
+#                   distribuição, ex.: Inter no Zorin). Fica guardada.
+#   --fontes sistema  atalho para --ui-font sistema --mono sistema (padrão
+#                   no Zorin OS: mantém as fontes do próprio Zorin)
 #   --icons TEMA    elementary-grey (padrão: elementary, documentos com
 #                   cara de Office, pastas cinza; pacote do Debian),
 #                   papirus-grey (Papirus com pastas cinza, visual neutro
@@ -60,7 +65,7 @@ GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,45p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,50p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -68,9 +73,11 @@ while [[ $# -gt 0 ]]; do
         --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
-        --ui-font)      export B1N_UI="${2:?informe aile, plex, mono ou sans}"; shift ;;
+        --ui-font)      export B1N_UI="${2:?informe aile, plex, mono, sans ou sistema}"; shift ;;
+        --fontes)       [[ "${2:-}" == sistema ]] || die "--fontes aceita sistema."
+                        export B1N_UI=sistema; MONO_OPT=sistema; shift ;;
         --cores)        CORES_OPT="${2:?informe equilux ou azul}"; shift ;;
-        --mono)         MONO_OPT="${2:?informe iosevka ou jetbrains}"; shift ;;
+        --mono)         MONO_OPT="${2:?informe iosevka, jetbrains ou sistema}"; shift ;;
         --desktop)      export B1N_DESKTOP="${2:?informe gnome ou cinnamon}"; shift ;;
         --no-gnome|--no-xfce|--no-plasma) DO_GNOME=0 ;;
         --no-wallpaper) GNOME_ARGS+=(--no-wallpaper) ;;
@@ -88,13 +95,14 @@ done
 
 [[ $EUID -ne 0 ]] || die "Não rode como root. Execute como seu usuário: o sudo será pedido quando preciso."
 [[ $LAYOUT == mac || $LAYOUT == keep ]] || die "--layout aceita mac ou keep."
-[[ -z "${MONO_OPT:-}" || $MONO_OPT == iosevka || $MONO_OPT == jetbrains ]] || die "--mono aceita iosevka ou jetbrains."
+[[ -z "${MONO_OPT:-}" || $MONO_OPT == iosevka || $MONO_OPT == jetbrains || $MONO_OPT == sistema ]] \
+    || die "--mono aceita iosevka, jetbrains ou sistema."
 b1n_mono_setup "${MONO_OPT:-}"
 b1n_mono_save
 [[ -z "${CORES_OPT:-}" || $CORES_OPT == equilux || $CORES_OPT == azul ]] || die "--cores aceita equilux ou azul."
 b1n_cores_setup "${CORES_OPT:-}"
 b1n_cores_save
-case "${B1N_UI:-}" in ""|aile|plex|mono|sans) ;; *) die "--ui-font aceita aile, plex, mono ou sans." ;; esac
+case "${B1N_UI:-}" in ""|aile|plex|mono|sans|sistema) ;; *) die "--ui-font aceita aile, plex, mono, sans ou sistema." ;; esac
 b1n_ui_save
 b1n_log_start install "${B1N_ARGS[@]}"
 
@@ -139,7 +147,9 @@ font_list="$(fc-list : family 2>/dev/null || true)"
 grep -qi "JetBrains Mono" <<<"$font_list" || missing_fonts+=(fonts-jetbrains-mono)
 # JetBrainsMono Nerd Font (a do Omarchy): o Debian não empacota; vem da
 # release oficial das Nerd Fonts, conferida por SHA-256, para a pasta do usuário
-if grep -qiF "$B1N_MONO_FONT" <<<"$font_list"; then
+if [[ "$B1N_MONO" == sistema ]]; then
+    ok "mono do sistema: $B1N_MONO_FONT $B1N_MONO_SIZE"
+elif grep -qiF "$B1N_MONO_FONT" <<<"$font_list"; then
     ok "$B1N_MONO_FONT presente"
 elif b1n_install_nerd_font; then
     ok "$B1N_MONO_FONT instalada em ${B1N_NERD_DIR/#$HOME/\~}"
@@ -154,6 +164,8 @@ case "$(b1n_ui_choice)" in
         else warn "não consegui baixar a $B1N_AILE_FONT (sem internet?); por enquanto os apps ficam na Adwaita Sans."; fi ;;
     plex)
         grep -qiF "$B1N_PLEX_FONT" <<<"$font_list" || missing_fonts+=(fonts-ibm-plex) ;;
+    sistema)
+        ok "interface do sistema: $(b1n_ui_font) $(b1n_ui_size)" ;;
 esac
 if [[ ${#missing_fonts[@]} -gt 0 ]]; then
     if [[ $NO_ROOT -eq 1 ]]; then
@@ -223,8 +235,8 @@ install_qtct() { # $1 qt5ct|qt6ct  $2 fonte geral  $3 fonte fixa
 }
 # formatos de QFont::toString(): Qt 5 (peso 50) e Qt 6 (peso 400)
 UI_FONT="$(b1n_ui_font)"; UI_SIZE="$(b1n_ui_size)"
-install_qtct qt5ct "$UI_FONT,$UI_SIZE,-1,5,50,0,0,0,0,0" "$B1N_MONO_FONT,10,-1,5,50,0,0,0,0,0"
-install_qtct qt6ct "$UI_FONT,$UI_SIZE,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "$B1N_MONO_FONT,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+install_qtct qt5ct "$UI_FONT,$UI_SIZE,-1,5,50,0,0,0,0,0" "$B1N_MONO_FONT,$B1N_MONO_SIZE,-1,5,50,0,0,0,0,0"
+install_qtct qt6ct "$UI_FONT,$UI_SIZE,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "$B1N_MONO_FONT,$B1N_MONO_SIZE,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 have qt5ct || have qt6ct || warn "qt5ct/qt6ct não instalados: rode a etapa 'base' (setup-apps.sh) para os apps Qt seguirem o tema."
 install -Dm0644 "$ROOT/configs/session/environment.conf" "$CFG/environment.d/90-b1n-dark.conf"
 # instalações antigas (Xfce) usavam o ~/.xsessionrc
@@ -668,7 +680,7 @@ gs_set() { # chave valor   (schema org.gnome.desktop.interface)
 gs_set gtk-theme "'$B1N_THEME_NAME'"
 gs_set icon-theme "'${ICON_THEME:-Papirus-Dark}'"
 gs_set font-name "'$(b1n_ui_font) $(b1n_ui_size)'"
-gs_set monospace-font-name "'$B1N_MONO_FONT 10'"
+gs_set monospace-font-name "'$B1N_MONO_FONT $B1N_MONO_SIZE'"
 gs_set color-scheme "'prefer-dark'"
 ok "GSettings: tema, ícones, fontes e modo escuro"
 

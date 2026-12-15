@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — aplica o visual no GNOME 46–48 (Debian 13, Wayland ou X11).
+# b1n dark — aplica o visual no GNOME 46–48 (Debian 13 ou Zorin OS 18,
+# Wayland ou X11).
 #
 #   apply-gnome.sh                 tema + layout (barra suspensa + dock)
 #   apply-gnome.sh --layout keep   só o tema; dock e favoritos ficam como estão
@@ -23,6 +24,11 @@
 #
 # Layout: dock (Dash to Dock) embaixo, translúcida, quadrada, ícones juntos,
 # que se esconde quando uma janela encosta; ícones de bandeja (AppIndicator).
+#
+# Zorin OS 18: o painel do Zorin (Zorin Taskbar), o menu e os ícones da área
+# de trabalho são desligados e a barra superior + dock do b1n entram no lugar;
+# a bandeja do Zorin e o Tiling Shell continuam. Fontes: as do próprio Zorin
+# (install.sh --fontes sistema, padrão no Zorin).
 #
 # Tudo é gravado pelo dconf (o mesmo caminho das Configurações). Antes da
 # primeira mudança, as árvores tocadas são salvas em
@@ -58,7 +64,7 @@ while [[ $# -gt 0 ]]; do
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
         --no-sefaz)     DO_SEFAZ=0 ;;
-        -h|--help)      sed -n '3,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,46p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -91,7 +97,11 @@ SEFAZ_TAR="https://codeload.github.com/brenowiler/omarchy-monitor-sefaz/tar.gz/r
 
 EXT_USER_THEME="user-theme@gnome-shell-extensions.gcampax.github.com"
 EXT_DOCKS="dash-to-dock@micxgx.gmail.com ubuntu-dock@ubuntu.com"
-EXT_TRAYS="appindicatorsupport@rgcjonas.gmail.com ubuntu-appindicators@ubuntu.com"
+EXT_TRAYS="zorin-appindicator@zorinos.com appindicatorsupport@rgcjonas.gmail.com ubuntu-appindicators@ubuntu.com"
+# Zorin OS: o painel (Zorin Taskbar, um Dash to Panel), o menu, a dock e os
+# ícones da área de trabalho do Zorin dão lugar à barra superior e à dock do
+# b1n. Ficam: bandeja (Zorin AppIndicator), Tiling Shell e as demais.
+ZORIN_OFF_RE="^zorin-(taskbar|menu|dash|desktop-icons|hide-activities[^@]*|[^@]*move-clock[^@]*)@"
 
 # ------------------------------------------------------------- dconf ---
 dset() { dconf write "$1" "$2"; }
@@ -117,23 +127,36 @@ ext_installed() {
 }
 first_installed() { local u; for u in "$@"; do ext_installed "$u" && { printf '%s' "$u"; return 0; }; done; return 1; }
 
-# Liga extensões: soma ao enabled-extensions (sem duplicar), tira das
-# desligadas e, com a sessão no ar, pede ao Shell para ligar já.
-enable_extensions() {
-    local cur dis out
-    cur="$(dconf read /org/gnome/shell/enabled-extensions || true)"
-    dis="$(dconf read /org/gnome/shell/disabled-extensions || true)"
-    mapfile -t out < <(python3 - "$cur" "$dis" "$@" <<'PY'
+# Lista de extensões como o Shell a vê: o valor gravado ou, sem ele, o padrão
+# da distribuição (o Zorin e o Ubuntu ligam as suas pelo padrão do schema;
+# ler só o dconf as perderia).
+ext_list() { # enabled-extensions|disabled-extensions
+    local v=""
+    if have gsettings; then v="$(gsettings get org.gnome.shell "$1" 2>/dev/null)" || v=""; fi
+    [[ -n "$v" ]] || v="$(dconf read "/org/gnome/shell/$1" 2>/dev/null || true)"
+    printf '%s' "$v"
+}
+
+# Liga (+uuid) ou desliga (-uuid) extensões: ajusta enabled/disabled-extensions
+# sem duplicar e, com a sessão no ar, pede ao Shell para aplicar já.
+set_extensions() {
+    local out
+    mapfile -t out < <(python3 - "$(ext_list enabled-extensions)" "$(ext_list disabled-extensions)" "$@" <<'PY'
 import ast, sys
 def parse(s):
     s = s.strip()
     if s.startswith('@as'): s = s[3:].strip()
     try: return list(ast.literal_eval(s)) if s else []
     except Exception: return []
-cur, dis, add = parse(sys.argv[1]), parse(sys.argv[2]), sys.argv[3:]
-for u in add:
-    if u not in cur: cur.append(u)
-dis = [u for u in dis if u not in add]
+cur, dis = parse(sys.argv[1]), parse(sys.argv[2])
+for op in sys.argv[3:]:
+    u = op[1:]
+    if op[0] == '+':
+        if u not in cur: cur.append(u)
+        dis = [x for x in dis if x != u]
+    else:
+        cur = [x for x in cur if x != u]
+        if u not in dis: dis.append(u)
 fmt = lambda l: ('[' + ', '.join(repr(x) for x in l) + ']') if l else '@as []'
 print(fmt(cur)); print(fmt(dis))
 PY
@@ -142,9 +165,14 @@ PY
     dset /org/gnome/shell/disabled-extensions "${out[1]}"
     dset /org/gnome/shell/disable-user-extensions false
     if have gnome-extensions; then
-        local u; for u in "$@"; do gnome-extensions enable "$u" >/dev/null 2>&1 || true; done
+        local op; for op in "$@"; do
+            if [[ $op == +* ]]; then gnome-extensions enable "${op#+}" >/dev/null 2>&1 || true
+            else gnome-extensions disable "${op#-}" >/dev/null 2>&1 || true; fi
+        done
     fi
 }
+enable_extensions()  { local u a=(); for u in "$@"; do a+=("+$u"); done; set_extensions "${a[@]}"; }
+disable_extensions() { local u a=(); for u in "$@"; do a+=("-$u"); done; set_extensions "${a[@]}"; }
 
 icon_theme() {
     local t="${ICON_THEME:-}"
@@ -192,18 +220,21 @@ apply_settings() {
     dset $i/accent-color "'slate'" 2>/dev/null || true   # GNOME 47+
     dset $i/font-name "$(q "$ui $sz")"
     dset $i/document-font-name "$(q "$ui $sz")"
-    dset $i/monospace-font-name "$(q "$B1N_MONO_FONT 10")"
+    dset $i/monospace-font-name "$(q "$B1N_MONO_FONT $B1N_MONO_SIZE")"
     dset $i/font-hinting "'slight'"
     dset $i/font-antialiasing "'rgba'"
     dset $i/clock-format "'24h'"
     dset $i/clock-show-weekday true
     dset $i/enable-hot-corners false
     dset $i/show-battery-percentage true
-    ok "GTK b1n-dark · modo escuro · ícones $icons · $ui $sz nos apps · $B1N_MONO_FONT 10"
+    ok "GTK b1n-dark · modo escuro · ícones $icons · $ui $sz nos apps · $B1N_MONO_FONT $B1N_MONO_SIZE"
 
     step "Janelas"
     dset /org/gnome/desktop/wm/preferences/button-layout "'appmenu:minimize,maximize,close'"
-    dset /org/gnome/desktop/wm/preferences/titlebar-font "$(q "$B1N_MONO_FONT Bold 10")"
+    # títulos na mono (Omarchy) ou, com as fontes do sistema, na da interface
+    local tfont="$B1N_MONO_FONT Bold 10"
+    [[ "$B1N_MONO" != sistema ]] || tfont="$ui Bold $sz"
+    dset /org/gnome/desktop/wm/preferences/titlebar-font "$(q "$tfont")"
     dset /org/gnome/desktop/wm/preferences/titlebar-uses-system-font false
     dset /org/gnome/mutter/center-new-windows true
     dset /org/gnome/mutter/edge-tiling true
@@ -278,7 +309,7 @@ apply_terminal() {
     p="$base/:$id"
     dset "$p/visible-name" "'b1n dark'"
     dset "$p/use-system-font" false
-    dset "$p/font" "$(q "$B1N_MONO_FONT 10")"
+    dset "$p/font" "$(q "$B1N_MONO_FONT $B1N_MONO_SIZE")"
     dset "$p/use-theme-colors" false
     # fundo: tom das listas (azul) ou o cinza escuro do painel (equilux)
     local tfg tbg; tfg="$(b1n_color '#e1ebf7')"; tbg='#242427'
@@ -299,7 +330,7 @@ apply_terminal() {
     dset "$p/default-size-rows" 53
     dset /org/gnome/terminal/legacy/theme-variant "'dark'"
     dset /org/gnome/terminal/legacy/default-show-menubar false
-    ok "$B1N_MONO_FONT 10 com as cores do terminal Europa · paleta $B1N_CORES"
+    ok "$B1N_MONO_FONT $B1N_MONO_SIZE com as cores do terminal Europa · paleta $B1N_CORES"
 }
 
 wallpaper_file() {
@@ -347,7 +378,7 @@ apply_power() {
 # nome com * fixa todos os que casarem (apps web de cada empresa).
 DOCK_APPS=(
     "org.gnome.Nautilus"
-    "google-chrome|firefox-esr|firefox|org.mozilla.firefox"
+    "google-chrome|firefox-esr|firefox|firefox_firefox|org.mozilla.firefox|brave-browser|com.brave.Browser"
     "org.gnome.Terminal|org.gnome.Console"
     "code|com.visualstudio.code"
     "org.telegram.desktop|telegramdesktop"
@@ -366,7 +397,8 @@ DOCK_APPS=(
 desktop_exists() {
     local d
     for d in "$DATA/applications" /usr/share/applications /usr/local/share/applications \
-             "$DATA/flatpak/exports/share/applications" /var/lib/flatpak/exports/share/applications; do
+             "$DATA/flatpak/exports/share/applications" /var/lib/flatpak/exports/share/applications \
+             /var/lib/snapd/desktop/applications; do
         [[ -f "$d/$1.desktop" ]] && return 0
     done
     return 1
@@ -424,8 +456,12 @@ apply_layout() {
         dset $d/height-fraction 0.9
         enable_extensions "$dock"
         ok "dock embaixo, translúcida e quadrada, ícones de 36 px, some quando uma janela encosta"
+        zorin_layout_off
     else
         warn "Dash to Dock ausente (pacote gnome-shell-extension-dashtodock): sem dock fixa"
+        if b1n_is_zorin; then
+            warn "Zorin: a barra de tarefas do Zorin fica ligada até a Dash to Dock ser instalada (sudo scripts/setup-apps.sh --only base --no-upgrade)"
+        fi
     fi
     if tray="$(first_installed $EXT_TRAYS)"; then
         enable_extensions "$tray"
@@ -434,6 +470,26 @@ apply_layout() {
         warn "AppIndicator ausente (pacote gnome-shell-extension-appindicator): sem ícones de bandeja"
     fi
     mkdir -p "$STATE_LAYOUT"; touch "$STATE_LAYOUT/applied"
+}
+
+# Zorin OS: desliga o painel, o menu e os ícones de mesa do Zorin (a barra
+# superior do GNOME volta sozinha). O backup do dconf (/org/gnome/shell/)
+# devolve tudo no --restore; pelo Zorin Appearance também dá para voltar.
+zorin_layout_off() {
+    b1n_is_zorin || return 0
+    local u off=()
+    while IFS= read -r u; do
+        [[ -n "$u" && "$u" =~ $ZORIN_OFF_RE ]] && off+=("$u")
+    done < <(python3 -c 'import ast, sys
+s = sys.argv[1].strip()
+s = s[3:].strip() if s.startswith("@as") else s
+print("\n".join(ast.literal_eval(s) if s else []))' "$(ext_list enabled-extensions)" 2>/dev/null)
+    if [[ ${#off[@]} -gt 0 ]]; then
+        disable_extensions "${off[@]}"
+        ok "Zorin: desligados ${off[*]//@zorinos.com/} · barra superior e dock do b1n no lugar"
+    else
+        ok "Zorin: painel e menu do Zorin já desligados"
+    fi
 }
 
 # --------------------------------------------------- Monitor SEFAZ ---

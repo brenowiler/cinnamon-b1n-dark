@@ -52,6 +52,11 @@ b1n_desktop() {
     fi
 }
 
+# Distribuição (ID do /etc/os-release): debian, zorin, ubuntu…
+# B1N_OS_RELEASE troca o arquivo (testes).
+b1n_distro() { ( . "${B1N_OS_RELEASE:-/etc/os-release}" 2>/dev/null; printf '%s' "${ID:-}" ); }
+b1n_is_zorin() { [[ "$(b1n_distro)" == zorin ]]; }
+
 # Botões das janelas: no Cinnamon o Muffin não tem "appmenu"; sem nada à
 # esquerda, a barra do Muffin e a dos apps GTK ficam idênticas.
 b1n_button_layout() {
@@ -60,17 +65,50 @@ b1n_button_layout() {
 }
 
 # --------------------------------------------------------------- fontes ---
+# Fontes do próprio sistema (modo "sistema", padrão no Zorin OS): a fonte da
+# interface e a monoespaçada que a distribuição configurou no GSettings. Vale
+# o valor atual; se for uma fonte do b1n (de uma escolha anterior), volta ao
+# padrão da distribuição. "Família Tamanho", ex.: "Inter 10".
+b1n_sys_font_default() { # font-name|monospace-font-name
+    local v="" p
+    v="$(python3 -I -c 'import sys
+from gi.repository import Gio
+s = Gio.Settings.new("org.gnome.desktop.interface")
+print(s.get_default_value(sys.argv[1]).get_string())' "$1" 2>/dev/null)" || v=""
+    if [[ -z "$v" ]] && have gsettings; then
+        # perfil do dconf vazio: o gsettings devolve o padrão da distribuição
+        p="$(mktemp)"; v="$(DCONF_PROFILE="$p" gsettings get org.gnome.desktop.interface "$1" 2>/dev/null | tr -d "'")" || v=""
+        rm -f "$p"
+    fi
+    printf '%s' "$v"
+}
+b1n_sys_font() { # font-name|monospace-font-name
+    local v=""
+    have gsettings && v="$(gsettings get org.gnome.desktop.interface "$1" 2>/dev/null | tr -d "'")" || v=""
+    if [[ -z "$v" || "$v" =~ (Iosevka|Nerd\ Font|IBM\ Plex|JetBrains) ]]; then
+        v="$(b1n_sys_font_default "$1")"
+    fi
+    if [[ -z "$v" ]]; then
+        if [[ "$1" == font-name ]]; then v="Sans 10"; else v="Monospace 10"; fi
+    fi
+    printf '%s' "$v"
+}
+b1n_font_family() { local v="$1"; [[ "${v##* }" =~ ^[0-9.]+$ ]] && v="${v% *}"; printf '%s' "$v"; }
+b1n_font_size()   { local s="${1##* }"; [[ "$s" =~ ^[0-9.]+$ ]] || s=10; printf '%s' "$s"; }
+
 # Fonte monoespaçada da interface (painel, menus, títulos, terminal, código):
 #   iosevka   (padrão) Iosevka Nerd Font: estreita, letras mais juntas
 #   jetbrains          JetBrainsMono Nerd Font: a do Omarchy, mais larga
-# Escolha: install.sh --mono iosevka|jetbrains (ou B1N_MONO=...). Fica guardada
+#   sistema            a monoespaçada da distribuição (padrão no Zorin OS); a
+#                      barra, os menus e os títulos ficam na fonte da interface
+# Escolha: install.sh --mono iosevka|jetbrains|sistema (ou B1N_MONO=...). Fica guardada
 # em $B1N_STATE_DIR/mono-font e vale para as próximas execuções.
 # Dentro dos apps continua a Adwaita Sans (padrão do GNOME).
 B1N_MONO_JETBRAINS="JetBrainsMono Nerd Font"   # nome usado nos arquivos do repositório
 b1n_mono_choice() {
     local c="${B1N_MONO:-}"
     [[ -n "$c" || ! -r "$B1N_STATE_DIR/mono-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/mono-font")"
-    case "$c" in jetbrains|iosevka) ;; *) c=iosevka ;; esac
+    case "$c" in jetbrains|iosevka|sistema) ;; *) if b1n_is_zorin; then c=sistema; else c=iosevka; fi ;; esac
     printf '%s' "$c"
 }
 # O Debian não empacota as Nerd Fonts: vêm da release oficial no GitHub,
@@ -80,7 +118,13 @@ B1N_FONTS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
 b1n_mono_setup() { # [iosevka|jetbrains] — sem argumento, a escolha guardada
     [[ -z "${1:-}" ]] || B1N_MONO="$1"
     B1N_MONO="$(b1n_mono_choice)"
-    if [[ "$B1N_MONO" == jetbrains ]]; then
+    B1N_MONO_SIZE=10
+    if [[ "$B1N_MONO" == sistema ]]; then
+        local v; v="$(b1n_sys_font monospace-font-name)"
+        B1N_MONO_FONT="$(b1n_font_family "$v")"
+        B1N_MONO_SIZE="$(b1n_font_size "$v")"
+        B1N_NERD_PKG=""; B1N_NERD_DIR=""; B1N_NERD_FILES=()
+    elif [[ "$B1N_MONO" == jetbrains ]]; then
         B1N_MONO_FONT="JetBrainsMono Nerd Font"
         B1N_NERD_PKG="JetBrainsMono.tar.xz"
         B1N_NERD_DIR="$B1N_FONTS_DIR/JetBrainsMonoNerdFont"
@@ -133,15 +177,32 @@ b1n_color() { if [[ -n "$B1N_PALETTE_SED" ]]; then sed -f "$B1N_PALETTE_SED" <<<
 
 # Troca a fonte mono nos arquivos instalados (CSS, fontconfig, QSS, user.js…):
 # o repositório traz JetBrainsMono Nerd Font; com --mono iosevka vira Iosevka.
+# Com --mono sistema, a barra, os menus e os títulos (marcados com
+# "ui-monospace" nos CSS) passam para a fonte da interface; com --ui-font
+# sistema, a Adwaita Sans dos arquivos vira a fonte da interface.
+_b1n_sed_esc() { local v="${1//\\/\\\\}"; v="${v//&/\\&}"; printf '%s' "${v//\//\\/}"; }
+b1n_font_sed_args() {
+    local ui; ui="$(_b1n_sed_esc "$(b1n_ui_font)")"
+    if [[ "$B1N_MONO" == sistema ]]; then
+        printf '%s\n' -e "s/\"$B1N_MONO_JETBRAINS\", \"JetBrains Mono\", ui-monospace/\"$ui\", system-ui/g"
+    fi
+    if [[ "$(b1n_ui_choice)" == sistema ]]; then
+        printf '%s\n' -e "s/Adwaita Sans/$ui/g"
+    fi
+    if [[ "$B1N_MONO_FONT" != "$B1N_MONO_JETBRAINS" ]]; then
+        printf '%s\n' -e "s/$B1N_MONO_JETBRAINS/$(_b1n_sed_esc "$B1N_MONO_FONT")/g"
+    fi
+}
 b1n_mono_sed() { # arquivo|diretório...
-    [[ "$B1N_MONO_FONT" != "$B1N_MONO_JETBRAINS" ]] || return 0
-    local p
+    local p args=()
+    mapfile -t args < <(b1n_font_sed_args)
+    [[ ${#args[@]} -gt 0 ]] || return 0
     for p in "$@"; do
         if [[ -d "$p" ]]; then
-            grep -rlF --include='*.css' --include='*.qss' --include='*.conf' "$B1N_MONO_JETBRAINS" "$p" 2>/dev/null \
-                | while IFS= read -r f; do sed -i "s/$B1N_MONO_JETBRAINS/$B1N_MONO_FONT/g" "$f"; done || true
+            grep -rlE --include='*.css' --include='*.qss' --include='*.conf' "$B1N_MONO_JETBRAINS|Adwaita Sans" "$p" 2>/dev/null \
+                | while IFS= read -r f; do sed -i "${args[@]}" "$f"; done || true
         elif [[ -f "$p" ]]; then
-            sed -i "s/$B1N_MONO_JETBRAINS/$B1N_MONO_FONT/g" "$p"
+            sed -i "${args[@]}" "$p"
         fi
     done
 }
@@ -155,7 +216,9 @@ b1n_has_font() { local l; l="$(fc-list : family 2>/dev/null)"; grep -qiF -- "$1"
 #   plex          IBM Plex Sans (pacote fonts-ibm-plex), 10 pt
 #   mono          a mesma monoespaçada do painel e do terminal (--mono), 10 pt
 #   sans          Adwaita Sans (GNOME 48), 11 pt; sem ela, Inter ou Cantarell
-# Escolha: install.sh --ui-font aile|plex|mono|sans (ou B1N_UI=...). Fica
+#   sistema       a fonte da interface da distribuição, no tamanho dela
+#                 (padrão no Zorin OS: Inter)
+# Escolha: install.sh --ui-font aile|plex|mono|sans|sistema (ou B1N_UI=...). Fica
 # guardada. Se a fonte escolhida não estiver instalada (ex.: tela de login,
 # que roda como outro usuário), cai na sans.
 B1N_AILE_FONT="Iosevka Aile"
@@ -165,7 +228,7 @@ B1N_PLEX_FONT="IBM Plex Sans"
 b1n_ui_choice() {
     local c="${B1N_UI:-}"
     [[ -n "$c" || ! -r "$B1N_STATE_DIR/ui-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/ui-font")"
-    case "$c" in aile|plex|mono|sans) ;; *) c=aile ;; esac
+    case "$c" in aile|plex|mono|sans|sistema) ;; *) if b1n_is_zorin; then c=sistema; else c=aile; fi ;; esac
     printf '%s' "$c"
 }
 b1n_ui_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$(b1n_ui_choice)" > "$B1N_STATE_DIR/ui-font"; }
@@ -175,6 +238,7 @@ b1n_ui_wanted() {
         aile) printf '%s' "$B1N_AILE_FONT" ;;
         plex) printf '%s' "$B1N_PLEX_FONT" ;;
         mono) printf '%s' "$B1N_MONO_FONT" ;;
+        sistema) b1n_font_family "$(b1n_sys_font font-name)" ;;
         *)    printf '' ;;
     esac
 }
@@ -187,6 +251,7 @@ b1n_ui_font() {
     printf 'Sans'
 }
 b1n_ui_size() {
+    if [[ "$(b1n_ui_choice)" == sistema ]]; then b1n_font_size "$(b1n_sys_font font-name)"; return 0; fi
     case "$(b1n_ui_font)" in "Adwaita Sans"|Inter|Cantarell|"DejaVu Sans"|Sans) printf '11' ;; *) printf '10' ;; esac
 }
 
