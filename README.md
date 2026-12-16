@@ -262,7 +262,7 @@ o painel e a dock mostram o ícone certo: o Chrome sozinho daria a mesma identif
 duas empresas. Na primeira vez, entre com a conta de cada app (o Outlook e o Teams da mesma empresa
 pedem login cada um).
 
-Ícones: Outlook e Teams vêm do tema de ícones, com a inicial da empresa no canto. ChatGPT e Claude, que
+Ícones: Discord, Outlook e Teams vêm do tema de ícones (Outlook e Teams com a inicial da empresa no canto). ChatGPT e Claude, que
 os temas não desenham, usam os logotipos do [MoreWaita](https://github.com/somepaulo/MoreWaita)
 (GPL-3.0), baixados de uma versão fixa e conferidos pelo SHA-256, sem o quadro de fundo: só o
 logotipo, em formato livre como os outros (o nó do ChatGPT em branco-gelo, a estrela do Claude no
@@ -589,7 +589,7 @@ configs/
 scripts/
 ├── full-install.sh                  instalação completa em fases (--full)
 ├── install.sh · uninstall.sh · apply-gnome.sh · apply-cinnamon.sh · setup-apps.sh · apply-app-profiles.sh
-├── webapps.sh                       apps web (ChatGPT, Claude, Outlook e Teams por empresa)
+├── webapps.sh                       apps web (ChatGPT, Claude, Discord, Outlook e Teams por empresa)
 ├── verify.sh · report.sh            conferência (--check) e relatório de diagnóstico (--report)
 ├── build-dist.sh                    gera o .deb e o .run em dist/
 └── lib/common.sh · lib/profile_tools.py · lib/webapp_icon.py
@@ -767,7 +767,7 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | DBeaver CE | repositório oficial `dbeaver.io` | atualiza pelo `apt`. O JRE vem embutido no pacote |
 | HopToDesk | `.deb` oficial, com fallback para o Flathub | o arquivo é validado com `dpkg-deb` antes da instalação |
 | Dissent | Flathub (`so.libdb.dissent`) | Discord em GTK4/libadwaita, segue o tema e a moldura do sistema |
-| Apps web: ChatGPT, Claude, Outlook e Teams de cada empresa | Chrome (`--app`), sem root (`scripts/webapps.sh`) | moldura do sistema, uma pasta de dados por app, ícone com a inicial da empresa |
+| Apps web: ChatGPT, Claude, Discord, Outlook e Teams de cada empresa | Chrome (`--app`), sem root (`scripts/webapps.sh`) | moldura do sistema, uma pasta de dados por app, ícone com a inicial da empresa |
 | Discord *(opcional)* | Flathub (`com.discordapp.Discord`) | o `.deb` oficial não tem repositório e não se atualiza sozinho |
 | [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) *(opcional)* | Flathub | cliente não oficial do Microsoft Teams, de código aberto |
 | Whatsie | Flathub (`com.ktechpit.whatsie`) | distribuição oficial do projeto |

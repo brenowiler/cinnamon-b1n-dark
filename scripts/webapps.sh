@@ -4,6 +4,7 @@
 #
 #   ChatGPT                    chatgpt.com
 #   Claude                     claude.ai
+#   Discord                    discord.com/app
 #   Outlook <empresa>          outlook.office.com/mail   (uma por conta 365)
 #   Teams <empresa>            teams.cloud.microsoft     (uma por conta 365)
 #
@@ -21,6 +22,7 @@
 # Uso: scripts/webapps.sh [opções]
 #   --contas LISTA   empresas do Microsoft 365 (vírgula; padrão: Teknisa,Sodexo)
 #   --sem-ia         não cria ChatGPT e Claude
+#   --sem-discord    não cria o Discord
 #   --sem-365        não cria Outlook e Teams
 #   --remove         remove os atalhos e ícones (mantém logins e dados)
 #   --purge          remove também as pastas de dados (sai das contas)
@@ -38,18 +40,19 @@ WEB_DIR="$DATA/b1n-dark/webapps"
 ICON_DIR="$WEB_DIR/icons"
 PREFIX="b1n-webapp-"
 CONTAS="${B1N_CONTAS_365:-Teknisa,Sodexo}"
-IA=1 M365=1 MODE=install
+IA=1 DISCORD=1 M365=1 MODE=install
 
 B1N_ARGS=("$@")
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --contas)  CONTAS="${2?informe a lista}"; shift ;;
         --sem-ia)  IA=0 ;;
+        --sem-discord) DISCORD=0 ;;
         --sem-365) M365=0 ;;
         --remove)  MODE=remove ;;
         --purge)   MODE=purge ;;
         --list)    MODE=list ;;
-        -h|--help) sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '3,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1 (veja --help)" ;;
     esac
     shift
@@ -206,6 +209,13 @@ if [[ $IA -eq 1 ]]; then
     webapp chatgpt "ChatGPT" "https://chatgpt.com/" "Network;Utility;" Gp "" chatgpt openai
     webapp claude  "Claude"  "https://claude.ai/"   "Network;Utility;" Cl "" claude claude-desktop anthropic
     n=$((n + 2))
+fi
+if [[ $DISCORD -eq 1 ]]; then
+    # o site oficial, sem o cliente Electron: notificações, chamadas e
+    # compartilhamento de tela funcionam pelo Chrome
+    webapp discord "Discord" "https://discord.com/app" "Network;Chat;InstantMessaging;" Dc "" \
+        discord com.discordapp.Discord
+    n=$((n + 1))
 fi
 if [[ $M365 -eq 1 ]]; then
     IFS=',' read -r -a LISTA <<<"$CONTAS"
