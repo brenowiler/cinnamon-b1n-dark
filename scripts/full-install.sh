@@ -82,6 +82,23 @@ pre_ok()    { ok "$1"; }
 pre_warn()  { warn "$1"; }
 pre_block() { printf '%s  ✗%s %s\n' "$_c_red" "$_c_off" "$1" >&2; BLOCKERS+=("$1"); }
 
+# URLs do arquivo Release dos repositórios configurados no apt (até 6)
+apt_release_urls() {
+    local f
+    {
+        for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+            [[ -r "$f" ]] || continue
+            awk '$1=="deb" { i=2; if ($2 ~ /^\[/) { while (i<=NF && $i !~ /\]$/) i++; i++ }
+                 if ($i ~ /^https?:/) print $i "/dists/" $(i+1) "/Release" }' "$f"
+        done
+        for f in /etc/apt/sources.list.d/*.sources; do
+            [[ -r "$f" ]] || continue
+            awk 'tolower($1)=="uris:" { split("", u); for (i=2;i<=NF;i++) u[i-1]=$i; n=NF-1 }
+                 tolower($1)=="suites:" { for (j=1;j<=n;j++) if (u[j] ~ /^https?:/) print u[j] "/dists/" $2 "/Release" }' "$f"
+        done
+    } 2>/dev/null | sed 's|/*/dists/|/dists/|' | awk '!seen[$0]++' | head -n 6
+}
+
 preflight() {
     local id="" ver="" pv
     if [[ -r /etc/os-release ]]; then id="$(. /etc/os-release; echo "${ID:-}")"; ver="$(. /etc/os-release; echo "${VERSION_ID:-}")"; fi
@@ -132,13 +149,22 @@ preflight() {
     else pre_ok "espaço em disco (${avail:-?} GB livres em /)"; fi
 
     if [[ $DO_APPS -eq 1 ]]; then
-        # o repositório principal de cada distribuição
-        local mirror=https://deb.debian.org/debian/dists/
-        if b1n_is_mint && b1n_ubuntu_based; then mirror=https://packages.linuxmint.com/dists/
-        elif b1n_ubuntu_based; then mirror=http://archive.ubuntu.com/ubuntu/dists/; fi
-        local mhost="${mirror#*://}"; mhost="${mhost%%/*}"
-        if curl -fsS --max-time 15 -o /dev/null "$mirror" 2>/dev/null; then pre_ok "internet ($mhost)"
-        else pre_block "sem acesso a $mhost: confira a rede"; fi
+        # internet: o arquivo Release de um dos repositórios do apt deste sistema
+        # (os espelhos escolhidos no Mint/Ubuntu/Debian); a raiz dos servidores
+        # pode recusar listagem (ex.: packages.linuxmint.com/dists/ dá 403)
+        local url mhost="" urls=()
+        mapfile -t urls < <(apt_release_urls)
+        urls+=("https://deb.debian.org/debian/dists/stable/Release")
+        for url in "${urls[@]}"; do
+            if curl -fsSL --max-time 15 -o /dev/null "$url" 2>/dev/null; then
+                mhost="${url#*://}"; mhost="${mhost%%/*}"; break
+            fi
+        done
+        if [[ -n "$mhost" ]]; then pre_ok "internet ($mhost)"
+        else
+            mhost="${urls[0]#*://}"; mhost="${mhost%%/*}"
+            pre_block "sem acesso a $mhost: confira a rede"
+        fi
         if curl -fsS --max-time 15 -o /dev/null https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null; then pre_ok "Flathub acessível"
         else pre_warn "dl.flathub.org inacessível: os apps do Flathub vão falhar"; fi
         log "a senha de administrador é pedida agora, uma vez só"
