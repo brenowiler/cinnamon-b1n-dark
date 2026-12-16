@@ -2,7 +2,7 @@
 # ==========================================================================
 # b1n dark — instalação completa (aplicativos + tema), em fases.
 #
-#   Fase 0  Pré-verificação   Debian 13 ou Zorin OS 18, sessão GNOME ou Cinnamon,
+#   Fase 0  Pré-verificação   Debian 13, Linux Mint 22+ ou Zorin OS 18, sessão GNOME ou Cinnamon,
 #                             sudo, internet,
 #                             disco. Para aqui se algo impedir a instalação.
 #   Fase 1  Sistema e apps    apt update/full-upgrade, pacotes base, Flatpak,
@@ -86,6 +86,10 @@ preflight() {
     local id="" ver="" pv
     if [[ -r /etc/os-release ]]; then id="$(. /etc/os-release; echo "${ID:-}")"; ver="$(. /etc/os-release; echo "${VERSION_ID:-}")"; fi
     if [[ "$id" == debian && "$ver" == 13 ]]; then pre_ok "Debian 13 (trixie)"
+    elif [[ "$id" == linuxmint ]]; then
+        local mname; mname="$(. /etc/os-release; echo "${PRETTY_NAME:-Linux Mint}")"
+        if [[ "$(b1n_desktop)" == cinnamon ]]; then pre_ok "$mname (edição Cinnamon)"
+        else pre_warn "$mname: o b1n é feito para a edição Cinnamon (MATE e Xfce não são cobertos)"; fi
     elif [[ "$id" == zorin && "${ver%%.*}" == 18 ]]; then pre_ok "Zorin OS $ver (Ubuntu 24.04): painel do Zorin vira barra + dock do b1n, fontes do Zorin"
     elif [[ "$id" == zorin ]]; then pre_warn "Zorin OS ${ver:-?}: o projeto é testado no 18"
     elif [[ "$id" == debian ]]; then pre_warn "Debian ${ver:-testing/sid}: o projeto é testado no 13"
@@ -128,8 +132,13 @@ preflight() {
     else pre_ok "espaço em disco (${avail:-?} GB livres em /)"; fi
 
     if [[ $DO_APPS -eq 1 ]]; then
-        if curl -fsS --max-time 15 -o /dev/null https://deb.debian.org/debian/dists/ 2>/dev/null; then pre_ok "internet (deb.debian.org)"
-        else pre_block "sem acesso a deb.debian.org: confira a rede"; fi
+        # o repositório principal de cada distribuição
+        local mirror=https://deb.debian.org/debian/dists/
+        if b1n_is_mint && b1n_ubuntu_based; then mirror=https://packages.linuxmint.com/dists/
+        elif b1n_ubuntu_based; then mirror=http://archive.ubuntu.com/ubuntu/dists/; fi
+        local mhost="${mirror#*://}"; mhost="${mhost%%/*}"
+        if curl -fsS --max-time 15 -o /dev/null "$mirror" 2>/dev/null; then pre_ok "internet ($mhost)"
+        else pre_block "sem acesso a $mhost: confira a rede"; fi
         if curl -fsS --max-time 15 -o /dev/null https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null; then pre_ok "Flathub acessível"
         else pre_warn "dl.flathub.org inacessível: os apps do Flathub vão falhar"; fi
         log "a senha de administrador é pedida agora, uma vez só"

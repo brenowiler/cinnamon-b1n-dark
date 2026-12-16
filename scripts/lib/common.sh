@@ -56,6 +56,9 @@ b1n_desktop() {
 # B1N_OS_RELEASE troca o arquivo (testes).
 b1n_distro() { ( . "${B1N_OS_RELEASE:-/etc/os-release}" 2>/dev/null; printf '%s' "${ID:-}" ); }
 b1n_is_zorin() { [[ "$(b1n_distro)" == zorin ]]; }
+b1n_is_mint()  { [[ "$(b1n_distro)" == linuxmint ]]; }
+# Base Ubuntu (Linux Mint, Zorin, Ubuntu) ou Debian puro (Debian, LMDE).
+b1n_ubuntu_based() { ( . "${B1N_OS_RELEASE:-/etc/os-release}" 2>/dev/null; [[ "${ID:-}" == ubuntu || "${ID_LIKE:-}" == *ubuntu* ]] ); }
 
 # Botões das janelas: no Cinnamon o Muffin não tem "appmenu"; sem nada à
 # esquerda, a barra do Muffin e a dos apps GTK ficam idênticas.

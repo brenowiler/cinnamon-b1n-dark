@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — instalador do tema para GNOME ou Cinnamon (Debian 13). Idempotente.
+# b1n dark — instalador do tema para GNOME ou Cinnamon (Debian 13, Linux Mint
+# 22+ Cinnamon ou Zorin OS 18). Idempotente.
 #
 # Uso: scripts/install.sh [opções]
 #
@@ -65,7 +66,7 @@ GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,50p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,51p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in

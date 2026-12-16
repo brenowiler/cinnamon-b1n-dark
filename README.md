@@ -1,8 +1,8 @@
 # b1n dark para GNOME e Cinnamon
 
 Tema **b1n dark** (`b1n-dark`) para o **Debian 13 (trixie) com GNOME 48** (Wayland ou X11), o
-**Zorin OS 18** ([seção própria](#zorin-os-18-core-ou-pro)) ou o **Debian 13 com Cinnamon**
-([seção própria](#cinnamon-debian-13)), com provisionamento pós-instalação
+**Zorin OS 18** ([seção própria](#zorin-os-18-core-ou-pro)), o **Debian 13 com Cinnamon**
+([seção própria](#cinnamon-debian-13)) ou o **Linux Mint Cinnamon** ([seção própria](#linux-mint-edição-cinnamon)), com provisionamento pós-instalação
 automatizado. Não gera ISO: roda sobre um sistema já instalado.
 
 Interface escura de contraste baixo com as cores do tema
@@ -146,6 +146,29 @@ apps GTK 3/4 e libadwaita com barra de título integrada. O b1n deixa as duas ig
   `Ctrl+Shift+Print` fica com a captura do próprio Cinnamon. O Flameshot abre junto com a sessão.
 - GNOME Terminal com a paleta Europa, Nemo em lista compacta, na fonte mono da interface (extensão `nemo-python`, só dentro do Nemo) e sem a barra de menus (a tecla Alt mostra o menu), toque para clicar no touchpad, papel de
   parede Europa e energia sempre ligada (`--keep-power` mantém a sua).
+
+### Linux Mint (edição Cinnamon)
+
+O **Linux Mint 22 ou mais novo, edição Cinnamon** (e o LMDE, a versão do Mint sobre o Debian) recebe
+o mesmo visual e os mesmos aplicativos que o Debian com Cinnamon: é o mesmo Cinnamon, o mesmo Nemo e
+o mesmo `slick-greeter` na tela de login. Os comandos são os mesmos, rodados dentro da sessão Cinnamon:
+
+```bash
+git clone https://github.com/brenowiler/cinnamon-b1n-dark.git
+```
+
+```bash
+cd cinnamon-b1n-dark && ./b1n-dark-installer --full
+```
+
+- Os pacotes vêm dos repositórios do Mint e do Ubuntu (Inter no lugar da Adwaita Sans, que o Ubuntu
+  não empacota); Chrome, VS Code, DBeaver e Flathub funcionam igual.
+- A configuração da tela de login do Mint é salva antes e volta com
+  `sudo scripts/setup-apps.sh --remove login`.
+- A troca automática de papéis de parede do Mint é desligada para o fundo Europa ficar.
+- Fontes: as do b1n (Iosevka Aile e Iosevka Nerd Font), como no Debian. Para manter as do Mint:
+  `./scripts/install.sh --fontes sistema`.
+- As edições MATE e Xfce do Mint não são cobertas.
 
 Só a parte do Cinnamon, ou desfazê-la (as árvores `/org/cinnamon/`, terminal e Nemo voltam do backup):
 

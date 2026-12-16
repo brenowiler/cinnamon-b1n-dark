@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — provisionamento pós-instalação do Debian 13 GNOME ou Cinnamon
-# e do Zorin OS 18 (Core ou Pro, baseado no Ubuntu 24.04)
+# b1n dark — provisionamento pós-instalação do Debian 13 GNOME ou Cinnamon,
+# do Linux Mint 22+ Cinnamon (e LMDE) e do Zorin OS 18 (Core ou Pro, baseado
+# no Ubuntu 24.04)
 # (idempotente; o desktop vem da sessão ou de B1N_DESKTOP=gnome|cinnamon).
 #
 #   1. apt update && apt full-upgrade + pacotes base, fontes e extensões do GNOME
@@ -583,12 +584,12 @@ input_restore() { rm -f "$XORG_INPUT_CONF"; }
 GDM_DB_DIR=/etc/dconf/db/gdm.d
 GDM_CONF=$GDM_DB_DIR/90-b1n-dark
 GDM_PROFILE=/etc/dconf/profile/gdm
-# LightDM (Debian Cinnamon): greeter GTK escuro e reto, Adwaita Sans, 24 h e o
+# LightDM (Debian Cinnamon e Linux Mint): greeter GTK escuro e reto, Adwaita Sans, 24 h e o
 # fundo Europa. O tema b1n fica na pasta do usuário, que o greeter não lê:
 # usa o Adwaita-dark, e o fundo é copiado para /usr/share/backgrounds.
 LIGHTDM_GTK_CONF=/etc/lightdm/lightdm-gtk-greeter.conf.d/90-b1n-dark.conf
 LIGHTDM_BG=/usr/share/backgrounds/b1n-dark/b1n-dark-1920x1080.jpg
-# slick-greeter (o greeter que o Debian 13 instala com o Cinnamon): lê um só
+# slick-greeter (o greeter do Linux Mint e do Debian 13 com o Cinnamon): lê um só
 # arquivo, /etc/lightdm/slick-greeter.conf. Um arquivo que já existia é
 # guardado em .b1n-orig e volta no --remove login.
 SLICK_CONF=/etc/lightdm/slick-greeter.conf

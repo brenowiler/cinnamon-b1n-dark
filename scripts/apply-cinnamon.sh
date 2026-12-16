@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# b1n dark — aplica o visual no Cinnamon (Debian 13, Cinnamon 6.x, X11).
+# b1n dark — aplica o visual no Cinnamon 6.x (Debian 13 ou Linux Mint 22+,
+# incluindo o LMDE; X11).
 #
 #   apply-cinnamon.sh                 tema, janelas, fontes, terminal e fundo
 #   apply-cinnamon.sh --restore       volta tudo ao estado anterior
@@ -334,6 +335,8 @@ apply_wallpaper() {
     dset $b/picture-options "'zoom'"
     dset $b/primary-color "'#161618'"
     dset $b/color-shading-type "'solid'"
+    # o Linux Mint pode vir com a troca automática de fundos ligada
+    dset $b/slideshow/slideshow-enabled false
     ok "Europa (lua de Júpiter)"
 }
 
