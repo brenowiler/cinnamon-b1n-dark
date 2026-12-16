@@ -500,7 +500,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove spot,telegram
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk spot discord teams spotify telegram obs chatgpt claude browsers login power`.
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk spot discord teams spotify telegram obs chatgpt claude obsoletos browsers login power`. A etapa `obsoletos` remove o Dissent e o Whatsie, se uma versão anterior os instalou (o Discord e o WhatsApp agora são apps web).
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
