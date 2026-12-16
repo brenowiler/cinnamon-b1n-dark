@@ -44,7 +44,7 @@
  * atual destacada, com janelas acesas, vazias apagadas. Cantos retos. */
 #panel .b1n-areas { spacing: 2px; padding: 0 4px; }
 #panel .b1n-area {
-  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace;
+  font-family: "JetBrainsMono Nerd Font", JetBrains Mono, ui-monospace;
   font-size: 9.5pt;
   font-weight: 500;
   min-width: 22px;
@@ -60,3 +60,5 @@
 #panel .b1n-area.b1n-area-vazia { color: rgba(225, 235, 247, 0.34); }
 #panel .b1n-area.b1n-area-ativa,
 #panel .b1n-area.b1n-area-ativa:hover { background-color: #e1ebf7; color: #161618; font-weight: bold; }
+/* marca embaixo do número: só aparece no estilo Omarchy (sublinhado) */
+#panel .b1n-area .b1n-area-marca { height: 2px; background-color: transparent; }

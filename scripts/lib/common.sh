@@ -208,7 +208,8 @@ _b1n_sed_esc() { local v="${1//\\/\\\\}"; v="${v//&/\\&}"; printf '%s' "${v//\//
 b1n_font_sed_args() {
     local ui; ui="$(_b1n_sed_esc "$(b1n_ui_font)")"
     if [[ "$B1N_MONO" == sistema ]]; then
-        printf '%s\n' -e "s/\"$B1N_MONO_JETBRAINS\", \"JetBrains Mono\", ui-monospace/\"$ui\", system-ui/g"
+        # GTK aceita a lista toda entre aspas; o St (Shell) só a primeira
+        printf '%s\n' -e "s/\"$B1N_MONO_JETBRAINS\", \"\{0,1\}JetBrains Mono\"\{0,1\}, ui-monospace/\"$ui\", system-ui/g"
     fi
     if [[ "$(b1n_ui_choice)" == sistema ]]; then
         printf '%s\n' -e "s/Adwaita Sans/$ui/g"
@@ -272,6 +273,8 @@ b1n_ui_wanted() {
 b1n_ui_font() {
     local f; f="$(b1n_ui_wanted)"
     if [[ -n "$f" ]] && b1n_has_font "$f"; then printf '%s' "$f"; return 0; fi
+    # mono sem a Nerd Font (download falhou): a JetBrains Mono do apt
+    if [[ "$(b1n_ui_choice)" == mono ]] && b1n_has_font "JetBrains Mono"; then printf 'JetBrains Mono'; return 0; fi
     for f in "Adwaita Sans" "Inter" "Cantarell" "DejaVu Sans"; do
         b1n_has_font "$f" && { printf '%s' "$f"; return 0; }
     done

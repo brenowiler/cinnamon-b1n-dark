@@ -47,10 +47,21 @@ class AreasDeTrabalho {
             const area = this._wm.get_workspace_by_index(i);
             const botao = new St.Button({
                 style_class: 'b1n-area',
-                label: String(i + 1),
                 y_align: Clutter.ActorAlign.CENTER,
                 can_focus: true,
             });
+            // número e, embaixo, uma marca de 2 px (sublinhado da área atual
+            // no estilo Omarchy; o St não desenha borda só de um lado)
+            const conteudo = new St.BoxLayout({vertical: true, y_expand: true});
+            conteudo.add_child(new St.Label({
+                text: String(i + 1),
+                style_class: 'b1n-area-numero',
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+                y_expand: true,
+            }));
+            conteudo.add_child(new St.Widget({style_class: 'b1n-area-marca', x_expand: true}));
+            botao.set_child(conteudo);
             botao.connect('clicked', () => {
                 const alvo = this._wm.get_workspace_by_index(i);
                 if (alvo)

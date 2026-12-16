@@ -1,0 +1,84 @@
+
+/* ==========================================================================
+ * Estilo Omarchy (install.sh --estilo omarchy): acrescentado ao fim da folha
+ * da extensão b1n-dark, que vale mais que a do tema do Shell.
+ *
+ * A barra deixa de flutuar e fica colada no topo, reta e fina como a Waybar:
+ * fundo sólido, só a linha de 1 px embaixo, sem sombra. As áreas de trabalho
+ * ficam só nos números (a atual clara e sublinhada, as vazias apagadas), como
+ * os workspaces da Waybar. A dock segue a mesma linha: fundo sólido, contorno
+ * de 1 px, sem vidro nem sombra. As cores são as da paleta base; a paleta
+ * Europa as converte na instalação.
+ * ========================================================================== */
+#panelBox { padding: 0; }
+#panel,
+#panel:overview,
+#panel.solid {
+  background-color: #2a2a2d;
+  border: none;
+  border-bottom: 1px solid #3b3b3f;
+  box-shadow: none;
+  height: 26px;
+  font-weight: normal;
+}
+#panel .panel-button { font-weight: normal; -natural-hpadding: 8px; }
+#panel .panel-button:hover,
+#panel .panel-button:focus { background-color: #38383c; }
+#panel .panel-button:active,
+#panel .panel-button:checked,
+#panel .panel-button:active:hover,
+#panel .panel-button:checked:hover {
+  background-color: #38383c;
+  border-bottom-color: #e1ebf7;
+}
+.clock-display-box .clock { letter-spacing: 0; }
+/* data e hora: o tema base acende o relógio com um retângulo claro (sombra
+ * interna); aqui fica o mesmo cinza dos outros botões da barra */
+#panel .panel-button.clock-display:focus .clock,
+#panel .panel-button.clock-display:hover .clock,
+#panel .panel-button.clock-display:active .clock,
+#panel .panel-button.clock-display:checked .clock,
+#panel .panel-button.clock-display:active .clock:hover,
+#panel .panel-button.clock-display:checked .clock:hover {
+  box-shadow: inset 0 0 0 100px #38383c;
+}
+
+#panel .b1n-areas { spacing: 0; padding: 0 2px; }
+#panel .b1n-area {
+  min-width: 22px;
+  height: 25px;
+  padding: 0 2px;
+  font-size: 9.5pt;
+  font-weight: normal;
+  color: #c4cfdc;
+}
+#panel .b1n-area:hover,
+#panel .b1n-area:focus { background-color: #38383c; color: #f4f8fc; }
+#panel .b1n-area.b1n-area-vazia { color: #74747b; }
+#panel .b1n-area.b1n-area-ativa,
+#panel .b1n-area.b1n-area-ativa:hover {
+  background-color: transparent;
+  color: #f4f8fc;
+  font-weight: bold;
+}
+#panel .b1n-area.b1n-area-ativa .b1n-area-marca { background-color: #e1ebf7; }
+
+#uiGroup #dashtodockContainer #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom.shrink #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom.fixed #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom.shrink.fixed #dash .dash-background,
+#uiGroup #dashtodockContainer.left #dash .dash-background,
+#uiGroup #dashtodockContainer.right #dash .dash-background,
+#uiGroup #dashtodockContainer.left.shrink #dash .dash-background,
+#uiGroup #dashtodockContainer.right.shrink #dash .dash-background {
+  background-color: #2a2a2d;
+  border: 1px solid #4b4b50;
+  box-shadow: none;
+}
+#uiGroup #dashtodockContainer .dash-item-container .overview-tile:hover .overview-icon,
+#uiGroup #dashtodockContainer .dash-item-container .overview-tile.focused .overview-icon,
+#uiGroup #dashtodockContainer .dash-item-container .show-apps:hover .overview-icon {
+  background-color: #38383c;
+}
+#uiGroup #dashtodockContainer.bottom #dash .dash-separator { background-color: #3b3b3f; }

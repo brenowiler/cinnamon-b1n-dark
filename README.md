@@ -65,6 +65,47 @@ O comando gera `~/b1n-dark-relatorio-*.txt` com os dados do sistema, a conferên
 ./scripts/uninstall.sh
 ```
 
+---
+
+## Estilo Omarchy (GNOME e Cinnamon)
+
+O visual do [Omarchy](https://omarchy.org) num GNOME ou Cinnamon comum, **sem tiling**: as janelas
+continuam livres, com — □ × e **minimizar para a dock**.
+
+- **Cores Europa** (do tema Europa do Omarchy): fundo quase preto `#1c1c1e`, texto `#e1ebf7`, bordas e
+  seleção em cinza, destaque claro.
+- **JetBrainsMono Nerd Font em tudo**: barra, menus, calendário, apps, títulos e terminal.
+- **Barra reta colada no topo, como a Waybar** (26 px, sem sombra, só a linha de 1 px embaixo): áreas de
+  trabalho numeradas à esquerda (a atual clara e sublinhada, as vazias apagadas), dia e hora no centro,
+  bandeja e sistema à direita.
+- **Dock embaixo**, sólida e reta, com os apps fixados e as janelas abertas e minimizadas; some quando uma
+  janela encosta nela. Clicar no ícone de um app aberto minimiza ou traz de volta.
+- `Super+1…5` troca de área de trabalho, `Super+Shift+1…5` leva a janela; moldura reta de 1 px.
+
+![GNOME no estilo Omarchy](docs/img/preview-gnome-omarchy.png)
+
+| Data e hora: notificações + calendário | Aplicativos |
+|---|---|
+| ![Calendário no estilo Omarchy](docs/img/preview-gnome-omarchy-calendario.png) | ![Aplicativos no estilo Omarchy](docs/img/preview-gnome-omarchy-apps.png) |
+
+No **Linux Mint** ele já é o padrão. No Debian 13 com GNOME (ou Cinnamon), instalação completa:
+
+```bash
+./b1n-dark-installer --full --estilo omarchy
+```
+
+Só o tema, num sistema já instalado:
+
+```bash
+./scripts/install.sh --estilo omarchy
+```
+
+A escolha fica guardada: as próximas execuções mantêm o estilo. Para voltar ao b1n (Equilux, Iosevka,
+barra suspensa): `./scripts/install.sh --estilo b1n`. Cada parte ainda pode ser trocada sozinha com
+`--cores`, `--mono`, `--ui-font` e `--layout`.
+
+---
+
 ## Zorin OS 18 (Core ou Pro)
 
 O mesmo visual do GNOME funciona no **Zorin OS 18** (testado para o 18.2, baseado no Ubuntu 24.04 com

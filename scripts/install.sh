@@ -8,8 +8,9 @@
 #   --with-apps     antes do tema, roda scripts/setup-apps.sh (atualização do
 #                   sistema, Flatpak + Flathub, aplicativos e tela de login)
 #   --estilo E      b1n (padrão) ou omarchy (padrão no Linux Mint: paleta
-#                   Europa, JetBrainsMono Nerd Font em tudo e, no Cinnamon,
-#                   barra fina no topo como a Waybar + dock embaixo).
+#                   Europa, JetBrainsMono Nerd Font em tudo, barra reta no
+#                   topo como a Waybar + dock sólida embaixo, no GNOME e no
+#                   Cinnamon).
 #                   Define os padrões de --cores, --mono, --ui-font e
 #                   --layout. Fica guardada.
 #   --layout MODO   mac (padrão: barra fina no topo + dock embaixo)
@@ -73,7 +74,7 @@ GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,58p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,59p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -110,6 +111,8 @@ if [[ -n "${ESTILO_OPT:-}" ]]; then
     [[ $ESTILO_OPT == b1n || $ESTILO_OPT == omarchy ]] || die "--estilo aceita b1n ou omarchy."
     export B1N_ESTILO="$ESTILO_OPT"
     rm -f "$B1N_STATE_DIR/cores" "$B1N_STATE_DIR/mono-font" "$B1N_STATE_DIR/ui-font"
+    # common.sh já calculou cores e fonte com o estilo anterior: refaz
+    unset B1N_MONO B1N_CORES
 fi
 b1n_estilo_save
 [[ -z "${MONO_OPT:-}" || $MONO_OPT == iosevka || $MONO_OPT == jetbrains || $MONO_OPT == sistema ]] \

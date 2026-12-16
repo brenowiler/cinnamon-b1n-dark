@@ -22,6 +22,11 @@
 # da barra como no Omarchy; Super+N vai para a área N e Super+Shift+N leva a
 # janela para ela.
 #
+# Estilo Omarchy (install.sh --estilo omarchy): a barra fica colada no topo,
+# reta e fina como a Waybar, as áreas só nos números (a atual sublinhada) e a
+# dock sólida, sem vidro (gnome/estilo-omarchy.css, somado à folha da
+# extensão b1n-dark).
+#
 # Layout: dock (Dash to Dock) embaixo, translúcida, quadrada, ícones juntos,
 # que se esconde quando uma janela encosta; ícones de bandeja (AppIndicator).
 #
@@ -64,7 +69,7 @@ while [[ $# -gt 0 ]]; do
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
         --no-sefaz)     DO_SEFAZ=0 ;;
-        -h|--help)      sed -n '3,46p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,51p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -198,6 +203,8 @@ install_assets() {
     cp -f "$WALL_SRC"/*.jpg "$WALL_DIR/"
     rm -rf "$EXT_DIR"; mkdir -p "$EXT_DIR"
     cp -f "$EXT_SRC"/* "$EXT_DIR/"
+    # estilo Omarchy: barra reta colada no topo (Waybar) e dock sólida
+    [[ "$(b1n_estilo)" != omarchy ]] || cat "$ROOT/gnome/estilo-omarchy.css" >> "$EXT_DIR/stylesheet.css"
     # fonte mono e paleta escolhidas no install.sh (--mono, --cores)
     b1n_mono_sed "$EXT_DIR"; b1n_palette_sed "$EXT_DIR"
     if [[ ! -f "$HOME/.themes/$B1N_THEME_NAME/gnome-shell/gnome-shell.css" ]]; then

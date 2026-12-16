@@ -27,6 +27,9 @@
 #   --contas LISTA     empresas do Microsoft 365 (padrão: Teknisa,Sodexo)
 #   --sem-webapps      pula a fase 2
 #   --no-upgrade       não roda apt full-upgrade
+#   --estilo ESTILO    b1n (padrão) ou omarchy (padrão no Linux Mint): cores
+#                      Europa, JetBrainsMono Nerd Font em tudo, barra reta no
+#                      topo como a Waybar e dock embaixo (GNOME e Cinnamon)
 #   --layout MODO      mac (padrão), omarchy (Cinnamon: topo + dock) ou keep
 #   --icons TEMA       elementary-grey (padrão: formato livre, pastas cinza),
 #                      papirus-grey, colloid-grey, papirus, kora, kora-grey,
@@ -41,7 +44,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 ROOT="$B1N_PROJECT_ROOT"
 B1N_ARGS=("$@")
-DO_APPS=1 DO_WEB=1 WITH="" CONTAS="" SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=elementary-grey YES=0 FORCE=0
+DO_APPS=1 DO_WEB=1 WITH="" CONTAS="" SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=elementary-grey YES=0 FORCE=0 ESTILO=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -51,6 +54,7 @@ while [[ $# -gt 0 ]]; do
         --contas)     CONTAS="${2:?informe a lista}"; shift ;;
         --sem-webapps) DO_WEB=0 ;;
         --no-upgrade) NO_UPGRADE=1 ;;
+        --estilo)     ESTILO="${2:?informe b1n ou omarchy}"; shift ;;
         --layout)     LAYOUT="${2:?informe mac, omarchy ou keep}"; shift ;;
         --icons)      ICONS="${2:?informe o tema}"; shift ;;
         --yes|-y)     YES=1 ;;
@@ -61,6 +65,9 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 [[ $EUID -ne 0 ]] || die "Execute como seu usuário (sem sudo): a senha é pedida uma vez, no início."
+[[ -z "$ESTILO" || $ESTILO == b1n || $ESTILO == omarchy ]] || die "--estilo aceita b1n ou omarchy."
+# vale para todas as fases (a tela de login, na fase 1, já usa a fonte do estilo)
+[[ -z "$ESTILO" ]] || export B1N_ESTILO="$ESTILO"
 
 b1n_log_start full-install "${B1N_ARGS[@]}"
 
@@ -200,7 +207,7 @@ plan() {
     if [[ "$(b1n_desktop)" == cinnamon ]]; then
         echo "  3. Tema: GTK, fontes, ícones ($ICONS), Qt, Cinnamon (moldura reta do Muffin, painel, terminal)"
     else
-        echo "  3. Tema: GTK, fontes, ícones ($ICONS), Qt, GNOME Shell, layout $LAYOUT"
+        echo "  3. Tema: GTK, fontes, ícones ($ICONS), Qt, GNOME Shell, layout $LAYOUT${ESTILO:+, estilo $ESTILO}"
     fi
     echo "  4. Perfis: Firefox, Chrome, VS Code, Flameshot, Wireshark, DBeaver"
     echo "  5. Conferência"
@@ -235,7 +242,7 @@ if [[ $DO_APPS -eq 1 ]]; then
     hash -r   # comandos recém-instalados (gnome-extensions, flatpak…)
 fi
 [[ $DO_WEB -eq 1 ]] && phase 2 "Apps web" bash "$ROOT/scripts/webapps.sh" "${web_args[@]}"
-phase 3 "Tema" bash "$ROOT/scripts/install.sh" --no-root --no-profiles --layout "$LAYOUT" --icons "$ICONS"
+phase 3 "Tema" bash "$ROOT/scripts/install.sh" --no-root --no-profiles --layout "$LAYOUT" --icons "$ICONS" ${ESTILO:+--estilo "$ESTILO"}
 phase 4 "Perfis dos apps" bash "$ROOT/scripts/apply-app-profiles.sh"
 phase 5 "Conferência" bash "$ROOT/scripts/verify.sh"
 
