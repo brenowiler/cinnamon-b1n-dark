@@ -15,7 +15,7 @@
 #   Fase 5  Conferência       verify.sh: cada item com OK / AVISO / FALHA
 #
 # Por padrão entram as versões que seguem o tema e a moldura do sistema
-# (Dissent, Spot e apps web); as versões Electron entram com --with.
+# (Spot e apps web); as versões Electron entram com --with.
 #
 # Uma fase que falha não impede as seguintes (exceto a 0). No fim aparece o
 # resumo por fase e o caminho do log com toda a saída.

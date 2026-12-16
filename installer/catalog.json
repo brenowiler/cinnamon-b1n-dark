@@ -238,30 +238,13 @@
       "removable": true
     },
     {
-      "id": "dissent",
-      "kind": "root",
-      "category": "internet",
-      "name": "Dissent",
-      "monogram": "Ds",
-      "summary": "Discord em GTK4, com o tema do sistema",
-      "description": "Cliente do Discord em GTK4/libadwaita (antigo gtkcord4), pelo Flathub: segue o tema b1n inteiro, com a moldura reta, as cores e as fontes do sistema. Cliente não oficial e sem chamadas de voz ou vídeo; para isso, use o Discord oficial (opcional) ou o navegador.",
-      "method": "Flathub",
-      "check": {
-        "flatpak": "so.libdb.dissent"
-      },
-      "requires": [
-        "flatpak"
-      ],
-      "removable": true
-    },
-    {
       "id": "discord",
       "kind": "root",
       "category": "internet",
       "name": "Discord",
       "monogram": "Dc",
       "summary": "Voz, vídeo e chat",
-      "description": "Versão do Flathub, que se atualiza sozinha (o .deb oficial não tem repositório). Versão Electron: desenha a própria barra de título (cantos e botões próprios). Opcional: o padrão é o Dissent.",
+      "description": "Versão do Flathub, que se atualiza sozinha (o .deb oficial não tem repositório). Versão Electron: desenha a própria barra de título (cantos e botões próprios). Opcional: o padrão é o app web Discord, com a moldura do sistema.",
       "method": "Flathub",
       "check": {
         "flatpak": "com.discordapp.Discord"
@@ -289,23 +272,6 @@
       ],
       "removable": true,
       "optional": true
-    },
-    {
-      "id": "whatsie",
-      "kind": "root",
-      "category": "internet",
-      "name": "Whatsie",
-      "monogram": "Ws",
-      "summary": "Cliente desktop para o WhatsApp Web",
-      "description": "Distribuição oficial do projeto no Flathub.",
-      "method": "Flathub",
-      "check": {
-        "flatpak": "com.ktechpit.whatsie"
-      },
-      "requires": [
-        "flatpak"
-      ],
-      "removable": true
     },
     {
       "id": "telegram",

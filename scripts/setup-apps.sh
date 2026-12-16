@@ -15,8 +15,7 @@
 #        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io),
 #                              claude-desktop (Anthropic)
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
-#        Flathub               Dissent (Discord em GTK4), Spot (Spotify em GTK4),
-#                              Whatsie, Telegram, OBS Studio
+#        Flathub               Spot (Spotify em GTK4), Telegram, OBS Studio
 #      Versões nativas são o padrão: seguem o tema e a moldura do sistema. As
 #      versões Electron (discord, spotify, teams, chatgpt, claude), que
 #      desenham a própria barra, só entram com --with ou --only. ChatGPT,
@@ -39,7 +38,7 @@
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
-#         dbeaver hoptodesk dissent whatsie spot telegram obs browsers login power
+#         dbeaver hoptodesk spot telegram obs browsers login power
 #         opcionais (Electron): discord teams spotify chatgpt claude
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
@@ -52,7 +51,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk dissent discord teams whatsie spot spotify telegram obs chatgpt claude browsers login power)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spot spotify telegram obs chatgpt claude browsers login power)
 # Versões Electron: desenham a própria barra de título (cantos e botões
 # próprios). Ficam fora da instalação padrão; entram com --with ou --only.
 OPTIONAL_STEPS=" discord teams spotify chatgpt claude "
@@ -401,14 +400,10 @@ step_hoptodesk() {
     fi
 }
 
-# Dissent (antigo gtkcord4): cliente do Discord em GTK4/libadwaita, segue o
-# tema inteiro. Não oficial e sem chamadas de voz/vídeo.
-step_dissent() { flatpak_app so.libdb.dissent; }
 # Spot: cliente do Spotify em GTK4/libadwaita (exige conta Premium).
 step_spot()    { flatpak_app dev.alextren.Spot; }
 step_discord() { flatpak_app com.discordapp.Discord; }
 step_teams()   { flatpak_app com.github.IsmaelMartinez.teams_for_linux; }
-step_whatsie() { flatpak_app com.ktechpit.whatsie; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
 # Telegram: o binário oficial (tarball em ~/.local/share/TelegramDesktop) ou o
@@ -707,6 +702,8 @@ remove_app() {
             if have flatpak && flatpak info --system com.hoptodesk.HopToDesk >/dev/null 2>&1; then
                 flatpak uninstall --system -y --noninteractive com.hoptodesk.HopToDesk
             fi ;;
+        # dissent e whatsie saíram da instalação (Discord e WhatsApp são apps
+        # web); a remoção fica para quem os instalou numa versão anterior
         dissent)   flatpak uninstall --system -y --noninteractive so.libdb.dissent ;;
         spot)      flatpak uninstall --system -y --noninteractive dev.alextren.Spot ;;
         discord)   flatpak uninstall --system -y --noninteractive com.discordapp.Discord ;;

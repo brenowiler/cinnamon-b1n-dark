@@ -553,7 +553,6 @@ b1n_flatpak_override_args() {
 # shellcheck disable=SC2034  # usado por install.sh e uninstall.sh
 B1N_FLATPAK_X11_APPS=(
     "com.github.IsmaelMartinez.teams_for_linux|XDG_SESSION_TYPE=x11"
-    "com.ktechpit.whatsie|QT_QPA_PLATFORM=xcb"
 )
 
 # Verifica sistema Debian (ou derivado); só avisa se não for.
