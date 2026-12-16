@@ -37,12 +37,14 @@
 #   --remove LISTA       remove estes aplicativos (vírgula) em vez de instalar
 #   --list               lista as etapas disponíveis
 #
-# Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
+# Etapas: system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk telegram obs obsoletos browsers login power
 #         opcionais (Electron): discord teams spotify chatgpt claude
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
 #         power (tampa fechada não suspende: systemd-logind) ·
+#         documentos (fontes da Microsoft e do Google para PDFs e
+#         documentos do Office; no Debian liga a seção contrib) ·
 #         obsoletos (remove o Dissent, o Whatsie e o Spot, que saíram da
 #         instalação; --skip obsoletos mantém)
 #
@@ -53,7 +55,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power)
+ALL_STEPS=(system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power)
 # Versões Electron: desenham a própria barra de título (cantos e botões
 # próprios). Ficam fora da instalação padrão; entram com --with ou --only.
 OPTIONAL_STEPS=" discord teams spotify chatgpt claude "
@@ -247,8 +249,29 @@ step_system() {
     fi
 }
 
-# Versões anteriores habilitavam a seção contrib do Debian para a IBM Plex
-# (o original ficou em ARQUIVO.b1n-orig). --remove contrib devolve o original.
+# Seção contrib do Debian (onde fica o ttf-mscorefonts-installer). O original
+# de cada arquivo fica em ARQUIVO.b1n-orig; --remove contrib devolve o original.
+contrib_enable() {
+    local f changed=0
+    for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
+        [[ -f "$f" ]] || continue
+        if [[ "$f" == *.sources ]]; then
+            # deb822: "Components: main ..." dos repositórios do Debian
+            grep -qE '^URIs:.*(debian\.org|debian-security)' "$f" || continue
+            grep -qE '^Components:.*\bmain\b' "$f" || continue
+            ! grep -qE '^Components:.*\bcontrib\b' "$f" || continue
+            [[ -f "$f.b1n-orig" ]] || cp -a "$f" "$f.b1n-orig"
+            sed -i -E '/^Components:/{/\bcontrib\b/!s/\bmain\b/main contrib/}' "$f"
+        else
+            grep -qE '^deb(-src)?\s.*(debian\.org|debian-security)\S*\s+\S+\s+.*\bmain\b' "$f" || continue
+            ! grep -qE '^deb\s.*(debian\.org|debian-security).*\bcontrib\b' "$f" || continue
+            [[ -f "$f.b1n-orig" ]] || cp -a "$f" "$f.b1n-orig"
+            sed -i -E '/^deb(-src)?\s.*(debian\.org|debian-security)/{/\bcontrib\b/!s/\bmain\b/main contrib/}' "$f"
+        fi
+        changed=1; ok "contrib ligada em $f"
+    done
+    [[ $changed -eq 0 ]] || apt_update
+}
 contrib_restore() {
     local f
     for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources; do
@@ -295,6 +318,37 @@ step_base() {
     fi
     fc-cache -f >/dev/null 2>&1 || true
     ok "pacotes base, fontes, $what, GNOME Terminal e qt5ct/qt6ct"
+}
+
+# Fontes para documentos: PDFs e arquivos do Office aparecem com as fontes
+# certas (ou com substitutas de mesma métrica, que não mudam a paginação).
+#   Microsoft: Arial, Times New Roman, Courier New, Verdana, Georgia, Trebuchet,
+#              Tahoma (ttf-mscorefonts-installer; baixa do site original e
+#              aceita a licença da Microsoft)
+#   substitutas: Liberation (Arial/Times/Courier), Carlito (Calibri),
+#              Caladea (Cambria)
+#   Google:    Noto, Roboto, Open Sans, Lato, Montserrat
+step_documentos() {
+    apt_updated || apt_update
+    if [[ "$(b1n_distro)" == debian ]] && ! pkg_available ttf-mscorefonts-installer; then
+        contrib_enable
+    fi
+    apt_install_available fonts-liberation2 fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea \
+        fonts-noto-core fonts-noto-mono fonts-noto-color-emoji fonts-roboto fonts-open-sans fonts-lato fonts-montserrat
+    local ms=""
+    if pkg_available ttf-mscorefonts-installer; then
+        echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | debconf-set-selections
+        if apt-get install -y --no-install-recommends ttf-mscorefonts-installer \
+           && fc-list : family 2>/dev/null | grep -qi '^Arial'; then
+            ms="Microsoft (Arial, Times New Roman, Verdana…) · "
+        else
+            warn "fontes da Microsoft não baixadas (site fora do ar?): rode de novo depois com --only documentos"
+        fi
+    else
+        warn "ttf-mscorefonts-installer indisponível: ficam as substitutas de mesma métrica (Liberation)"
+    fi
+    fc-cache -f >/dev/null 2>&1 || true
+    ok "${ms}Liberation, Carlito (Calibri), Caladea (Cambria), Noto, Roboto, Open Sans, Lato e Montserrat"
 }
 
 step_cli() {
@@ -736,6 +790,7 @@ remove_app() {
         power)     power_restore ;;
         input)     input_restore ;;
         contrib)   contrib_restore ;;
+        documentos) apt-get remove -y ttf-mscorefonts-installer ;;   # as outras são usadas por outros apps
         *) warn "não é um aplicativo removível: $app"; return 1 ;;
     esac
 }

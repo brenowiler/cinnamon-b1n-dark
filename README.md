@@ -499,7 +499,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove telegram,obs
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power`. A etapa `obsoletos` remove o Dissent, o Whatsie e o Spot, se uma versão anterior os instalou (o Discord e o WhatsApp agora são apps web).
+Etapas: `system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power`. A etapa `obsoletos` remove o Dissent, o Whatsie e o Spot, se uma versão anterior os instalou (o Discord e o WhatsApp agora são apps web). A etapa `documentos` instala as fontes que PDFs e arquivos do Office costumam usar (veja a tabela abaixo).
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -782,6 +782,9 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | ChatGPT *(opcional)* | `.deb` oficial da OpenAI | registra o repositório da OpenAI e passa a atualizar pelo `apt`. amd64/arm64 |
 | Claude *(opcional)* | repositório APT oficial da Anthropic | chave verificada pela impressão digital antes de ser gravada. amd64/arm64 |
 | git, curl, wget, gh, whois | APT (etapa `cli`) | ferramentas de linha de comando |
+| Fontes da Microsoft: Arial, Times New Roman, Courier New, Verdana, Georgia, Trebuchet MS, Comic Sans, Impact, Andale Mono | APT (`ttf-mscorefonts-installer`, etapa `documentos`) | no Debian liga a seção `contrib` e aceita a licença da Microsoft. O pacote baixa as fontes do SourceForge |
+| Carlito, Caladea e Liberation | APT (etapa `documentos`) | métricas idênticas às da Calibri, Cambria, Arial, Times e Courier: o texto ocupa o mesmo espaço no PDF |
+| Fontes do Google: Noto (com emoji), Roboto, Open Sans, Lato, Montserrat | APT (etapa `documentos`) | as mais comuns em PDFs gerados pela web e pelo Google Docs |
 
 ## Requisitos
 
