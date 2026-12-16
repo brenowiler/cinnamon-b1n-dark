@@ -20,7 +20,7 @@
 #      Versões nativas são o padrão: seguem o tema e a moldura do sistema. As
 #      versões Electron (discord, spotify, teams, chatgpt, claude), que
 #      desenham a própria barra, só entram com --with ou --only. ChatGPT,
-#      Claude, Discord, Outlook e Teams viram apps web (scripts/webapps.sh, sem root).
+#      Claude, Discord, WhatsApp, Outlook e Teams viram apps web (scripts/webapps.sh, sem root).
 #   4. Navegadores: Firefox e Chrome seguem o tema do sistema (políticas)
 #   5. Tela de login: GDM (GNOME) ou LightDM (Cinnamon) escura, com as fontes b1n
 #   6. Energia: fechar a tampa do notebook não suspende nem desliga a tela

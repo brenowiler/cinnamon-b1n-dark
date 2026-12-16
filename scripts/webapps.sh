@@ -5,6 +5,7 @@
 #   ChatGPT                    chatgpt.com
 #   Claude                     claude.ai
 #   Discord                    discord.com/app
+#   WhatsApp <nome>            web.whatsapp.com          (um por número)
 #   Outlook <empresa>          outlook.office.com/mail   (uma por conta 365)
 #   Teams <empresa>            teams.cloud.microsoft     (uma por conta 365)
 #
@@ -23,11 +24,14 @@
 #   --contas LISTA   empresas do Microsoft 365 (vírgula; padrão: Teknisa,Sodexo)
 #   --sem-ia         não cria ChatGPT e Claude
 #   --sem-discord    não cria o Discord
+#   --whatsapp LISTA números do WhatsApp (vírgula; padrão: Pessoal,Teknisa)
+#   --sem-whatsapp   não cria o WhatsApp
 #   --sem-365        não cria Outlook e Teams
 #   --remove         remove os atalhos e ícones (mantém logins e dados)
 #   --purge          remove também as pastas de dados (sai das contas)
 #   --list           lista os apps web instalados
-# Variável: B1N_CONTAS_365 (mesmo formato de --contas)
+# Variáveis: B1N_CONTAS_365 (mesmo formato de --contas)
+#            B1N_WHATSAPP (mesmo formato de --whatsapp)
 # ==========================================================================
 set -euo pipefail
 
@@ -40,6 +44,7 @@ WEB_DIR="$DATA/b1n-dark/webapps"
 ICON_DIR="$WEB_DIR/icons"
 PREFIX="b1n-webapp-"
 CONTAS="${B1N_CONTAS_365:-Teknisa,Sodexo}"
+WHATS="${B1N_WHATSAPP:-Pessoal,Teknisa}"
 IA=1 DISCORD=1 M365=1 MODE=install
 
 B1N_ARGS=("$@")
@@ -48,11 +53,13 @@ while [[ $# -gt 0 ]]; do
         --contas)  CONTAS="${2?informe a lista}"; shift ;;
         --sem-ia)  IA=0 ;;
         --sem-discord) DISCORD=0 ;;
+        --whatsapp)    WHATS="${2?informe a lista}"; shift ;;
+        --sem-whatsapp) WHATS="" ;;
         --sem-365) M365=0 ;;
         --remove)  MODE=remove ;;
         --purge)   MODE=purge ;;
         --list)    MODE=list ;;
-        -h|--help) sed -n '3,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '3,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1 (veja --help)" ;;
     esac
     shift
@@ -217,13 +224,24 @@ if [[ $DISCORD -eq 1 ]]; then
         discord com.discordapp.Discord
     n=$((n + 1))
 fi
+# nome → identificador (sem acento, minúsculas, hífens)
+slugify() { python3 -c 'import re, sys, unicodedata as u
+t = u.normalize("NFKD", sys.argv[1]).encode("ascii", "ignore").decode().lower()
+print(re.sub(r"[^a-z0-9]+", "-", t).strip("-"))' "$1"; }
+# WhatsApp: um app por número, cada um com o próprio login (QR code) e a
+# inicial do nome no canto do ícone
+IFS=',' read -r -a LISTA_W <<<"$WHATS"
+for nome in "${LISTA_W[@]}"; do
+    nome="$(echo "$nome" | xargs)"; [[ -n "$nome" ]] || continue
+    webapp "whatsapp-$(slugify "$nome")" "WhatsApp $nome" "https://web.whatsapp.com/" \
+        "Network;Chat;InstantMessaging;" Wa "${nome:0:1}" whatsapp whatsapp-desktop com.ktechpit.whatsie
+    n=$((n + 1))
+done
 if [[ $M365 -eq 1 ]]; then
     IFS=',' read -r -a LISTA <<<"$CONTAS"
     for conta in "${LISTA[@]}"; do
         conta="$(echo "$conta" | xargs)"; [[ -n "$conta" ]] || continue
-        s="$(python3 -c 'import re, sys, unicodedata as u
-t = u.normalize("NFKD", sys.argv[1]).encode("ascii", "ignore").decode().lower()
-print(re.sub(r"[^a-z0-9]+", "-", t).strip("-"))' "$conta")"
+        s="$(slugify "$conta")"
         webapp "outlook-$s" "Outlook $conta" "https://outlook.office.com/mail/" \
             "Network;Office;Email;" Ol "${conta:0:1}" ms-outlook outlook solstice-microsoft-outlook
         webapp "teams-$s" "Teams $conta" "https://teams.cloud.microsoft/" \

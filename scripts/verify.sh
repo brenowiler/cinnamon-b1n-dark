@@ -348,7 +348,7 @@ for f in "${XDG_DATA_HOME:-$HOME/.local/share}"/applications/b1n-webapp-*.deskto
     [[ -x "$ex" ]] || bad=1
 done
 if [[ ${#web[@]} -eq 0 ]]; then
-    r_warn "Apps web" "nenhum · scripts/webapps.sh (ChatGPT, Claude, Discord, Outlook e Teams)"
+    r_warn "Apps web" "nenhum · scripts/webapps.sh (ChatGPT, Claude, Discord, WhatsApp, Outlook e Teams)"
 elif [[ $bad -eq 1 ]]; then
     r_warn "Apps web" "o navegador dos atalhos sumiu · rode scripts/webapps.sh de novo"
 else

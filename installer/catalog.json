@@ -227,7 +227,7 @@
       "name": "Apps web",
       "monogram": "Wa",
       "summary": "ChatGPT, Claude, Outlook e Teams de cada empresa",
-      "description": "Apps web no Chrome, cada um em janela própria com a moldura reta do sistema: ChatGPT, Claude, Discord e o Outlook e o Teams de cada empresa do Microsoft 365 (Teknisa e Sodexo; outras com scripts/webapps.sh --contas). Cada app tem a própria pasta de dados, então as contas não se misturam e o painel mostra o ícone certo, com a inicial da empresa. Remover tira os atalhos e mantém os logins.",
+      "description": "Apps web no Chrome, cada um em janela própria com a moldura reta do sistema: ChatGPT, Claude, Discord, WhatsApp (Pessoal e Teknisa; outros com scripts/webapps.sh --whatsapp) e o Outlook e o Teams de cada empresa do Microsoft 365 (Teknisa e Sodexo; outras com scripts/webapps.sh --contas). Cada app tem a própria pasta de dados, então as contas não se misturam e o painel mostra o ícone certo, com a inicial da empresa. Remover tira os atalhos e mantém os logins.",
       "method": "Chrome (--app)",
       "check": {
         "file": "~/.local/share/applications/b1n-webapp-chatgpt.desktop"
