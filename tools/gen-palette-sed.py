@@ -44,6 +44,34 @@ EQUILUX_RGBA = {
     "rgba(44, 44, 48,": "rgba(66, 66, 66,",
 }
 
+# Europa (o tema do Omarchy, github.com/donnes/omarchy-europa-theme): as
+# superfícies quase pretas do Europa (#1c1c1e, barras em #161618), divisórias
+# sutis, seleção em cinza neutro e o texto branco-gelo e os estados pastel,
+# que já são os da paleta base. Usado no estilo Omarchy (install.sh --estilo
+# omarchy).
+EUROPA = {
+    # superfícies: janela = background, barras = dark_background, botões = lighter_background
+    "#2a2a2d": "#1c1c1e", "#313134": "#161618", "#242427": "#19191b",
+    "#38383c": "#2a2a2d", "#3f3f43": "#313134",
+    "#3a3a3e": "#2c2c30", "#444449": "#36363b", "#2f2f33": "#212125", "#363639": "#28282b",
+    "#3f3f44": "#313136", "#2e2e31": "#202023", "#3d3d42": "#2f2f34", "#3a3a3f": "#2c2c31",
+    "#2e2e32": "#202024", "#4b4b52": "#3d3d44", "#45474d": "#37393f", "#444448": "#36363a",
+    "#222225": "#141417", "#1f1f22": "#111114", "#1c1c1e": "#111112",
+    # bordas: divisórias no branco-gelo a ~8% (como as do Europa), controles em "selection"
+    "#3b3b3f": "#2c2d30", "#4b4b50": "#3d3f43", "#48484d": "#3a3c40", "#4a4a4f": "#3c3e42",
+    "#56565c": "#4a4c52", "#4f4f55": "#43454b", "#5a5a60": "#4e5056", "#626268": "#5e6068",
+    # texto desabilitado
+    "#74747b": "#6b6e75",
+    # destaque: cinza neutro (o "muted" do Europa) no lugar do azul; links no azul pastel
+    "#4a8eff": "#5e6068", "#5c9aff": "#6b6e75", "#3b7cec": "#52545b", "#3f73cc": "#4a4c52",
+    "#6fa5ff": "#93b6f2", "#a48cf0": "#cba6f7",
+}
+EUROPA_RGBA = {
+    "rgba(74, 142, 255,": "rgba(225, 235, 247,",   # foco e brilho: branco-gelo, como a borda do Omarchy
+    "rgba(42, 42, 45,": "rgba(28, 28, 30,",
+    "rgba(44, 44, 48,": "rgba(22, 22, 24,",
+}
+
 def gen(name, hexmap, rgbamap):
     lines = [f"# gerado por tools/gen-palette-sed.py — variação {name}"]
     pairs = []
@@ -66,3 +94,4 @@ def gen(name, hexmap, rgbamap):
     print(out)
 
 gen("equilux", EQUILUX, EQUILUX_RGBA)
+gen("europa", EUROPA, EUROPA_RGBA)

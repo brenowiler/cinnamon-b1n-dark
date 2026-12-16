@@ -67,6 +67,22 @@ b1n_button_layout() {
     else printf 'appmenu:minimize,maximize,close'; fi
 }
 
+# --------------------------------------------------------------- estilo ---
+# Estilo geral (define os padrões de cores, fontes e painel):
+#   b1n      (padrão) paleta Equilux, Iosevka, painel único embaixo
+#   omarchy  (padrão no Linux Mint) o visual do Omarchy: paleta Europa,
+#            JetBrainsMono Nerd Font em tudo e, no Cinnamon, barra fina no
+#            topo (como a Waybar) com a dock embaixo
+# Escolha: install.sh --estilo b1n|omarchy (ou B1N_ESTILO=...). Fica guardada.
+# --cores, --mono, --ui-font e --layout explícitos continuam valendo.
+b1n_estilo() {
+    local c="${B1N_ESTILO:-}"
+    [[ -n "$c" || ! -r "$B1N_STATE_DIR/estilo" ]] || c="$(head -n1 "$B1N_STATE_DIR/estilo")"
+    case "$c" in b1n|omarchy) ;; *) if b1n_is_mint; then c=omarchy; else c=b1n; fi ;; esac
+    printf '%s' "$c"
+}
+b1n_estilo_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$(b1n_estilo)" > "$B1N_STATE_DIR/estilo"; }
+
 # --------------------------------------------------------------- fontes ---
 # Fontes do próprio sistema (modo "sistema", padrão no Zorin OS): a fonte da
 # interface e a monoespaçada que a distribuição configurou no GSettings. Vale
@@ -111,7 +127,10 @@ B1N_MONO_JETBRAINS="JetBrainsMono Nerd Font"   # nome usado nos arquivos do repo
 b1n_mono_choice() {
     local c="${B1N_MONO:-}"
     [[ -n "$c" || ! -r "$B1N_STATE_DIR/mono-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/mono-font")"
-    case "$c" in jetbrains|iosevka|sistema) ;; *) if b1n_is_zorin; then c=sistema; else c=iosevka; fi ;; esac
+    case "$c" in jetbrains|iosevka|sistema) ;; *)
+        if [[ "$(b1n_estilo)" == omarchy ]]; then c=jetbrains
+        elif b1n_is_zorin; then c=sistema; else c=iosevka; fi ;;
+    esac
     printf '%s' "$c"
 }
 # O Debian não empacota as Nerd Fonts: vêm da release oficial no GitHub,
@@ -149,12 +168,14 @@ b1n_mono_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$B1N_MONO" > "$B1N
 # Paleta: os arquivos do repositório trazem a base "azul" (grafite médio,
 # destaque azul). A variação "equilux" (padrão) troca, nas cópias instaladas,
 # para o cinza neutro do tema Equilux, com contraste baixo e seleção em cinza.
-# Escolha: install.sh --cores equilux|azul (ou B1N_CORES=...). Fica guardada.
-b1n_cores_setup() { # [equilux|azul]
+# A variação "europa" (padrão no estilo omarchy) usa as superfícies quase
+# pretas e o destaque branco-gelo do tema Europa do Omarchy.
+# Escolha: install.sh --cores equilux|azul|europa (ou B1N_CORES=...). Fica guardada.
+b1n_cores_setup() { # [equilux|azul|europa]
     [[ -z "${1:-}" ]] || B1N_CORES="$1"
     local c="${B1N_CORES:-}"
     [[ -n "$c" || ! -r "$B1N_STATE_DIR/cores" ]] || c="$(head -n1 "$B1N_STATE_DIR/cores")"
-    case "$c" in equilux|azul) ;; *) c=equilux ;; esac
+    case "$c" in equilux|azul|europa) ;; *) if [[ "$(b1n_estilo)" == omarchy ]]; then c=europa; else c=equilux; fi ;; esac
     B1N_CORES="$c"
     B1N_PALETTE_SED="$B1N_PROJECT_ROOT/configs/palettes/$c.sed"
     [[ -f "$B1N_PALETTE_SED" ]] || B1N_PALETTE_SED=""
@@ -231,7 +252,10 @@ B1N_PLEX_FONT="IBM Plex Sans"
 b1n_ui_choice() {
     local c="${B1N_UI:-}"
     [[ -n "$c" || ! -r "$B1N_STATE_DIR/ui-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/ui-font")"
-    case "$c" in aile|plex|mono|sans|sistema) ;; *) if b1n_is_zorin; then c=sistema; else c=aile; fi ;; esac
+    case "$c" in aile|plex|mono|sans|sistema) ;; *)
+        if [[ "$(b1n_estilo)" == omarchy ]]; then c=mono
+        elif b1n_is_zorin; then c=sistema; else c=aile; fi ;;
+    esac
     printf '%s' "$c"
 }
 b1n_ui_save() { mkdir -p "$B1N_STATE_DIR" && printf '%s\n' "$(b1n_ui_choice)" > "$B1N_STATE_DIR/ui-font"; }

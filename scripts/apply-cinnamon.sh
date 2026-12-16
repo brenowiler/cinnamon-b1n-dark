@@ -7,6 +7,11 @@
 #   apply-cinnamon.sh --restore       volta tudo ao estado anterior
 #   apply-cinnamon.sh --keep-power    não mexe na energia (suspensão, tela)
 #   apply-cinnamon.sh --no-wallpaper  não troca o papel de parede
+#   apply-cinnamon.sh --layout omarchy  barra fina no topo (Waybar) + dock
+#                                     embaixo; mac: um painel embaixo com os
+#                                     apps no centro; keep: não mexe no painel.
+#                                     Padrão: omarchy no estilo Omarchy (Mint),
+#                                     senão mac.
 #
 # Janelas iguais em qualquer app: no Cinnamon convivem dois tipos de moldura.
 #   • SSD: o Muffin desenha a barra (Qt, Electron, Chrome, Firefox, Nemo e
@@ -48,9 +53,9 @@ while [[ $# -gt 0 ]]; do
         --restore)      ACTION=restore ;;
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
-        --layout)    LAYOUT="${2:?mac ou keep}"; shift ;;   # keep: não mexe na disposição do painel
+        --layout)    LAYOUT="${2:?mac, omarchy ou keep}"; shift ;;   # keep: não mexe na disposição do painel
         --no-layout) LAYOUT=keep ;;
-        -h|--help)      sed -n '3,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,39p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -149,7 +154,11 @@ apply_settings() {
 
     apply_workspaces
     apply_panel_icons
-    [[ "${LAYOUT:-mac}" == keep ]] || apply_panel_layout
+    case "$(panel_layout)" in
+        keep)    ;;
+        omarchy) apply_panel_omarchy ;;
+        *)       apply_panel_layout ;;
+    esac
 
     step "Toque (touchpad)"
     local tp=/org/cinnamon/desktop/peripherals/touchpad
@@ -186,21 +195,38 @@ apply_settings() {
 # (rede, som, bateria) em 16 px: as caixas têm larguras diferentes e o espaço
 # entre os ícones fica desigual. Com os dois em 16 px o passo é o mesmo.
 B1N_PANEL_ICON=16
+# disposição do painel: keep, omarchy ou mac; o "mac" padrão vira "omarchy"
+# quando o estilo escolhido é o do Omarchy (padrão no Linux Mint)
+panel_layout() {
+    case "${LAYOUT:-mac}" in
+        keep|omarchy) printf '%s' "$LAYOUT" ;;
+        *) if [[ "$(b1n_estilo)" == omarchy ]]; then printf omarchy; else printf mac; fi ;;
+    esac
+}
 apply_panel_icons() {
     step "Painel (ícones da direita)"
     local key cur new
     for key in panel-zone-icon-sizes panel-zone-symbolic-icon-sizes; do
         cur="$(dconf read /org/cinnamon/$key 2>/dev/null)"
         [[ -n "$cur" ]] || cur="$(gsettings get org.cinnamon $key 2>/dev/null || true)"
-        new="$(python3 - "$cur" "$B1N_PANEL_ICON" <<'PY'
+        new="$(python3 - "$cur" "$B1N_PANEL_ICON" "$(panel_layout)" <<'PY'
 import ast, json, sys
-raw, size = sys.argv[1].strip(), int(sys.argv[2])
+raw, size, layout = sys.argv[1].strip(), int(sys.argv[2]), sys.argv[3]
 try:
     zones = json.loads(ast.literal_eval(raw)) if raw else []
 except Exception:
     zones = []
 if not zones:
     zones = [{"panelId": 1, "left": 0, "center": 0, "right": size}]
+if layout == "omarchy":
+    # topo fino: ícones de 16 px também no menu; a dock escala pela altura
+    ids = {z.get("panelId") for z in zones}
+    for pid in (1, 2):
+        if pid not in ids:
+            zones.append({"panelId": pid, "left": 0, "center": 0, "right": size})
+    for z in zones:
+        if z.get("panelId") == 1:
+            z["left"] = size
 for z in zones:
     z["right"] = size
 print(json.dumps(zones))
@@ -245,6 +271,120 @@ PY
 )" || { warn "lista de apps (grouped-window-list) não encontrada no painel; disposição mantida"; return 0; }
     dset /org/cinnamon/enabled-applets "$new"
     ok "menu à esquerda · apps no centro · bandeja e relógio à direita"
+}
+
+# Layout "omarchy": barra fina no topo, como a Waybar do Omarchy (menu e áreas
+# numeradas à esquerda, dia e hora no centro, bandeja e sistema à direita) e
+# uma dock embaixo, só com a lista de apps, centralizada e que se esconde
+# quando uma janela encosta nela. Os applets mantêm o número de instância
+# (e as configurações em ~/.config/cinnamon/spices); os que faltam ganham um
+# número novo. Volta com --restore (backup de /org/cinnamon/).
+B1N_TOP_HEIGHT=26
+B1N_DOCK_HEIGHT=40
+apply_panel_omarchy() {
+    step "Painel (estilo Omarchy: barra no topo e dock embaixo)"
+    local cur out
+    cur="$(dconf read /org/cinnamon/enabled-applets 2>/dev/null)"
+    [[ -n "$cur" ]] || cur="$(gsettings get org.cinnamon enabled-applets 2>/dev/null || true)"
+    out="$(python3 - "$cur" <<'PY'
+import ast, sys
+raw = sys.argv[1].strip()
+if raw.startswith("@as"): raw = raw[3:].strip()
+try:
+    items = list(ast.literal_eval(raw)) if raw else []
+except Exception:
+    sys.exit(1)
+DROP = {"separator@cinnamon.org", "spacer@cinnamon.org", "window-list@cinnamon.org",
+        "panel-launchers@cinnamon.org", "show-desktop@cinnamon.org", "cornerbar@cinnamon.org"}
+parsed, used = [], set()
+for i in items:
+    f = i.split(":")
+    if len(f) < 4: continue
+    iid = f[4] if len(f) > 4 and f[4].isdigit() else None
+    if iid: used.add(int(iid))
+    parsed.append({"zone": f[1], "order": int(f[2]) if f[2].isdigit() else 0, "uuid": f[3], "id": iid})
+nxt = max(used | {0}) + 1
+def inst(uuid):
+    global nxt
+    for p in parsed:
+        if p["uuid"] == uuid and not p.get("taken"):
+            p["taken"] = True
+            if p["id"] is None:
+                p["id"] = str(nxt); nxt += 1
+            return p["id"]
+    i = str(nxt); nxt += 1
+    return i
+fixed = {"menu@cinnamon.org", "workspace-switcher@cinnamon.org", "calendar@cinnamon.org",
+         "grouped-window-list@cinnamon.org"}
+menu, ws, cal, gwl = (inst(u) for u in ("menu@cinnamon.org", "workspace-switcher@cinnamon.org",
+                                        "calendar@cinnamon.org", "grouped-window-list@cinnamon.org"))
+zord = {"left": 0, "center": 1, "right": 2}
+rest = sorted((p for p in parsed if p["uuid"] not in fixed | DROP and not p.get("taken")),
+              key=lambda p: (zord.get(p["zone"], 3), p["order"]))
+seen, right = set(), []
+for p in rest:
+    if p["uuid"] in seen: continue
+    seen.add(p["uuid"]); right.append((p["uuid"], inst(p["uuid"])))
+if not right:
+    right = [(u, inst(u)) for u in ("systray@cinnamon.org", "xapp-status@cinnamon.org",
+             "notifications@cinnamon.org", "network@cinnamon.org", "sound@cinnamon.org",
+             "power@cinnamon.org")]
+out = [f"panel1:left:0:menu@cinnamon.org:{menu}",
+       f"panel1:left:1:workspace-switcher@cinnamon.org:{ws}",
+       f"panel1:center:0:calendar@cinnamon.org:{cal}"]
+out += [f"panel1:right:{n}:{u}:{i}" for n, (u, i) in enumerate(right)]
+out.append(f"panel2:center:0:grouped-window-list@cinnamon.org:{gwl}")
+print("[" + ", ".join(repr(x) for x in out) + "]")
+print(menu, ws, cal, gwl)
+PY
+)" || { warn "não consegui ler os applets do painel; disposição mantida"; return 0; }
+    local ids menu ws cal gwl
+    ids="$(tail -n1 <<<"$out")"
+    read -r menu ws cal gwl <<<"$ids"
+    dset /org/cinnamon/panels-enabled "['1:0:top', '2:0:bottom']"
+    dset /org/cinnamon/panels-height "['1:$B1N_TOP_HEIGHT', '2:$B1N_DOCK_HEIGHT']"
+    dset /org/cinnamon/panels-autohide "['1:false', '2:intel']"
+    dset /org/cinnamon/panels-hide-delay "['1:0', '2:0']"
+    dset /org/cinnamon/panels-show-delay "['1:0', '2:0']"
+    dset /org/cinnamon/enabled-applets "$(head -n1 <<<"$out")"
+    # configurações dos applets (lidas ao carregar e acompanhadas ao vivo)
+    spice_set menu@cinnamon.org "$menu" menu-label='""' menu-icon-size=16
+    spice_set workspace-switcher@cinnamon.org "$ws" display-type='"buttons"'
+    spice_set calendar@cinnamon.org "$cal" use-custom-format=true \
+        custom-format='"%a %d  %H:%M"' custom-tooltip-format='"%A, %e de %B de %Y"'
+    spice_set grouped-window-list@cinnamon.org "$gwl" super-num-hotkeys=false \
+        title-display=1 show-all-workspaces=true
+    ok "topo de ${B1N_TOP_HEIGHT} px: menu e áreas 1…n · dia e hora no centro · bandeja à direita"
+    ok "dock de ${B1N_DOCK_HEIGHT} px embaixo, centralizada, se esconde sob janelas"
+}
+
+# spice_set UUID INSTÂNCIA chave=valor-json…  grava no arquivo de configuração
+# do applet. Se ele ainda não existe, nasce do settings-schema.json com
+# __md5__ vazio: o Cinnamon faz a "atualização" e mantém os valores daqui.
+spice_set() {
+    local uuid="$1" id="$2"; shift 2
+    local dir="$CFG/cinnamon/spices/$uuid" schema=""
+    for schema in "$DATA/cinnamon/applets/$uuid/settings-schema.json" \
+                  "/usr/share/cinnamon/applets/$uuid/settings-schema.json"; do
+        [[ -r "$schema" ]] && break
+    done
+    mkdir -p "$dir"
+    python3 - "$dir/$id.json" "$schema" "$@" <<'PY' || warn "configuração de $uuid não gravada"
+import json, os, sys
+path, schema, pairs = sys.argv[1], sys.argv[2], sys.argv[3:]
+if os.path.exists(path):
+    d = json.load(open(path))
+else:
+    d = json.load(open(schema)) if os.path.exists(schema) else {}
+    for k, v in d.items():
+        if isinstance(v, dict) and "default" in v:
+            v["value"] = v["default"]
+    d["__md5__"] = ""
+for kv in pairs:
+    k, v = kv.split("=", 1)
+    d.setdefault(k, {})["value"] = json.loads(v)
+json.dump(d, open(path, "w"), indent=4)
+PY
 }
 
 apply_workspaces() {
@@ -306,6 +446,7 @@ apply_terminal() {
     # fundo: tom das listas (azul) ou o cinza escuro do painel (equilux)
     local tfg tbg; tfg="$(b1n_color '#e1ebf7')"; tbg='#242427'
     [[ "$B1N_CORES" != equilux ]] || tbg='#2d2d2d'
+    [[ "$B1N_CORES" != europa ]] || tbg='#1c1c1e'
     dset "$p/foreground-color" "$(q "$tfg")"
     dset "$p/background-color" "$(q "$tbg")"
     dset "$p/palette" "['#1c1c1e','#fa6d80','#cef058','#ffd330','#93b6f2','#cba6f7','#8fd8d2','#c4cfdc','#5e6068','#ff8d9c','#dcf585','#ffe170','#b3cdf7','#dcc2fa','#b0e6e1','#f4f8fc']"

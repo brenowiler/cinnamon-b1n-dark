@@ -7,8 +7,14 @@
 #
 #   --with-apps     antes do tema, roda scripts/setup-apps.sh (atualização do
 #                   sistema, Flatpak + Flathub, aplicativos e tela de login)
+#   --estilo E      b1n (padrão) ou omarchy (padrão no Linux Mint: paleta
+#                   Europa, JetBrainsMono Nerd Font em tudo e, no Cinnamon,
+#                   barra fina no topo como a Waybar + dock embaixo).
+#                   Define os padrões de --cores, --mono, --ui-font e
+#                   --layout. Fica guardada.
 #   --layout MODO   mac (padrão: barra fina no topo + dock embaixo)
-#                   ou keep (mantém a dock e os favoritos como estão)
+#                   ou keep (mantém a dock e os favoritos como estão);
+#                   no Cinnamon também omarchy (topo + dock)
 #   --no-layout     o mesmo que --layout keep
 #   --mono FONTE    fonte monoespaçada do painel, menus, títulos e terminal:
 #                   iosevka (padrão: Iosevka Nerd Font, estreita), jetbrains
@@ -16,8 +22,9 @@
 #                   Zorin/distribuição; painel e títulos na fonte da
 #                   interface). Fica guardada.
 #   --cores PALETA  equilux (padrão: cinza neutro do tema Equilux, contraste
-#                   baixo, seleção em cinza) ou azul (grafite médio, destaque
-#                   azul). Cantos retos e botões — □ × nas duas. Fica guardada.
+#                   baixo, seleção em cinza), azul (grafite médio, destaque
+#                   azul) ou europa (o tema Europa do Omarchy: quase preto,
+#                   destaque branco-gelo). Cantos retos e botões — □ × nas duas. Fica guardada.
 #   --ui-font MODO  fonte dos apps: aile (padrão: Iosevka Aile, a Iosevka
 #                   proporcional), plex (IBM Plex Sans), mono (a mesma do
 #                   terminal), sans (Adwaita Sans) ou sistema (a da
@@ -66,18 +73,19 @@ GNOME_ARGS=()
 SEFAZ_ARGS=()
 B1N_ARGS=("$@")
 
-usage() { sed -n '3,51p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,58p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --with-apps)    WITH_APPS=1 ;;
-        --layout)       LAYOUT="${2:?informe mac ou keep}"; shift ;;
+        --layout)       LAYOUT="${2:?informe mac, omarchy ou keep}"; shift ;;
+        --estilo)       ESTILO_OPT="${2:?informe b1n ou omarchy}"; shift ;;
         --no-layout)    LAYOUT=keep ;;
         --icons)        ICONS="${2:?informe o tema}"; shift ;;
         --ui-font)      export B1N_UI="${2:?informe aile, plex, mono, sans ou sistema}"; shift ;;
         --fontes)       [[ "${2:-}" == sistema ]] || die "--fontes aceita sistema."
                         export B1N_UI=sistema; MONO_OPT=sistema; shift ;;
-        --cores)        CORES_OPT="${2:?informe equilux ou azul}"; shift ;;
+        --cores)        CORES_OPT="${2:?informe equilux, azul ou europa}"; shift ;;
         --mono)         MONO_OPT="${2:?informe iosevka, jetbrains ou sistema}"; shift ;;
         --desktop)      export B1N_DESKTOP="${2:?informe gnome ou cinnamon}"; shift ;;
         --no-gnome|--no-xfce|--no-plasma) DO_GNOME=0 ;;
@@ -95,12 +103,21 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ $EUID -ne 0 ]] || die "Não rode como root. Execute como seu usuário: o sudo será pedido quando preciso."
-[[ $LAYOUT == mac || $LAYOUT == keep ]] || die "--layout aceita mac ou keep."
+[[ $LAYOUT == mac || $LAYOUT == keep || $LAYOUT == omarchy ]] || die "--layout aceita mac, omarchy ou keep."
+# --estilo troca os padrões: as escolhas guardadas de cores e fontes saem
+# (as dadas nesta mesma linha de comando continuam valendo)
+if [[ -n "${ESTILO_OPT:-}" ]]; then
+    [[ $ESTILO_OPT == b1n || $ESTILO_OPT == omarchy ]] || die "--estilo aceita b1n ou omarchy."
+    export B1N_ESTILO="$ESTILO_OPT"
+    rm -f "$B1N_STATE_DIR/cores" "$B1N_STATE_DIR/mono-font" "$B1N_STATE_DIR/ui-font"
+fi
+b1n_estilo_save
 [[ -z "${MONO_OPT:-}" || $MONO_OPT == iosevka || $MONO_OPT == jetbrains || $MONO_OPT == sistema ]] \
     || die "--mono aceita iosevka, jetbrains ou sistema."
 b1n_mono_setup "${MONO_OPT:-}"
 b1n_mono_save
-[[ -z "${CORES_OPT:-}" || $CORES_OPT == equilux || $CORES_OPT == azul ]] || die "--cores aceita equilux ou azul."
+[[ -z "${CORES_OPT:-}" || $CORES_OPT == equilux || $CORES_OPT == azul || $CORES_OPT == europa ]] \
+    || die "--cores aceita equilux, azul ou europa."
 b1n_cores_setup "${CORES_OPT:-}"
 b1n_cores_save
 case "${B1N_UI:-}" in ""|aile|plex|mono|sans|sistema) ;; *) die "--ui-font aceita aile, plex, mono, sans ou sistema." ;; esac
@@ -716,10 +733,10 @@ fi
 # ------------------------------------------------ 9. GNOME / Cinnamon ---
 if [[ $DO_GNOME -eq 1 && $DESKTOP == cinnamon ]]; then
     run_part "Cinnamon (Muffin, painel, terminal, fundo)" \
-        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-cinnamon.sh" "${GNOME_ARGS[@]}"
+        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-cinnamon.sh" --layout "$LAYOUT" "${GNOME_ARGS[@]}"
 elif [[ $DO_GNOME -eq 1 ]]; then
     run_part "GNOME (Shell, dock, terminal, fundo)" \
-        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-gnome.sh" --layout "$LAYOUT" "${GNOME_ARGS[@]}" "${SEFAZ_ARGS[@]}"
+        env ICON_THEME="${ICON_THEME:-}" bash "$ROOT/scripts/apply-gnome.sh" --layout "${LAYOUT/omarchy/mac}" "${GNOME_ARGS[@]}" "${SEFAZ_ARGS[@]}"
 fi
 
 # ------------------------------------------------ 10. perfis de apps ---

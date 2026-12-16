@@ -166,8 +166,22 @@ cd cinnamon-b1n-dark && ./b1n-dark-installer --full
 - A configuração da tela de login do Mint é salva antes e volta com
   `sudo scripts/setup-apps.sh --remove login`.
 - A troca automática de papéis de parede do Mint é desligada para o fundo Europa ficar.
-- Fontes: as do b1n (Iosevka Aile e Iosevka Nerd Font), como no Debian. Para manter as do Mint:
-  `./scripts/install.sh --fontes sistema`.
+- **Estilo Omarchy (padrão no Mint):** o visual do Omarchy no Cinnamon:
+  - cores **Europa** (fundo #1c1c1e, texto #e1ebf7, seleção e bordas em cinza, destaque claro);
+  - **JetBrainsMono Nerd Font em tudo** (apps, painel, títulos e terminal), como no Hyprland;
+  - **barra fina no topo** igual à Waybar (26 px): menu e áreas de trabalho numeradas à esquerda,
+    dia e hora no centro, bandeja e sistema à direita;
+  - **dock embaixo** (40 px), só com os apps e as janelas (inclusive minimizadas), centralizada e
+    escondida quando uma janela encosta nela;
+  - Super+1…5 troca de área, Super+Shift+1…5 leva a janela, moldura reta de 1 px.
+
+  ![Linux Mint no estilo Omarchy](docs/img/preview-mint-omarchy.png)
+
+  Para o visual b1n clássico no Mint (cores Equilux, Iosevka, painel embaixo):
+  `./scripts/install.sh --estilo b1n`. No Debian, o estilo Omarchy vem com
+  `./scripts/install.sh --estilo omarchy`. Cada parte ainda pode ser trocada sozinha
+  (`--cores`, `--mono`, `--ui-font`, `--layout`).
+- Para manter as fontes do Mint: `./scripts/install.sh --fontes sistema`.
 - As edições MATE e Xfce do Mint não são cobertas.
 
 Só a parte do Cinnamon, ou desfazê-la (as árvores `/org/cinnamon/`, terminal e Nemo voltam do backup):
@@ -258,7 +272,7 @@ o instalador refaz só o que falta.
 | `--contas LISTA` | empresas do Microsoft 365 dos apps web (padrão: `Teknisa,Sodexo`) |
 | `--sem-webapps` | pula a fase 2 |
 | `--no-upgrade` | não roda o `apt full-upgrade` |
-| `--layout mac\|keep` · `--icons TEMA` | repassadas ao tema |
+| `--layout mac\|omarchy\|keep` · `--icons TEMA` | repassadas ao tema |
 | `--yes` | não pede confirmação do plano |
 | `--force` | segue mesmo com bloqueios na pré-verificação |
 
@@ -331,9 +345,10 @@ de sistema roda em uma única autorização `pkexec`, com plano de execução e 
 | Flag | Efeito |
 |---|---|
 | `--with-apps` | executa `scripts/setup-apps.sh` antes de instalar o tema |
-| `--layout MODO` | `mac` *(padrão: barra suspensa no topo + dock embaixo)* ou `keep` (mantém a dock e os favoritos atuais) |
+| `--estilo ESTILO` | `b1n` *(padrão, exceto no Mint)* ou `omarchy` *(padrão no Linux Mint)*: cores Europa, JetBrainsMono Nerd Font em tudo e, no Cinnamon, barra fina no topo + dock embaixo. Trocar o estilo zera as escolhas guardadas de cores e fontes |
+| `--layout MODO` | `mac` *(padrão: no GNOME, barra suspensa no topo + dock embaixo; no Cinnamon, painel embaixo com os apps no centro)*, `omarchy` (Cinnamon: barra fina no topo como a Waybar + dock embaixo; no GNOME vale como `mac`) ou `keep` (mantém o painel/dock atuais) |
 | `--no-layout` | o mesmo que `--layout keep` |
-| `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)* ou `azul` (grafite médio com destaque azul). Cantos retos e botões — □ × nas duas; a escolha fica guardada |
+| `--cores PALETA` | `equilux` *(padrão: cinza neutro do Equilux, contraste baixo, seleção em cinza)*, `azul` (grafite médio com destaque azul) ou `europa` (as cores do Omarchy Europa: fundo quase preto, texto azulado claro; padrão no estilo Omarchy). Cantos retos e botões — □ × em todas; a escolha fica guardada |
 | `--ui-font MODO` | fonte dos apps: `aile` *(padrão: Iosevka Aile)*, `plex` (IBM Plex Sans), `mono` (a mesma do terminal), `sans` (Adwaita Sans 11) ou `sistema` (a da distribuição; padrão no Zorin). Fica guardada |
 | `--mono FONTE` | fonte monoespaçada do painel, menus, títulos, terminal e código: `iosevka` *(padrão: Iosevka Nerd Font, estreita)*, `jetbrains` (JetBrainsMono Nerd Font, a do Omarchy) ou `sistema` (a da distribuição; painel, menus e títulos passam para a fonte da interface; padrão no Zorin). A escolha fica guardada para as próximas execuções |
 | `--fontes sistema` | atalho para `--ui-font sistema --mono sistema`: mantém as fontes da distribuição (padrão no Zorin OS) |

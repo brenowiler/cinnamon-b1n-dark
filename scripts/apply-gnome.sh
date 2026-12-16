@@ -314,6 +314,7 @@ apply_terminal() {
     # fundo: tom das listas (azul) ou o cinza escuro do painel (equilux)
     local tfg tbg; tfg="$(b1n_color '#e1ebf7')"; tbg='#242427'
     [[ "$B1N_CORES" != equilux ]] || tbg='#2d2d2d'
+    [[ "$B1N_CORES" != europa ]] || tbg='#1c1c1e'
     dset "$p/foreground-color" "$(q "$tfg")"
     dset "$p/background-color" "$(q "$tbg")"
     dset "$p/palette" "['#1c1c1e','#fa6d80','#cef058','#ffd330','#93b6f2','#cba6f7','#8fd8d2','#c4cfdc','#5e6068','#ff8d9c','#dcf585','#ffe170','#b3cdf7','#dcc2fa','#b0e6e1','#f4f8fc']"

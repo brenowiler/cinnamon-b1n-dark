@@ -27,7 +27,7 @@
 #   --contas LISTA     empresas do Microsoft 365 (padrão: Teknisa,Sodexo)
 #   --sem-webapps      pula a fase 2
 #   --no-upgrade       não roda apt full-upgrade
-#   --layout MODO      mac (padrão) ou keep
+#   --layout MODO      mac (padrão), omarchy (Cinnamon: topo + dock) ou keep
 #   --icons TEMA       elementary-grey (padrão: formato livre, pastas cinza),
 #                      papirus-grey, colloid-grey, papirus, kora, kora-grey,
 #                      nordzy-teal ou nordzy
@@ -51,7 +51,7 @@ while [[ $# -gt 0 ]]; do
         --contas)     CONTAS="${2:?informe a lista}"; shift ;;
         --sem-webapps) DO_WEB=0 ;;
         --no-upgrade) NO_UPGRADE=1 ;;
-        --layout)     LAYOUT="${2:?informe mac ou keep}"; shift ;;
+        --layout)     LAYOUT="${2:?informe mac, omarchy ou keep}"; shift ;;
         --icons)      ICONS="${2:?informe o tema}"; shift ;;
         --yes|-y)     YES=1 ;;
         --force)      FORCE=1 ;;
