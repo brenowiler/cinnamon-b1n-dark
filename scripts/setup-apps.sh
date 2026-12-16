@@ -15,7 +15,7 @@
 #        Repositório oficial   code (Microsoft), dbeaver-ce (dbeaver.io),
 #                              claude-desktop (Anthropic)
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
-#        Flathub               Spot (Spotify em GTK4), Telegram, OBS Studio
+#        Flathub               Telegram, OBS Studio
 #      Versões nativas são o padrão: seguem o tema e a moldura do sistema. As
 #      versões Electron (discord, spotify, teams, chatgpt, claude), que
 #      desenham a própria barra, só entram com --with ou --only. ChatGPT,
@@ -38,13 +38,13 @@
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base flatpak qbittorrent wireshark flameshot chrome vscode
-#         dbeaver hoptodesk spot telegram obs obsoletos browsers login power
+#         dbeaver hoptodesk telegram obs obsoletos browsers login power
 #         opcionais (Electron): discord teams spotify chatgpt claude
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
 #         power (tampa fechada não suspende: systemd-logind) ·
-#         obsoletos (remove o Dissent e o Whatsie, trocados pelos apps web
-#         Discord e WhatsApp; --skip obsoletos mantém)
+#         obsoletos (remove o Dissent, o Whatsie e o Spot, que saíram da
+#         instalação; --skip obsoletos mantém)
 #
 # Variáveis: HOPTODESK_DEB_URL, CHATGPT_DEB_URL (URLs dos .deb oficiais)
 # ==========================================================================
@@ -53,7 +53,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spot spotify telegram obs chatgpt claude obsoletos browsers login power)
+ALL_STEPS=(system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power)
 # Versões Electron: desenham a própria barra de título (cantos e botões
 # próprios). Ficam fora da instalação padrão; entram com --with ou --only.
 OPTIONAL_STEPS=" discord teams spotify chatgpt claude "
@@ -402,15 +402,14 @@ step_hoptodesk() {
     fi
 }
 
-# Spot: cliente do Spotify em GTK4/libadwaita (exige conta Premium).
-step_spot()    { flatpak_app dev.alextren.Spot; }
 step_discord() { flatpak_app com.discordapp.Discord; }
 step_teams()   { flatpak_app com.github.IsmaelMartinez.teams_for_linux; }
 step_spotify() { flatpak_app com.spotify.Client; }
 
 # Apps que saíram da instalação: o Discord e o WhatsApp agora são apps web
-# (scripts/webapps.sh). Se uma versão anterior os instalou, saem aqui.
-B1N_OBSOLETOS=("so.libdb.dissent|Dissent" "com.ktechpit.whatsie|Whatsie")
+# (scripts/webapps.sh) e o Spot deixou de ser instalado. Se uma versão
+# anterior os instalou, saem aqui.
+B1N_OBSOLETOS=("so.libdb.dissent|Dissent" "com.ktechpit.whatsie|Whatsie" "dev.alextren.Spot|Spot")
 step_obsoletos() {
     have flatpak || { set_result "nada a remover"; return 0; }
     local e id nome feitos=()
@@ -418,7 +417,7 @@ step_obsoletos() {
         id="${e%%|*}"; nome="${e#*|}"
         flatpak info --system "$id" >/dev/null 2>&1 || continue
         flatpak uninstall --system -y --noninteractive "$id"
-        ok "$nome removido (substituído pelo app web)"
+        ok "$nome removido"
         feitos+=("$nome")
     done
     if [[ ${#feitos[@]} -gt 0 ]]; then set_result "removidos: ${feitos[*]}"; else set_result "nada a remover"; fi

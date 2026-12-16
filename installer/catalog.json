@@ -387,30 +387,13 @@
       "removable": true
     },
     {
-      "id": "spot",
-      "kind": "root",
-      "category": "midia",
-      "name": "Spot",
-      "monogram": "Sp",
-      "summary": "Spotify em GTK4, com o tema do sistema",
-      "description": "Cliente do Spotify em GTK4/libadwaita, pelo Flathub: segue o tema b1n inteiro. Exige conta Premium e usa uma API não oficial, então pode parar de funcionar quando o Spotify muda algo; nesse caso, use o Spotify oficial (opcional).",
-      "method": "Flathub",
-      "check": {
-        "flatpak": "dev.alextren.Spot"
-      },
-      "requires": [
-        "flatpak"
-      ],
-      "removable": true
-    },
-    {
       "id": "spotify",
       "kind": "root",
       "category": "midia",
       "name": "Spotify",
       "monogram": "Sp",
       "summary": "Streaming de música",
-      "description": "Versão do Flathub, que evita a rotação de chaves do repositório APT do Spotify. Versão Electron: desenha a própria barra de título. Opcional: o padrão é o Spot.",
+      "description": "Versão do Flathub, que evita a rotação de chaves do repositório APT do Spotify. Versão Electron: desenha a própria barra de título. Opcional.",
       "method": "Flathub",
       "check": {
         "flatpak": "com.spotify.Client"

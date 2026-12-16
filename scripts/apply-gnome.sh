@@ -396,7 +396,7 @@ DOCK_APPS=(
     "b1n-webapp-whatsapp-*"
     "b1n-webapp-chatgpt|chatgpt"
     "b1n-webapp-claude|claude-desktop"
-    "dev.alextren.Spot|com.spotify.Client"
+    "com.spotify.Client"
     "com.obsproject.Studio"
     "dbeaver-ce|io.dbeaver.DBeaverCommunity"
     "org.gnome.Settings"

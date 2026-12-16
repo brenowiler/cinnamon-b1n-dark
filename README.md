@@ -247,7 +247,6 @@ que seguem o tema e a moldura do sistema:
 | Em vez de (Electron) | Padrão | Como fica |
 |---|---|---|
 | Discord | **app web Discord** | janela própria no Chrome, com a moldura do sistema; voz, vídeo e tela funcionam |
-| Spotify | **Spot** (Flathub `dev.alextren.Spot`), GTK4/libadwaita | tema b1n inteiro. Exige Premium e usa API não oficial: pode parar quando o Spotify muda algo |
 | ChatGPT e Claude (`.deb`) | **apps web** ChatGPT e Claude | janela própria no Chrome, com a moldura do sistema; o conteúdo é o site |
 | Teams for Linux | **apps web Outlook e Teams de cada empresa** (Teknisa e Sodexo) | idem, cada empresa com a inicial no ícone |
 | WhatsApp | **apps web WhatsApp Pessoal e WhatsApp Teknisa** | idem, cada número com o próprio login e a inicial no ícone |
@@ -316,7 +315,7 @@ o instalador refaz só o que falta.
 | Opção | Efeito |
 |---|---|
 | `--skip-apps` | pula a fase 1 (só tema e perfis) |
-| `--skip LISTA` | pula etapas da fase 1, ex.: `--skip spot,hoptodesk` |
+| `--skip LISTA` | pula etapas da fase 1, ex.: `--skip hoptodesk,obs` |
 | `--with LISTA` | inclui versões Electron: `discord`, `teams`, `spotify`, `chatgpt`, `claude` |
 | `--contas LISTA` | empresas do Microsoft 365 dos apps web (padrão: `Teknisa,Sodexo`) |
 | `--sem-webapps` | pula a fase 2 |
@@ -450,7 +449,7 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark`, porque o GNOME dá prioridade
   ao CSS das extensões sobre o tema do Shell. Recebe os apps instalados que existirem: Arquivos,
   Chrome/Firefox, terminal, VS Code, Telegram, Discord, Teams e Outlook de cada empresa, WhatsApp,
-  ChatGPT, Claude, Spot, OBS, DBeaver e Configurações (ou as versões Electron, se instaladas).
+  ChatGPT, Claude, OBS, DBeaver e Configurações (ou as versões Electron, se instaladas).
 - **Áreas de trabalho no jeito do Omarchy**: 5 áreas fixas, com os números **1 2 3 4 5** no canto
   esquerdo da barra (no lugar do botão Atividades). A área atual fica destacada em branco-gelo, as que
   têm janelas ficam acesas e as vazias, apagadas. Clique num número para ir até a área; a rodinha do
@@ -489,7 +488,7 @@ sudo ./scripts/setup-apps.sh --list
 ```
 
 ```bash
-sudo ./scripts/setup-apps.sh --skip hoptodesk,spot
+sudo ./scripts/setup-apps.sh --skip hoptodesk,obs
 ```
 
 ```bash
@@ -497,10 +496,10 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 ```
 
 ```bash
-sudo ./scripts/setup-apps.sh --remove spot,telegram
+sudo ./scripts/setup-apps.sh --remove telegram,obs
 ```
 
-Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk spot discord teams spotify telegram obs chatgpt claude obsoletos browsers login power`. A etapa `obsoletos` remove o Dissent e o Whatsie, se uma versão anterior os instalou (o Discord e o WhatsApp agora são apps web).
+Etapas: `system base cli flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power`. A etapa `obsoletos` remove o Dissent, o Whatsie e o Spot, se uma versão anterior os instalou (o Discord e o WhatsApp agora são apps web).
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -753,7 +752,7 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | Qt (`.deb`): qBittorrent, Wireshark, Flameshot | `qt5ct`/`qt6ct` com a paleta b1n (21 papéis), fontes b1n e QSS de cantos retos; `QT_QPA_PLATFORMTHEME=qt5ct` em `~/.config/environment.d` |
 | GTK 3/4 (`.deb`) | tema `b1n-dark` pelo GSettings do GNOME, `settings.ini` + `gtk.css` |
 | libadwaita | `~/.config/gtk-4.0/gtk.css` (cores nomeadas) e `color-scheme=prefer-dark` |
-| Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark`. O Spot (GTK4/libadwaita) segue o tema inteiro. O Teams for Linux roda em X11 (XWayland) para o GNOME desenhar a moldura reta do b1n; Discord e Telegram desenham a própria barra arredondada mesmo em X11 (no Telegram, a opção "Usar moldura de janela do sistema" resolve), e o OBS fica em Wayland para não perder a captura de tela |
+| Flatpak | `flatpak override --user` com acesso a `~/.themes`, ícones, `gtk-{3.0,4.0}` e fontconfig, mais `GTK_THEME=b1n-dark`. O Teams for Linux roda em X11 (XWayland) para o GNOME desenhar a moldura reta do b1n; Discord e Telegram desenham a própria barra arredondada mesmo em X11 (no Telegram, a opção "Usar moldura de janela do sistema" resolve), e o OBS fica em Wayland para não perder a captura de tela |
 | Firefox | tema "Sistema" com as cores do GTK b1n-dark, abas na barra de título (no Cinnamon, barra do sistema), cantos retos ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
 | Chrome / Chromium | tema GTK com as cores do b1n-dark e abas na barra de título (no Cinnamon, barra do sistema) ([detalhes](#firefox-e-chrome-seguem-o-tema)) |
 | Apps web (ChatGPT, Claude, Outlook, Teams) | Chrome em janela própria com a barra do sistema e o tema GTK ([detalhes](#versões-nativas-todas-as-janelas-com-a-mesma-moldura)) |
@@ -777,7 +776,6 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | Apps web: ChatGPT, Claude, Discord, WhatsApp Pessoal e Teknisa, Outlook e Teams de cada empresa | Chrome (`--app`), sem root (`scripts/webapps.sh`) | moldura do sistema, uma pasta de dados por app, ícone com a inicial da empresa |
 | Discord *(opcional)* | Flathub (`com.discordapp.Discord`) | o `.deb` oficial não tem repositório e não se atualiza sozinho |
 | [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) *(opcional)* | Flathub | cliente não oficial do Microsoft Teams, de código aberto |
-| Spot | Flathub (`dev.alextren.Spot`) | Spotify em GTK4/libadwaita (Premium), segue o tema e a moldura do sistema |
 | Spotify *(opcional)* | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
 | Telegram | Flathub (`org.telegram.desktop`) | atualiza sozinho |
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos |

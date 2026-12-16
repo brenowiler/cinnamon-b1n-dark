@@ -15,14 +15,14 @@
 #   Fase 5  Conferência       verify.sh: cada item com OK / AVISO / FALHA
 #
 # Por padrão entram as versões que seguem o tema e a moldura do sistema
-# (Spot e apps web); as versões Electron entram com --with.
+# (apps web); as versões Electron entram com --with.
 #
 # Uma fase que falha não impede as seguintes (exceto a 0). No fim aparece o
 # resumo por fase e o caminho do log com toda a saída.
 #
 # Uso: scripts/full-install.sh [opções]   (ou: ./b1n-dark-installer --full)
 #   --skip-apps        pula a fase 1 (só tema e perfis)
-#   --skip LISTA       pula estas etapas da fase 1 (ex.: spot,hoptodesk)
+#   --skip LISTA       pula estas etapas da fase 1 (ex.: hoptodesk,obs)
 #   --with LISTA       inclui versões Electron (discord,teams,spotify,chatgpt,claude)
 #   --contas LISTA     empresas do Microsoft 365 (padrão: Teknisa,Sodexo)
 #   --sem-webapps      pula a fase 2
