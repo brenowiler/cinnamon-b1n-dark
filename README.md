@@ -285,6 +285,21 @@ code) e a inicial no ícone. Outros números:
 
 `--remove` tira atalhos e ícones e mantém os logins; `--purge` apaga também as pastas de dados.
 
+### Comportamento dos apps web
+
+Cada app web abre por um lançador próprio (`scripts/lib/webapp_launcher.py`), que conversa com o Chrome
+daquele app por um canal privado (`--remote-debugging-pipe`, sem porta de rede):
+
+- **links para fora do site** (um link recebido no WhatsApp, um anexo do SharePoint no Outlook) abrem no
+  seu **navegador padrão**, já logado, e não numa janela solta do perfil do app. Janelas do próprio site
+  e as de login (Microsoft, Google, Apple) continuam no app;
+- **permissões liberadas**: notificações e área de transferência em todos; microfone e câmera também no
+  WhatsApp, Discord, Teams, ChatGPT e Claude. O Chrome não pergunta na primeira vez;
+- **não lidas na dock**: a contagem aparece num círculo vermelho em cima do ícone (GNOME), além da barra
+  do topo;
+- **português do Brasil**: corretor ortográfico pt-BR (o dicionário é baixado na primeira vez) e páginas
+  pedidas em pt-BR.
+
 ### Em segundo plano na barra (GNOME)
 
 Depois que você abre o **Discord**, um **WhatsApp** ou um **Outlook**, ele fica rodando como app de

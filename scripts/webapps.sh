@@ -50,6 +50,7 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPS_DIR="$DATA/applications"
 WEB_DIR="$DATA/b1n-dark/webapps"
 ICON_DIR="$WEB_DIR/icons"
+LAUNCHER="$WEB_DIR/b1n-webapp-launcher.py"
 PREFIX="b1n-webapp-"
 CONTAS="${B1N_CONTAS_365:-Teknisa,Sodexo}"
 WHATS="${B1N_WHATSAPP:-Pessoal,Teknisa}"
@@ -102,7 +103,7 @@ case "$MODE" in
             rm -f "$APPS_DIR/$PREFIX$s.desktop" "$ICON_DIR/$s.svg"
             n=$((n + 1))
         done
-        rm -f "$ICON_DIR"/marcas/*.svg
+        rm -f "$ICON_DIR"/marcas/*.svg "$LAUNCHER"
         rmdir "$ICON_DIR/marcas" "$ICON_DIR" 2>/dev/null || true
         if [[ $MODE == purge && -d "$WEB_DIR" ]]; then
             if pgrep -f -- "--user-data-dir=$WEB_DIR/" >/dev/null 2>&1; then
@@ -181,13 +182,28 @@ seed_profile() { # pasta nome
     "${PT[@]}" json-set "$pf" browser.theme.color_scheme2 0
     "${PT[@]}" json-set "$pf" profile.name "\"$name\""
     "${PT[@]}" json-set "$pf" browser.check_default_browser false
+    # corretor e páginas em português do Brasil (o dicionário vem na 1ª vez)
+    "${PT[@]}" json-set "$pf" spellcheck.dictionaries '["pt-BR"]'
+    "${PT[@]}" json-set "$pf" spellcheck.use_spelling_service false
+    "${PT[@]}" json-set "$pf" browser.enable_spellchecking true
+    "${PT[@]}" json-set "$pf" intl.accept_languages '"pt-BR,pt,en-US,en"'
+    "${PT[@]}" json-set "$pf" intl.selected_languages '"pt-BR,pt,en-US,en"'
+}
+
+# Regras do lançador (scripts/lib/webapp_launcher.py), definidas antes de
+# cada webapp: hosts que ficam no app (o resto abre no navegador padrão) e
+# permissões liberadas sem perguntar.
+P_BASE="notifications,clipboardReadWrite,clipboardSanitizedWrite"
+P_VOZ="$P_BASE,audioCapture,videoCapture"
+regras() { # "hosts,..." "permissões" origem...
+    MANTER="$1" PERMS="$2"; shift 2; ORIGENS=("$@")
 }
 
 # webapp slug "Nome" url "Categorias;" monograma selo ícone-do-tema...
 webapp() {
     local slug="$1" name="$2" url="$3" cats="$4" mono="$5" badge="$6"; shift 6
     local dir="$WEB_DIR/$slug" icon="$ICON_DIR/$slug.svg" cls="$PREFIX$slug"
-    local desk="$APPS_DIR/$PREFIX$slug.desktop" src
+    local desk="$APPS_DIR/$PREFIX$slug.desktop" src o lanca=""
     seed_profile "$dir" "$name"
     src="$(theme_icon "$@")"
     local extra=() b
@@ -200,13 +216,16 @@ webapp() {
     # --class dá à janela (X11) uma classe só deste app, que o painel liga ao
     # StartupWMClass; --ozone-platform=x11 garante isso também no GNOME
     # (Wayland), onde o Mutter desenha a mesma moldura do tema.
+    # o lançador passa as regras ao Chrome pelo canal privado (pipe)
+    lanca="\"python3\" \"$LAUNCHER\" --manter $MANTER"
+    for o in "${ORIGENS[@]}"; do lanca+=" --origem $o --permitir $PERMS"; done
     cat > "$desk" <<DESK
 [Desktop Entry]
 Type=Application
 Version=1.0
 Name=$name
 Comment=$url (app web do b1n dark)
-Exec="$BROWSER" "--user-data-dir=$dir" --class=$cls --ozone-platform=x11 --no-first-run --no-default-browser-check "--app=$url"
+Exec=$lanca -- "$BROWSER" "--user-data-dir=$dir" --class=$cls --ozone-platform=x11 --no-first-run --no-default-browser-check "--app=$url"
 Icon=$icon
 StartupWMClass=$cls
 StartupNotify=true
@@ -219,6 +238,7 @@ DESK
 }
 
 mkdir -p "$APPS_DIR" "$ICON_DIR"
+install -m 0755 "$B1N_PROJECT_ROOT/scripts/lib/webapp_launcher.py" "$LAUNCHER"
 declare -A BRAND=(
     # arquivo do MoreWaita · SHA-256 · cor do logotipo (sem o quadro de fundo)
     [chatgpt]="chatgpt 88fe91fc8f8dffc6b9fe52f8fc0f4d157cb87da4aa7f1cea2ba0b1aab598321a #e1ebf7"
@@ -226,13 +246,16 @@ declare -A BRAND=(
 )
 n=0
 if [[ $IA -eq 1 ]]; then
+    regras chatgpt.com,openai.com "$P_VOZ" https://chatgpt.com
     webapp chatgpt "ChatGPT" "https://chatgpt.com/" "Network;Utility;" Gp "" chatgpt openai
+    regras claude.ai "$P_VOZ" https://claude.ai
     webapp claude  "Claude"  "https://claude.ai/"   "Network;Utility;" Cl "" claude claude-desktop anthropic
     n=$((n + 2))
 fi
 if [[ $DISCORD -eq 1 ]]; then
     # o site oficial, sem o cliente Electron: notificações, chamadas e
     # compartilhamento de tela funcionam pelo Chrome
+    regras discord.com,discordapp.com "$P_VOZ" https://discord.com
     webapp discord "Discord" "https://discord.com/app" "Network;Chat;InstantMessaging;" Dc "" \
         discord com.discordapp.Discord
     n=$((n + 1))
@@ -246,6 +269,7 @@ print(re.sub(r"[^a-z0-9]+", "-", t).strip("-"))' "$1"; }
 IFS=',' read -r -a LISTA_W <<<"$WHATS"
 for nome in "${LISTA_W[@]}"; do
     nome="$(echo "$nome" | xargs)"; [[ -n "$nome" ]] || continue
+    regras web.whatsapp.com "$P_VOZ" https://web.whatsapp.com
     webapp "whatsapp-$(slugify "$nome")" "WhatsApp $nome" "https://web.whatsapp.com/" \
         "Network;Chat;InstantMessaging;" Wa "${nome:0:1}" whatsapp whatsapp-desktop com.ktechpit.whatsie
     n=$((n + 1))
@@ -255,8 +279,12 @@ if [[ $M365 -eq 1 ]]; then
     for conta in "${LISTA[@]}"; do
         conta="$(echo "$conta" | xargs)"; [[ -n "$conta" ]] || continue
         s="$(slugify "$conta")"
+        regras outlook.office.com,outlook.office365.com,outlook.cloud.microsoft,outlook.live.com \
+            "$P_BASE" https://outlook.office.com https://outlook.cloud.microsoft
         webapp "outlook-$s" "Outlook $conta" "https://outlook.office.com/mail/" \
             "Network;Office;Email;" Ol "${conta:0:1}" ms-outlook outlook solstice-microsoft-outlook
+        regras teams.cloud.microsoft,teams.microsoft.com,teams.live.com \
+            "$P_VOZ" https://teams.cloud.microsoft https://teams.microsoft.com
         webapp "teams-$s" "Teams $conta" "https://teams.cloud.microsoft/" \
             "Network;Chat;InstantMessaging;VideoConference;" Tm "${conta:0:1}" teams teams-for-linux solstice-microsoft-365-teams
         n=$((n + 2))

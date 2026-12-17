@@ -8,7 +8,9 @@
 //    Clique troca de área; a rodinha do mouse passa para a próxima/anterior.
 //    A visão geral continua na tecla Super.
 // 3. Apps web em segundo plano: veja SegundoPlano, mais abaixo.
+// 4. Não lidas dos apps web na dock: veja NaoLidasNaDock, mais abaixo.
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
@@ -395,9 +397,98 @@ class SegundoPlano {
     }
 }
 
+// 4. Não lidas na dock: o título da janela de um app web traz "(3) …" quando
+//    há mensagens novas (WhatsApp, Discord, Teams…). A contagem vai para a
+//    dock pelo mesmo sinal D-Bus que os apps nativos usam
+//    (com.canonical.Unity.LauncherEntry), e a Dash to Dock desenha o número
+//    em cima do ícone.
+class NaoLidasNaDock {
+    constructor() {
+        this._janelas = new Map();
+        this._contagens = new Map();
+        this._sinais = [
+            [global.display, global.display.connect('window-created', (_d, j) => this._nova(j))],
+        ];
+        for (const actor of global.get_window_actors())
+            this._nova(actor.meta_window);
+    }
+
+    _app(janela) {
+        const classe = janela?.get_wm_class?.() ?? '';
+        return classe.startsWith(PREFIXO) ? `${classe}.desktop` : null;
+    }
+
+    _nova(janela) {
+        const app = this._app(janela);
+        if (!app || this._janelas.has(janela))
+            return;
+        this._janelas.set(janela, {app, ids: [
+            janela.connect('notify::title', () => this._atualizar(app)),
+            janela.connect('unmanaged', () => {
+                this._soltar(janela);
+                this._atualizar(app);
+            }),
+        ]});
+        this._atualizar(app);
+    }
+
+    _soltar(janela) {
+        const dados = this._janelas.get(janela);
+        if (!dados)
+            return;
+        dados.ids.forEach(id => janela.disconnect(id));
+        this._janelas.delete(janela);
+    }
+
+    _atualizar(app) {
+        let n = 0;
+        for (const [janela, dados] of this._janelas) {
+            if (dados.app !== app)
+                continue;
+            const m = (janela.get_title() ?? '').match(/^\((\d+)\+?\)/);
+            if (m)
+                n = Math.max(n, parseInt(m[1], 10));
+        }
+        if ((this._contagens.get(app) ?? 0) === n)
+            return;
+        this._contagens.set(app, n);
+        this._enviar(app, n);
+    }
+
+    _enviar(app, n) {
+        try {
+            Gio.DBus.session.emit_signal(null, '/com/b1n/dark/NaoLidas',
+                'com.canonical.Unity.LauncherEntry', 'Update',
+                new GLib.Variant('(sa{sv})', [`application://${app}`, {
+                    'count': new GLib.Variant('x', n),
+                    'count-visible': new GLib.Variant('b', n > 0),
+                }]));
+        } catch (erro) {
+            console.warn(`b1n dark: não lidas na dock: ${erro.message}`);
+        }
+    }
+
+    destroy() {
+        for (const [objeto, id] of this._sinais)
+            objeto.disconnect(id);
+        for (const janela of [...this._janelas.keys()])
+            this._soltar(janela);
+        for (const [app, n] of this._contagens) {
+            if (n > 0)
+                this._enviar(app, 0);
+        }
+        this._contagens.clear();
+    }
+}
+
 export default class B1nDarkExtension extends Extension {
     enable() {
         this._areas = new AreasDeTrabalho();
+        try {
+            this._naoLidas = new NaoLidasNaDock();
+        } catch (erro) {
+            console.error(`b1n dark: não lidas na dock: ${erro}`);
+        }
         try {
             this._segundoPlano = new SegundoPlano();
         } catch (erro) {
@@ -408,6 +499,8 @@ export default class B1nDarkExtension extends Extension {
     disable() {
         this._areas?.destroy();
         this._areas = null;
+        this._naoLidas?.destroy();
+        this._naoLidas = null;
         this._segundoPlano?.destroy();
         this._segundoPlano = null;
     }

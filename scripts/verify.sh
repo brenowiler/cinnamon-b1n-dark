@@ -344,8 +344,12 @@ web=() bad=0
 for f in "${XDG_DATA_HOME:-$HOME/.local/share}"/applications/b1n-webapp-*.desktop; do
     [[ -f "$f" ]] || continue
     web+=("$(sed -n 's/^Name=//p' "$f" | head -1)")
-    ex="$(sed -n 's/^Exec="\([^"]*\)".*/\1/p' "$f")"
+    # Exec="python3" "lançador" regras -- "navegador" … (ou só o navegador)
+    ex="$(sed -n 's/^Exec=.* -- "\([^"]*\)".*/\1/p' "$f")"
+    [[ -n "$ex" ]] || ex="$(sed -n 's/^Exec="\([^"]*\)".*/\1/p' "$f")"
     [[ -x "$ex" ]] || bad=1
+    la="$(sed -n 's/^Exec="python3" "\([^"]*\)".*/\1/p' "$f")"
+    [[ -z "$la" || -f "$la" ]] || bad=1
 done
 if [[ ${#web[@]} -eq 0 ]]; then
     r_warn "Apps web" "nenhum · scripts/webapps.sh (ChatGPT, Claude, Discord, WhatsApp, Outlook e Teams)"
