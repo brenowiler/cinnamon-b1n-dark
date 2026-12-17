@@ -301,6 +301,27 @@
       "removable": true
     },
     {
+      "id": "notas",
+      "kind": "root",
+      "category": "midia",
+      "name": "Notas adesivas",
+      "monogram": "Nt",
+      "summary": "Sticky Notes, notas rápidas na tela",
+      "description": "Sticky Notes, feito para o GNOME (GTK4/libadwaita): notas coloridas em janelas pequenas, salvas sozinhas, com negrito, itálico e listas. Versão do Flathub, que se atualiza sozinha.",
+      "method": "Flathub",
+      "check": {
+        "any": [
+          {
+            "flatpak": "com.vixalien.sticky"
+          }
+        ]
+      },
+      "requires": [
+        "flatpak"
+      ],
+      "removable": true
+    },
+    {
       "id": "qbittorrent",
       "kind": "root",
       "category": "internet",

@@ -548,7 +548,7 @@ sudo ./scripts/setup-apps.sh --only system,base,flatpak --no-upgrade
 sudo ./scripts/setup-apps.sh --remove telegram,obs
 ```
 
-Etapas: `system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power`. A etapa `obsoletos` remove o Dissent, o Whatsie e o Spot, se uma versão anterior os instalou (o Discord e o WhatsApp agora são apps web). A etapa `documentos` instala as fontes que PDFs e arquivos do Office costumam usar (veja a tabela abaixo).
+Etapas: `system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram notas obs chatgpt claude obsoletos browsers login power`. A etapa `obsoletos` remove o Dissent, o Whatsie e o Spot, se uma versão anterior os instalou (o Discord e o WhatsApp agora são apps web). A etapa `documentos` instala as fontes que PDFs e arquivos do Office costumam usar (veja a tabela abaixo).
 Uma etapa que falha não interrompe as demais, e um resumo é exibido no final. `--remove` desinstala
 os apps indicados (os repositórios configurados são mantidos).
 
@@ -827,6 +827,7 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) *(opcional)* | Flathub | cliente não oficial do Microsoft Teams, de código aberto |
 | Spotify *(opcional)* | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
 | Telegram | Flathub (`org.telegram.desktop`) | atualiza sozinho |
+| Sticky Notes (notas adesivas) | Flathub (`com.vixalien.sticky`, etapa `notas`) | feito para o GNOME (GTK4/libadwaita): notas coloridas em janelas pequenas, salvas sozinhas |
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos |
 | ChatGPT *(opcional)* | `.deb` oficial da OpenAI | registra o repositório da OpenAI e passa a atualizar pelo `apt`. amd64/arm64 |
 | Claude *(opcional)* | repositório APT oficial da Anthropic | chave verificada pela impressão digital antes de ser gravada. amd64/arm64 |

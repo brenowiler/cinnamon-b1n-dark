@@ -38,11 +38,12 @@
 #   --list               lista as etapas disponíveis
 #
 # Etapas: system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode
-#         dbeaver hoptodesk telegram obs obsoletos browsers login power
+#         dbeaver hoptodesk telegram notas obs obsoletos browsers login power
 #         opcionais (Electron): discord teams spotify chatgpt claude
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
 #         power (tampa fechada não suspende: systemd-logind) ·
+#         notas (Sticky Notes: notas adesivas do GNOME, Flathub) ·
 #         documentos (fontes da Microsoft e do Google para PDFs e
 #         documentos do Office; no Debian liga a seção contrib) ·
 #         obsoletos (remove o Dissent, o Whatsie e o Spot, que saíram da
@@ -55,7 +56,7 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram obs chatgpt claude obsoletos browsers login power)
+ALL_STEPS=(system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk discord teams spotify telegram notas obs chatgpt claude obsoletos browsers login power)
 # Versões Electron: desenham a própria barra de título (cantos e botões
 # próprios). Ficam fora da instalação padrão; entram com --with ou --only.
 OPTIONAL_STEPS=" discord teams spotify chatgpt claude "
@@ -515,6 +516,12 @@ step_telegram() {
     log "  Telegram: para a moldura reta do sistema, ative em Configurações › Avançado › \"Usar moldura de janela do sistema\""
 }
 
+# Notas adesivas: Sticky Notes (GTK4/libadwaita, feito para o GNOME; segue o
+# modo escuro e guarda as notas sozinho). Pacote do Flathub.
+step_notas() {
+    flatpak_app com.vixalien.sticky
+}
+
 # OBS Studio: o Flathub é a distribuição Linux oficial recomendada pelo projeto
 step_obs() {
     if pkg_installed obs-studio; then ok "obs-studio já instalado (apt); mantido"; return 0; fi
@@ -807,6 +814,7 @@ remove_app() {
         whatsie)   flatpak uninstall --system -y --noninteractive com.ktechpit.whatsie ;;
         spotify)   flatpak uninstall --system -y --noninteractive com.spotify.Client ;;
         telegram)  flatpak uninstall --system -y --noninteractive org.telegram.desktop ;;
+        notas)     flatpak uninstall --system -y --noninteractive com.vixalien.sticky ;;
         obs)       flatpak uninstall --system -y --noninteractive com.obsproject.Studio ;;
         chatgpt)   apt-get remove -y chatgpt ;;
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório

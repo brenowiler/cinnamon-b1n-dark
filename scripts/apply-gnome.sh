@@ -419,6 +419,7 @@ DOCK_APPS=(
     "com.spotify.Client"
     "com.obsproject.Studio"
     "dbeaver-ce|io.dbeaver.DBeaverCommunity"
+    "com.vixalien.sticky"
     "org.gnome.Settings"
 )
 
