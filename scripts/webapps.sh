@@ -27,9 +27,17 @@
 #   --whatsapp LISTA números do WhatsApp (vírgula; padrão: Pessoal,Teknisa)
 #   --sem-whatsapp   não cria o WhatsApp
 #   --sem-365        não cria Outlook e Teams
+#   --segundo-plano LISTA  apps que ficam abertos na barra do GNOME
+#                    (vírgula, aceita *; padrão: discord,whatsapp-*,outlook-*)
+#   --sem-segundo-plano    nenhum app em segundo plano
 #   --remove         remove os atalhos e ícones (mantém logins e dados)
 #   --purge          remove também as pastas de dados (sai das contas)
 #   --list           lista os apps web instalados
+# Segundo plano (GNOME, extensão b1n dark): os apps escolhidos abrem
+# minimizados ao entrar na sessão, ganham um ícone na barra (clique
+# mostra/esconde, botão direito encerra, com a contagem de não lidas) e
+# voltam escondidos se a janela for fechada. A lista fica em
+# ~/.config/b1n-dark/segundo-plano (vale na próxima sessão).
 # Variáveis: B1N_CONTAS_365 (mesmo formato de --contas)
 #            B1N_WHATSAPP (mesmo formato de --whatsapp)
 # ==========================================================================
@@ -46,6 +54,9 @@ PREFIX="b1n-webapp-"
 CONTAS="${B1N_CONTAS_365:-Teknisa,Sodexo}"
 WHATS="${B1N_WHATSAPP:-Pessoal,Teknisa}"
 IA=1 DISCORD=1 M365=1 MODE=install
+BG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/b1n-dark/segundo-plano"
+BG_PADRAO="discord,whatsapp-*,outlook-*"
+BG=""
 
 B1N_ARGS=("$@")
 while [[ $# -gt 0 ]]; do
@@ -56,10 +67,12 @@ while [[ $# -gt 0 ]]; do
         --whatsapp)    WHATS="${2?informe a lista}"; shift ;;
         --sem-whatsapp) WHATS="" ;;
         --sem-365) M365=0 ;;
+        --segundo-plano) BG="${2?informe a lista}"; shift ;;
+        --sem-segundo-plano) BG="-" ;;
         --remove)  MODE=remove ;;
         --purge)   MODE=purge ;;
         --list)    MODE=list ;;
-        -h|--help) sed -n '3,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '3,41p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1 (veja --help)" ;;
     esac
     shift
@@ -250,5 +263,19 @@ if [[ $M365 -eq 1 ]]; then
     done
 fi
 have update-desktop-database && update-desktop-database -q "$APPS_DIR" 2>/dev/null || true
+# lista dos apps em segundo plano: só é criada (ou trocada, com a opção)
+# para não desfazer o que você editou à mão
+if [[ -n "$BG" || ! -f "$BG_FILE" ]]; then
+    mkdir -p "${BG_FILE%/*}"
+    {
+        echo "# b1n dark — apps web que ficam abertos em segundo plano na barra do GNOME."
+        echo "# Um por linha (nome do app web, aceita *; veja: scripts/webapps.sh --list)."
+        echo "# Vale na próxima vez que você entrar na sessão."
+        [[ "$BG" == - ]] || tr ',' '\n' <<<"${BG:-$BG_PADRAO}" | sed 's/^ *//; s/ *$//' | grep -v '^$'
+    } > "$BG_FILE"
+fi
+if grep -qv '^#' "$BG_FILE" 2>/dev/null; then
+    ok "em segundo plano na barra (GNOME): $(grep -v '^#' "$BG_FILE" | paste -sd, | sed 's/,/, /g')"
+fi
 ok "$n app(s) web no menu · na primeira vez, entre com a conta de cada um"
 log "  dados: $WEB_DIR (um login por app; apague com: scripts/webapps.sh --purge)"

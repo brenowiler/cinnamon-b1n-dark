@@ -285,6 +285,34 @@ code) e a inicial no ícone. Outros números:
 
 `--remove` tira atalhos e ícones e mantém os logins; `--purge` apaga também as pastas de dados.
 
+### Em segundo plano na barra (GNOME)
+
+O **Discord**, os **WhatsApp** e os **Outlook** ficam abertos o tempo todo, como apps de bandeja:
+
+![Apps web em segundo plano na barra](docs/img/preview-gnome-segundo-plano.png)
+
+- ao entrar na sessão eles abrem **minimizados**, e as notificações chegam sem a janela estar à vista;
+- cada um tem um ícone na barra do topo, com a **contagem de não lidas** ao lado quando o site informa
+  (WhatsApp e Discord);
+- **clique** mostra o app, e outro clique o esconde de novo;
+- **fechar a janela** (no × ou com Ctrl+W) não encerra o app: ele volta a abrir escondido em
+  alguns segundos;
+- o **botão direito** no ícone abre um menu com **Encerrar**. O app encerrado fica com o ícone
+  apagado até você clicar nele de novo.
+
+A escolha fica em `~/.config/b1n-dark/segundo-plano`, com um app por linha (aceita `*`), e vale a
+partir da próxima vez que você entrar na sessão. Para trocar a lista pelo script:
+
+```bash
+./scripts/webapps.sh --segundo-plano "discord,whatsapp-*,outlook-teknisa"
+```
+
+```bash
+./scripts/webapps.sh --sem-segundo-plano
+```
+
+Isso faz parte da extensão b1n dark do GNOME, então não vale no Cinnamon.
+
 As versões Electron continuam disponíveis, só não entram sozinhas: na Central (marcadas como
 opcionais) ou na linha de comando:
 

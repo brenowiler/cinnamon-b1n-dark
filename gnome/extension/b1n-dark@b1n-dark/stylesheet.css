@@ -62,3 +62,16 @@
 #panel .b1n-area.b1n-area-ativa:hover { background-color: #e1ebf7; color: #161618; font-weight: bold; }
 /* marca embaixo do número: só aparece no estilo Omarchy (sublinhado) */
 #panel .b1n-area .b1n-area-marca { height: 2px; background-color: transparent; }
+
+/* Apps web em segundo plano (Discord, WhatsApp, Outlook): ícone na barra,
+ * apagado quando o app está fechado, com a contagem de não lidas ao lado.
+ * Nunca use margem negativa aqui: um tamanho negativo quebra a barra. */
+#panel .panel-button.b1n-bg-app { -natural-hpadding: 4px; -minimum-hpadding: 2px; padding: 0 4px; }
+#panel .b1n-bg-app .b1n-bg-caixa { spacing: 3px; }
+#panel .b1n-bg-app .b1n-bg-icone { icon-size: 16px; }
+#panel .b1n-bg-app .b1n-bg-selo {
+  font-family: "JetBrainsMono Nerd Font", JetBrains Mono, ui-monospace;
+  font-size: 8.5pt;
+  font-weight: bold;
+  color: #fa6d80;
+}

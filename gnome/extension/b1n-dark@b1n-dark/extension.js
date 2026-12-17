@@ -7,9 +7,16 @@
 //    destacada, as que têm janelas ficam acesas e as vazias, apagadas.
 //    Clique troca de área; a rodinha do mouse passa para a próxima/anterior.
 //    A visão geral continua na tecla Super.
+// 3. Apps web em segundo plano: veja SegundoPlano, mais abaixo.
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 class AreasDeTrabalho {
@@ -133,13 +140,297 @@ class AreasDeTrabalho {
     }
 }
 
+// 3. Apps web em segundo plano (Discord, WhatsApp, Outlook…): cada um ganha
+//    um ícone na barra, abre minimizado ao entrar na sessão e, se a janela
+//    for fechada, volta a rodar escondido (as notificações continuam
+//    chegando). Clique mostra/esconde; botão direito tem "Encerrar".
+//    A lista vem de ~/.config/b1n-dark/segundo-plano (um nome por linha,
+//    aceita *; criado pelo scripts/webapps.sh).
+const PREFIXO = 'b1n-webapp-';
+const PADRAO = ['discord', 'whatsapp-*', 'outlook-*'];
+// vale para a sessão inteira do Shell: a extensão é desligada e religada a
+// cada bloqueio de tela, e os apps só devem ser abertos uma vez
+let iniciadosNestaSessao = false;
+
+function lerPadroes() {
+    const caminho = GLib.build_filenamev([GLib.get_user_config_dir(), 'b1n-dark', 'segundo-plano']);
+    try {
+        const [, bytes] = GLib.file_get_contents(caminho);
+        return new TextDecoder().decode(bytes).split('\n')
+            .map(l => l.replace(/#.*/, '').trim()).filter(Boolean);
+    } catch {
+        return PADRAO;
+    }
+}
+
+function casa(padrao, slug) {
+    const re = new RegExp(`^${padrao.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
+    return re.test(slug);
+}
+
+const BotaoSegundoPlano = GObject.registerClass(
+class BotaoSegundoPlano extends PanelMenu.Button {
+    _init(item) {
+        super._init(0.5, item.nome, false);
+        this._item = item;
+        this.add_style_class_name('b1n-bg-app');
+        // ícone e, ao lado, a contagem de não lidas (como na Waybar)
+        const caixa = new St.BoxLayout({style_class: 'b1n-bg-caixa', y_align: Clutter.ActorAlign.CENTER});
+        this._icone = new St.Icon({gicon: item.app.get_icon(), style_class: 'b1n-bg-icone'});
+        caixa.add_child(this._icone);
+        this._selo = new St.Label({
+            style_class: 'b1n-bg-selo',
+            y_align: Clutter.ActorAlign.CENTER,
+            visible: false,
+        });
+        caixa.add_child(this._selo);
+        this.add_child(caixa);
+
+        this.menu.addMenuItem(new PopupMenu.PopupMenuItem(item.nome, {reactive: false}));
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.addAction('Mostrar', () => item.mostrar());
+        this._encerrar = this.menu.addAction('Encerrar', () => item.encerrar());
+    }
+
+    // clique esquerdo mostra/esconde; o direito (e o do meio) abre o menu
+    vfunc_event(evento) {
+        const tipo = evento.type();
+        if ((tipo === Clutter.EventType.BUTTON_PRESS && evento.get_button() === Clutter.BUTTON_PRIMARY) ||
+            tipo === Clutter.EventType.TOUCH_BEGIN) {
+            this._item.alternar();
+            return Clutter.EVENT_STOP;
+        }
+        return super.vfunc_event(evento);
+    }
+
+    atualizar(rodando, selo) {
+        // o CSS do St não tem opacidade: o ícone apagado é feito aqui
+        this._icone.opacity = rodando ? 255 : 90;
+        if (rodando) this.remove_style_class_name('b1n-bg-parado');
+        else this.add_style_class_name('b1n-bg-parado');
+        this._encerrar.setSensitive(rodando);
+        this._selo.text = selo;
+        this._selo.visible = selo !== '';
+        this.accessible_name = `${this._item.nome}${rodando ? '' : ' (fechado)'}${selo ? `, ${selo} não lidas` : ''}`;
+    }
+});
+
+class AppSegundoPlano {
+    constructor(slug, app) {
+        this.slug = slug;
+        this.app = app;
+        this.classe = PREFIXO + slug;
+        this.nome = app.get_name();
+        this.esconderAoAbrir = false;
+        this.encerrando = false;
+        this.botao = new BotaoSegundoPlano(this);
+        this._sinaisJanelas = new Map();
+    }
+
+    janelas() {
+        return [...this._sinaisJanelas.keys()];
+    }
+
+    abrir(escondido) {
+        this.esconderAoAbrir = escondido;
+        this.encerrando = false;
+        const ctx = global.create_app_launch_context(0, -1);
+        try {
+            this.app.get_app_info().launch([], ctx);
+        } catch (e) {
+            console.warn(`b1n dark: não abriu ${this.nome}: ${e.message}`);
+        }
+    }
+
+    mostrar() {
+        this._segurar = null;
+        const js = this.janelas();
+        if (!js.length) {
+            this.abrir(false);
+            return;
+        }
+        Main.activateWindow(js[0]);
+    }
+
+    // clique do usuário: libera a janela recém-aberta
+    alternar() {
+        this._segurar = null;
+        const js = this.janelas();
+        const foco = global.display.focus_window;
+        if (js.length && js.some(j => j === foco) && !js[0].minimized)
+            js.forEach(j => j.minimize());
+        else
+            this.mostrar();
+    }
+
+    encerrar() {
+        this.encerrando = true;
+        this.janelas().forEach(j => j.delete(global.get_current_time()));
+    }
+
+    // janela nova deste app: acompanha o título (contagem de não lidas) e
+    // o fechamento; aberta "escondida" nasce minimizada
+    acompanhar(janela) {
+        if (this._sinaisJanelas.has(janela))
+            return;
+        this._sinaisJanelas.set(janela, [
+            janela.connect('notify::title', () => this.atualizar()),
+            janela.connect('unmanaged', () => this.soltou(janela)),
+        ]);
+        // minimiza só depois que a janela aparece: minimizar antes do
+        // primeiro quadro trava a visão geral do GNOME
+        if (this.esconderAoAbrir) {
+            this.esconderAoAbrir = false;
+            this._segurar = janela;
+            setTimeout(() => {
+                if (this._segurar === janela)
+                    this._segurar = null;
+            }, 8000);
+        }
+        this.atualizar();
+    }
+
+    // a janela fechou: se não foi pelo "Encerrar", reabre escondido
+    soltou(janela) {
+        for (const id of this._sinaisJanelas.get(janela) ?? [])
+            janela.disconnect(id);
+        this._sinaisJanelas.delete(janela);
+        this.atualizar();
+        if (this.encerrando || this.janelas().length || this._reabrir)
+            return;
+        this._reabrir = setTimeout(() => {
+            this._reabrir = 0;
+            if (!this.encerrando && !this.janelas().length)
+                this.abrir(true);
+        }, 1500);
+    }
+
+    atualizar() {
+        const js = this.janelas();
+        let selo = '';
+        for (const j of js) {
+            const t = j.get_title() ?? '';
+            const n = t.match(/^\((\d+\+?)\)/);
+            if (n) { selo = n[1]; break; }
+            if (/^[•●]/.test(t)) selo = '•';
+        }
+        this.botao.atualizar(js.length > 0, selo);
+    }
+
+    destroy() {
+        if (this._reabrir)
+            clearTimeout(this._reabrir);
+        for (const [janela, ids] of this._sinaisJanelas)
+            ids.forEach(id => janela.disconnect(id));
+        this._sinaisJanelas.clear();
+        this.botao.destroy();
+    }
+}
+
+class SegundoPlano {
+    constructor() {
+        const padroes = lerPadroes();
+        const sistema = Shell.AppSystem.get_default();
+        const slugs = sistema.get_installed()
+            .map(info => info.get_id() ?? '')
+            .filter(id => id.startsWith(PREFIXO) && id.endsWith('.desktop'))
+            .map(id => id.slice(PREFIXO.length, -'.desktop'.length));
+        // ordem do arquivo de configuração, depois alfabética
+        const escolhidos = [];
+        for (const p of padroes) {
+            for (const s of slugs.filter(x => casa(p, x)).sort()) {
+                if (!escolhidos.includes(s))
+                    escolhidos.push(s);
+            }
+        }
+        this._apps = [];
+        for (const slug of escolhidos) {
+            const app = sistema.lookup_app(`${PREFIXO}${slug}.desktop`);
+            if (app)
+                this._apps.push(new AppSegundoPlano(slug, app));
+        }
+        // da direita para a esquerda, todos antes do menu do sistema
+        this._apps.forEach((item, i) =>
+            Main.panel.addToStatusArea(`b1n-bg-${item.slug}`, item.botao, i, 'right'));
+
+        this._sinais = [
+            [global.display, global.display.connect('window-created', (_d, j) => this._nova(j))],
+            [global.window_manager, global.window_manager.connect('unminimize', (_w, a) => this._mostrou(a.meta_window))],
+            [global.window_manager, global.window_manager.connect('map', (_w, a) => this._mostrou(a.meta_window))],
+        ];
+        for (const actor of global.get_window_actors())
+            this._nova(actor.meta_window);
+        this._apps.forEach(a => a.atualizar());
+
+        if (!iniciadosNestaSessao) {
+            iniciadosNestaSessao = true;
+            if (Main.layoutManager._startingUp) {
+                const id = Main.layoutManager.connect('startup-complete', () => {
+                    Main.layoutManager.disconnect(id);
+                    this._iniciar = setTimeout(() => this._abrirTodos(), 3000);
+                });
+            } else {
+                this._iniciar = setTimeout(() => this._abrirTodos(), 1000);
+            }
+        }
+    }
+
+    _abrirTodos() {
+        this._iniciar = 0;
+        for (const item of this._apps) {
+            if (!item.janelas().length)
+                item.abrir(true);
+        }
+    }
+
+    _item(janela) {
+        const classe = janela?.get_wm_class?.() ?? '';
+        return this._apps.find(a => a.classe === classe) ?? null;
+    }
+
+    _nova(janela) {
+        const item = this._item(janela);
+        if (item && janela.get_window_type() === Meta.WindowType.NORMAL)
+            item.acompanhar(janela);
+    }
+
+    // janela aberta escondida: minimiza assim que aparece, e de novo se o
+    // Chrome pedir foco logo depois de abrir (sem um clique do usuário)
+    _mostrou(janela) {
+        const item = this._item(janela);
+        if (!item || item._segurar !== janela)
+            return;
+        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            if (item._segurar === janela && !janela.minimized)
+                janela.minimize();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    destroy() {
+        if (this._iniciar)
+            clearTimeout(this._iniciar);
+        for (const [objeto, id] of this._sinais)
+            objeto.disconnect(id);
+        this._apps.forEach(a => a.destroy());
+        this._apps = null;
+    }
+}
+
 export default class B1nDarkExtension extends Extension {
     enable() {
         this._areas = new AreasDeTrabalho();
+        try {
+            this._segundoPlano = new SegundoPlano();
+        } catch (erro) {
+            console.error(`b1n dark: apps em segundo plano: ${erro}`);
+        }
     }
 
     disable() {
         this._areas?.destroy();
         this._areas = null;
+        this._segundoPlano?.destroy();
+        this._segundoPlano = null;
     }
 }

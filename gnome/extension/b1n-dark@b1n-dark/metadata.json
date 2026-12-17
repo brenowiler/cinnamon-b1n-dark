@@ -1,7 +1,7 @@
 {
   "uuid": "b1n-dark@b1n-dark",
   "name": "b1n dark",
-  "description": "Parte do tema b1n dark: áreas de trabalho numeradas na barra, no jeito do Omarchy (clique troca, rodinha passa), e os ajustes visuais da dock que precisam valer sobre o CSS da Dash to Dock.",
+  "description": "Parte do tema b1n dark: áreas de trabalho numeradas na barra, no jeito do Omarchy (clique troca, rodinha passa), apps web em segundo plano com ícone na barra (Discord, WhatsApp, Outlook), e os ajustes visuais da dock que precisam valer sobre o CSS da Dash to Dock.",
   "shell-version": [
     "45",
     "46",
@@ -9,5 +9,5 @@
     "48",
     "49"
   ],
-  "version": 2
+  "version": 3
 }
