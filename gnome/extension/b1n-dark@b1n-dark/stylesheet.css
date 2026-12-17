@@ -1,6 +1,9 @@
-/* b1n dark — Dash to Dock / Ubuntu Dock. A folha de uma extensão vale mais
- * que a do tema do Shell, então estes ajustes moram aqui (com seletores
- * mais específicos que os da extensão da dock). */
+/* b1n dark — Dash to Dock / Ubuntu Dock no estilo do Mac. A folha de uma
+ * extensão vale mais que a do tema do Shell, então estes ajustes moram aqui
+ * (com seletores mais específicos que os da extensão da dock).
+ * Flutua acima da borda, vidro fosco com cantos arredondados, contorno de
+ * luz fino e sombra larga; ícones sem quadro no hover, ponto embaixo dos
+ * apps abertos (running-indicator-style DOT). */
 #uiGroup #dashtodockContainer #dash .dash-background,
 #uiGroup #dashtodockContainer.bottom #dash .dash-background,
 #uiGroup #dashtodockContainer.bottom.shrink #dash .dash-background,
@@ -10,35 +13,48 @@
 #uiGroup #dashtodockContainer.right #dash .dash-background,
 #uiGroup #dashtodockContainer.left.shrink #dash .dash-background,
 #uiGroup #dashtodockContainer.right.shrink #dash .dash-background {
-  border-radius: 0;
-  /* vidro discreto: pouco fundo, contorno de luz fino e sombra suave */
-  background-color: rgba(35, 35, 38, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  border-radius: 18px;
+  background-color: rgba(48, 48, 52, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.40);
   spacing: 0;
 }
+/* folga embaixo: a dock "flutua", como no Mac */
+#uiGroup #dashtodockContainer.bottom #dash,
+#uiGroup #dashtodockContainer.bottom.shrink #dash { margin-bottom: 6px; }
 #uiGroup #dashtodockContainer.bottom #dash #dashtodockDashContainer,
-#uiGroup #dashtodockContainer.bottom.shrink #dash #dashtodockDashContainer { padding: 4px 5px 0 5px; }
-/* ícones juntos: sem as margens e o recheio que a dock e o GNOME põem em
- * volta de cada ícone (sobram ~6 px entre eles) */
-#uiGroup #dashtodockContainer.bottom #dash .dash-item-container { margin: 0 1px; }
+#uiGroup #dashtodockContainer.bottom.shrink #dash #dashtodockDashContainer { padding: 5px 8px 0 8px; }
+#uiGroup #dashtodockContainer.bottom #dash .dash-item-container { margin: 0 2px; }
 #uiGroup #dashtodockContainer.bottom #dash .dash-item-container .app-well-app,
 #uiGroup #dashtodockContainer.bottom #dash .dash-item-container .show-apps,
 #uiGroup #dashtodockContainer.bottom #dash .dash-item-container .overview-tile {
-  padding: 4px 1px 7px 1px;
+  padding: 3px 2px 9px 2px;
   margin: 0;
 }
 #uiGroup #dashtodockContainer #dash .dash-item-container .overview-tile .overview-icon,
 #uiGroup #dashtodockContainer #dash .dash-item-container .show-apps .overview-icon {
-  border-radius: 0;
+  border-radius: 12px;
   padding: 2px;
 }
+/* sem quadro atrás do ícone (no Mac só o ponto indica o app aberto);
+ * o hover só clareia de leve */
 #uiGroup #dashtodockContainer .dash-item-container .overview-tile:hover .overview-icon,
 #uiGroup #dashtodockContainer .dash-item-container .overview-tile.focused .overview-icon,
 #uiGroup #dashtodockContainer .dash-item-container .show-apps:hover .overview-icon {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.07);
 }
-#uiGroup #dashtodockContainer.bottom #dash .dash-separator { background-color: rgba(255, 255, 255, 0.10); margin: 0 4px 4px 4px; }
+#uiGroup #dashtodockContainer.bottom #dash .dash-separator {
+  background-color: rgba(255, 255, 255, 0.18);
+  width: 1px;
+  margin: 6px 5px 10px 5px;
+}
+/* nome do app ao passar o mouse: balão arredondado acima da dock */
+#uiGroup .dash-label {
+  border-radius: 8px;
+  background-color: rgba(48, 48, 52, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 10px;
+}
 
 /* Áreas de trabalho no jeito do Omarchy (canto esquerdo da barra):
  * atual destacada, com janelas acesas, vazias apagadas. Cantos retos. */

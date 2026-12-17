@@ -247,6 +247,31 @@ step_system() {
     else
         log "full-upgrade pulado (--no-upgrade)"
     fi
+    keyboard_system
+}
+
+# Teclado do sistema (tela de login e console): B1N_TECLADO, padrão "br"
+# (ABNT2); "us+intl" para o americano internacional, "manter" não mexe.
+keyboard_system() {
+    local t="${B1N_TECLADO:-br}" f=/etc/default/keyboard lay var
+    [[ "$t" != manter ]] || return 0
+    lay="${t%%+*}"; var=""; [[ "$t" != *+* ]] || var="${t#*+}"
+    if [[ -f "$f" ]] && grep -qx "XKBLAYOUT=\"$lay\"" "$f" && grep -qx "XKBVARIANT=\"$var\"" "$f"; then
+        return 0
+    fi
+    [[ ! -f "$f" || -f "$f.b1n-orig" ]] || cp -a "$f" "$f.b1n-orig"
+    if [[ -f "$f" ]]; then
+        sed -i -E "s/^XKBLAYOUT=.*/XKBLAYOUT=\"$lay\"/; s/^XKBVARIANT=.*/XKBVARIANT=\"$var\"/" "$f"
+        grep -q '^XKBLAYOUT=' "$f" || echo "XKBLAYOUT=\"$lay\"" >> "$f"
+        grep -q '^XKBVARIANT=' "$f" || echo "XKBVARIANT=\"$var\"" >> "$f"
+    else
+        printf 'XKBMODEL="pc105"\nXKBLAYOUT="%s"\nXKBVARIANT="%s"\nXKBOPTIONS=""\nBACKSPACE="guess"\n' "$lay" "$var" > "$f"
+    fi
+    if have localectl; then
+        localectl set-x11-keymap "$lay" pc105 "$var" >/dev/null 2>&1 || true
+    fi
+    have setupcon && setupcon -k --force >/dev/null 2>&1 || true
+    ok "teclado do sistema: $t (tela de login e console)"
 }
 
 # Seção contrib do Debian (onde fica o ttf-mscorefonts-installer). O original

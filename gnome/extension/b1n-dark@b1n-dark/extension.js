@@ -140,17 +140,15 @@ class AreasDeTrabalho {
     }
 }
 
-// 3. Apps web em segundo plano (Discord, WhatsApp, Outlook…): cada um ganha
-//    um ícone na barra, abre minimizado ao entrar na sessão e, se a janela
-//    for fechada, volta a rodar escondido (as notificações continuam
-//    chegando). Clique mostra/esconde; botão direito tem "Encerrar".
+// 3. Apps web em segundo plano (Discord, WhatsApp, Outlook…): nada abre
+//    sozinho. Depois que você abre o app, ele ganha um ícone na barra e, se a
+//    janela for fechada, volta a rodar escondido (as notificações continuam
+//    chegando). Clique mostra/esconde; botão direito tem "Encerrar", que
+//    fecha de verdade e tira o ícone da barra.
 //    A lista vem de ~/.config/b1n-dark/segundo-plano (um nome por linha,
 //    aceita *; criado pelo scripts/webapps.sh).
 const PREFIXO = 'b1n-webapp-';
 const PADRAO = ['discord', 'whatsapp-*', 'outlook-*'];
-// vale para a sessão inteira do Shell: a extensão é desligada e religada a
-// cada bloqueio de tela, e os apps só devem ser abertos uma vez
-let iniciadosNestaSessao = false;
 
 function lerPadroes() {
     const caminho = GLib.build_filenamev([GLib.get_user_config_dir(), 'b1n-dark', 'segundo-plano']);
@@ -189,7 +187,7 @@ class BotaoSegundoPlano extends PanelMenu.Button {
         this.menu.addMenuItem(new PopupMenu.PopupMenuItem(item.nome, {reactive: false}));
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this.menu.addAction('Mostrar', () => item.mostrar());
-        this._encerrar = this.menu.addAction('Encerrar', () => item.encerrar());
+        this.menu.addAction('Encerrar', () => item.encerrar());
     }
 
     // clique esquerdo mostra/esconde; o direito (e o do meio) abre o menu
@@ -204,14 +202,13 @@ class BotaoSegundoPlano extends PanelMenu.Button {
     }
 
     atualizar(rodando, selo) {
-        // o CSS do St não tem opacidade: o ícone apagado é feito aqui
-        this._icone.opacity = rodando ? 255 : 90;
-        if (rodando) this.remove_style_class_name('b1n-bg-parado');
-        else this.add_style_class_name('b1n-bg-parado');
-        this._encerrar.setSensitive(rodando);
+        // só aparece na barra enquanto o app está aberto
+        this.visible = rodando;
+        if (!rodando)
+            this.menu.close();
         this._selo.text = selo;
         this._selo.visible = selo !== '';
-        this.accessible_name = `${this._item.nome}${rodando ? '' : ' (fechado)'}${selo ? `, ${selo} não lidas` : ''}`;
+        this.accessible_name = `${this._item.nome}${selo ? `, ${selo} não lidas` : ''}`;
     }
 });
 
@@ -295,14 +292,15 @@ class AppSegundoPlano {
         for (const id of this._sinaisJanelas.get(janela) ?? [])
             janela.disconnect(id);
         this._sinaisJanelas.delete(janela);
+        if (!this.encerrando && !this.janelas().length && !this._reabrir) {
+            this._reabrir = setTimeout(() => {
+                this._reabrir = 0;
+                if (!this.encerrando && !this.janelas().length)
+                    this.abrir(true);
+                this.atualizar();
+            }, 1500);
+        }
         this.atualizar();
-        if (this.encerrando || this.janelas().length || this._reabrir)
-            return;
-        this._reabrir = setTimeout(() => {
-            this._reabrir = 0;
-            if (!this.encerrando && !this.janelas().length)
-                this.abrir(true);
-        }, 1500);
     }
 
     atualizar() {
@@ -314,7 +312,9 @@ class AppSegundoPlano {
             if (n) { selo = n[1]; break; }
             if (/^[•●]/.test(t)) selo = '•';
         }
-        this.botao.atualizar(js.length > 0, selo);
+        // o ícone continua na barra enquanto o app reabre escondido
+        const ativo = js.length > 0 || (!this.encerrando && (this._reabrir || this.esconderAoAbrir));
+        this.botao.atualizar(Boolean(ativo), selo);
     }
 
     destroy() {
@@ -361,26 +361,6 @@ class SegundoPlano {
         for (const actor of global.get_window_actors())
             this._nova(actor.meta_window);
         this._apps.forEach(a => a.atualizar());
-
-        if (!iniciadosNestaSessao) {
-            iniciadosNestaSessao = true;
-            if (Main.layoutManager._startingUp) {
-                const id = Main.layoutManager.connect('startup-complete', () => {
-                    Main.layoutManager.disconnect(id);
-                    this._iniciar = setTimeout(() => this._abrirTodos(), 3000);
-                });
-            } else {
-                this._iniciar = setTimeout(() => this._abrirTodos(), 1000);
-            }
-        }
-    }
-
-    _abrirTodos() {
-        this._iniciar = 0;
-        for (const item of this._apps) {
-            if (!item.janelas().length)
-                item.abrir(true);
-        }
     }
 
     _item(janela) {
@@ -408,8 +388,6 @@ class SegundoPlano {
     }
 
     destroy() {
-        if (this._iniciar)
-            clearTimeout(this._iniciar);
         for (const [objeto, id] of this._sinais)
             objeto.disconnect(id);
         this._apps.forEach(a => a.destroy());

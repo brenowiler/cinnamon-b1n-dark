@@ -23,12 +23,16 @@
 # janela para ela.
 #
 # Estilo Omarchy (install.sh --estilo omarchy): a barra fica colada no topo,
-# reta e fina como a Waybar, as áreas só nos números (a atual sublinhada) e a
-# dock sólida, sem vidro (gnome/estilo-omarchy.css, somado à folha da
-# extensão b1n-dark).
+# reta e fina como a Waybar e as áreas só nos números, com a atual
+# sublinhada (gnome/estilo-omarchy.css, somado à folha da extensão b1n-dark).
 #
-# Layout: dock (Dash to Dock) embaixo, translúcida, quadrada, ícones juntos,
-# que se esconde quando uma janela encosta; ícones de bandeja (AppIndicator).
+# Layout: dock (Dash to Dock) embaixo no estilo do Mac (flutuante, vidro
+# fosco com cantos arredondados, ícones de 44 px, ponto embaixo dos apps
+# abertos), que se esconde quando uma janela encosta; Firefox fixo nela;
+# ícones de bandeja (AppIndicator).
+#
+# Teclado: português do Brasil (ABNT2) por padrão; B1N_TECLADO=us+intl
+# para o americano internacional, B1N_TECLADO=manter para não mexer.
 #
 # Zorin OS 18: o painel do Zorin (Zorin Taskbar), o menu e os ícones da área
 # de trabalho são desligados e a barra superior + dock do b1n entram no lugar;
@@ -69,7 +73,7 @@ while [[ $# -gt 0 ]]; do
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
         --no-sefaz)     DO_SEFAZ=0 ;;
-        -h|--help)      sed -n '3,51p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,55p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -267,6 +271,8 @@ apply_settings() {
     dset $tp/natural-scroll true
     ok "toque para clicar, toque duplo arrasta, ignora a palma ao digitar (tela sensível: nativo no GNOME)"
 
+    apply_keyboard
+
     apply_terminal
 
     step "Arquivos (Nautilus)"
@@ -276,6 +282,19 @@ apply_settings() {
 
     if [[ $DO_WALLPAPER -eq 1 ]]; then apply_wallpaper; fi
     if [[ $DO_POWER -eq 1 ]]; then apply_power; fi
+}
+
+# Teclado: B1N_TECLADO (padrão "br", ABNT2; "us+intl" para o americano
+# internacional; "manter" não mexe). Troca a lista inteira de layouts, o que
+# também tira métodos de entrada que o instalador tenha posto (ex.: japonês).
+apply_keyboard() {
+    local t="${B1N_TECLADO:-br}" k=/org/gnome/desktop/input-sources
+    [[ "$t" != manter ]] || return 0
+    step "Teclado"
+    dset $k/sources "[('xkb', $(q "$t"))]"
+    dset $k/mru-sources "[('xkb', $(q "$t"))]"
+    dset $k/per-window false
+    ok "layout $t$([[ $t == br ]] && echo ' (português do Brasil, ABNT2)')"
 }
 
 # Áreas de trabalho no jeito do Omarchy: quantidade fixa, números na barra
@@ -386,7 +405,8 @@ apply_power() {
 # nome com * fixa todos os que casarem (apps web de cada empresa).
 DOCK_APPS=(
     "org.gnome.Nautilus"
-    "google-chrome|firefox-esr|firefox|firefox_firefox|org.mozilla.firefox|brave-browser|com.brave.Browser"
+    "google-chrome|brave-browser|com.brave.Browser"
+    "firefox-esr|firefox|firefox_firefox|org.mozilla.firefox"
     "org.gnome.Terminal|org.gnome.Console"
     "code|com.visualstudio.code"
     "org.telegram.desktop|telegramdesktop"
@@ -444,7 +464,7 @@ apply_layout() {
         dset $d/intellihide true
         dset $d/intellihide-mode "'FOCUS_APPLICATION_WINDOWS'"
         dset $d/autohide true
-        dset $d/dash-max-icon-size 36
+        dset $d/dash-max-icon-size 44
         dset $d/icon-size-fixed true
         dset $d/custom-theme-shrink true
         dset $d/apply-custom-theme false
@@ -453,7 +473,7 @@ apply_layout() {
         dset $d/show-mounts false
         dset $d/show-apps-button true
         dset $d/show-apps-at-top false
-        dset $d/running-indicator-style "'DOTS'"
+        dset $d/running-indicator-style "'DOT'"
         dset $d/custom-theme-customize-running-dots true
         dset $d/custom-theme-running-dots-color "$(q "$(b1n_color '#e1ebf7')")"
         dset $d/custom-theme-running-dots-border-color "$(q "$(b1n_color '#e1ebf7')")"
@@ -463,7 +483,7 @@ apply_layout() {
         dset $d/multi-monitor false
         dset $d/height-fraction 0.9
         enable_extensions "$dock"
-        ok "dock embaixo, translúcida e quadrada, ícones de 36 px, some quando uma janela encosta"
+        ok "dock no estilo do Mac: flutuante, vidro com cantos arredondados, ícones de 44 px, ponto nos abertos; some quando uma janela encosta"
         zorin_layout_off
     else
         warn "Dash to Dock ausente (pacote gnome-shell-extension-dashtodock): sem dock fixa"

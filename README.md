@@ -287,18 +287,18 @@ code) e a inicial no ícone. Outros números:
 
 ### Em segundo plano na barra (GNOME)
 
-O **Discord**, os **WhatsApp** e os **Outlook** ficam abertos o tempo todo, como apps de bandeja:
+Depois que você abre o **Discord**, um **WhatsApp** ou um **Outlook**, ele fica rodando como app de
+bandeja (nada abre sozinho ao ligar o computador):
 
 ![Apps web em segundo plano na barra](docs/img/preview-gnome-segundo-plano.png)
 
-- ao entrar na sessão eles abrem **minimizados**, e as notificações chegam sem a janela estar à vista;
-- cada um tem um ícone na barra do topo, com a **contagem de não lidas** ao lado quando o site informa
-  (WhatsApp e Discord);
+- enquanto o app está aberto ele tem um ícone na barra do topo, com a **contagem de não lidas** ao
+  lado quando o site informa (WhatsApp e Discord), e as notificações chegam mesmo com a janela escondida;
 - **clique** mostra o app, e outro clique o esconde de novo;
 - **fechar a janela** (no × ou com Ctrl+W) não encerra o app: ele volta a abrir escondido em
   alguns segundos;
-- o **botão direito** no ícone abre um menu com **Encerrar**. O app encerrado fica com o ícone
-  apagado até você clicar nele de novo.
+- o **botão direito** no ícone abre um menu com **Encerrar**, que fecha o app de verdade e tira o
+  ícone da barra.
 
 A escolha fica em `~/.config/b1n-dark/segundo-plano`, com um app por linha (aceita `*`), e vale a
 partir da próxima vez que você entrar na sessão. Para trocar a lista pelo script:
@@ -467,16 +467,22 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   o dia de hoje em branco-gelo) e ícones de sistema à direita. Janelas maximizadas ficam abaixo dela.
   Menus, calendário, menu do sistema, notificações, visão geral e diálogos seguem a paleta b1n, todos
   retos.
+- **Teclado em português do Brasil (ABNT2)**, na sessão e na tela de login, mesmo que o instalador do
+  Debian tenha deixado outro (como o japonês). Para o americano internacional, use
+  `B1N_TECLADO=us+intl`; para não mexer, `B1N_TECLADO=manter`.
 - **Ritmo único de espaçamento** em todo o sistema: 2 px dentro de um grupo, 4–6 px entre itens e 8–12 px
   nas bordas e entre seções. Vale para a barra, os menus, o calendário, as notificações e as configurações
   rápidas do Shell, para os apps GTK 4/libadwaita (linhas de 40 px em vez de 50, barra lateral, menus,
   páginas de preferências), para a lista do Arquivos (linhas de 40 px em vez de 52) e para o painel do
   Monitor SEFAZ. Controles, ícones e texto mantêm o tamanho; só a folga entre eles diminui.
-- **Dock** (Dash to Dock) embaixo, centralizada, do tamanho do conteúdo, fundo bem translúcido e
-  quadrado, ícones de 36 px juntos e pontos branco-gelo nos apps abertos. Ela se esconde quando uma janela
-  encosta. O estilo vem da extensão própria `b1n-dark@b1n-dark`, porque o GNOME dá prioridade
+- **Dock no estilo do Mac** (Dash to Dock) embaixo, centralizada e flutuando um pouco acima da borda:
+  vidro fosco com cantos arredondados, contorno de luz fino, sombra larga, ícones de 44 px e um ponto
+  embaixo de cada app aberto. Ela se esconde quando uma janela encosta.
+
+  ![Dock no estilo do Mac](docs/img/preview-gnome-dock-mac.png)
+ O estilo vem da extensão própria `b1n-dark@b1n-dark`, porque o GNOME dá prioridade
   ao CSS das extensões sobre o tema do Shell. Recebe os apps instalados que existirem: Arquivos,
-  Chrome/Firefox, terminal, VS Code, Telegram, Discord, Teams e Outlook de cada empresa, WhatsApp,
+  Chrome, Firefox, terminal, VS Code, Telegram, Discord, Teams e Outlook de cada empresa, WhatsApp,
   ChatGPT, Claude, OBS, DBeaver e Configurações (ou as versões Electron, se instaladas).
 - **Áreas de trabalho no jeito do Omarchy**: 5 áreas fixas, com os números **1 2 3 4 5** no canto
   esquerdo da barra (no lugar do botão Atividades). A área atual fica destacada em branco-gelo, as que
@@ -611,7 +617,7 @@ themes/b1n-dark/                     tema GTK 3/4 + GNOME Shell + Cinnamon
 ├── gnome-shell/gnome-shell.css      barra suspensa, calendário, menu do sistema, visão geral
 └── cinnamon/cinnamon.css            painel, menus e diálogos do Cinnamon
 gnome/
-├── extension/b1n-dark@b1n-dark/     extensão só de CSS: dock quadrada e translúcida
+├── extension/b1n-dark@b1n-dark/     extensão: áreas de trabalho, apps em segundo plano e dock no estilo do Mac
 └── wallpaper/                       Europa (3840×2160 e 1920×1080)
 configs/
 ├── fontconfig/99-b1n-typography.conf

@@ -33,10 +33,10 @@
 #   --remove         remove os atalhos e ícones (mantém logins e dados)
 #   --purge          remove também as pastas de dados (sai das contas)
 #   --list           lista os apps web instalados
-# Segundo plano (GNOME, extensão b1n dark): os apps escolhidos abrem
-# minimizados ao entrar na sessão, ganham um ícone na barra (clique
+# Segundo plano (GNOME, extensão b1n dark): nada abre sozinho. Depois que
+# você abre um dos apps escolhidos, ele ganha um ícone na barra (clique
 # mostra/esconde, botão direito encerra, com a contagem de não lidas) e
-# voltam escondidos se a janela for fechada. A lista fica em
+# volta escondido se a janela for fechada. A lista fica em
 # ~/.config/b1n-dark/segundo-plano (vale na próxima sessão).
 # Variáveis: B1N_CONTAS_365 (mesmo formato de --contas)
 #            B1N_WHATSAPP (mesmo formato de --whatsapp)
