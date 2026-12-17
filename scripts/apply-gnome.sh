@@ -31,6 +31,9 @@
 # abertos), que se esconde quando uma janela encosta; Firefox fixo nela;
 # ícones de bandeja (AppIndicator).
 #
+# Notas adesivas (se o Sticky Notes estiver instalado): Super+N cria uma nota
+# nova, Super+Shift+N mostra todas.
+#
 # Teclado: português do Brasil (ABNT2) por padrão; B1N_TECLADO=us+intl
 # para o americano internacional, B1N_TECLADO=manter para não mexer.
 #
@@ -73,7 +76,7 @@ while [[ $# -gt 0 ]]; do
         --no-wallpaper) DO_WALLPAPER=0 ;;
         --keep-power)   DO_POWER=0 ;;
         --no-sefaz)     DO_SEFAZ=0 ;;
-        -h|--help)      sed -n '3,55p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '3,58p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "Opção desconhecida: $1" ;;
     esac
     shift
@@ -98,6 +101,7 @@ DCONF_TREES=(
     "power:/org/gnome/settings-daemon/plugins/power/"
     "terminal:/org/gnome/terminal/legacy/"
     "nautilus:/org/gnome/nautilus/"
+    "atalhos:/org/gnome/settings-daemon/plugins/media-keys/"
 )
 
 SEFAZ_UUID="monitor-sefaz@b1n"
@@ -272,6 +276,7 @@ apply_settings() {
     ok "toque para clicar, toque duplo arrasta, ignora a palma ao digitar (tela sensível: nativo no GNOME)"
 
     apply_keyboard
+    apply_notas
 
     apply_terminal
 
@@ -295,6 +300,43 @@ apply_keyboard() {
     dset $k/mru-sources "[('xkb', $(q "$t"))]"
     dset $k/per-window false
     ok "layout $t$([[ $t == br ]] && echo ' (português do Brasil, ABNT2)')"
+}
+
+# Notas adesivas (Sticky Notes, etapa "notas" do setup-apps): Super+N cria
+# uma nota nova (quantas quiser) e Super+Shift+N mostra todas. O Super+N do
+# GNOME (foco na notificação) sai para dar lugar ao atalho.
+NOTAS_APP="com.vixalien.sticky"
+MK=/org/gnome/settings-daemon/plugins/media-keys
+apply_notas() {
+    have flatpak && flatpak info "$NOTAS_APP" >/dev/null 2>&1 || return 0
+    step "Notas adesivas (atalhos)"
+    mkdir -p "$HOME/.local/bin"
+    install -m 0755 "$ROOT/scripts/bin/b1n-nota" "$HOME/.local/bin/b1n-nota"
+    atalho b1n-nota-nova "Nota adesiva nova" "$HOME/.local/bin/b1n-nota" "<Super>n"
+    atalho b1n-nota-todas "Todas as notas adesivas" "$HOME/.local/bin/b1n-nota todas" "<Super><Shift>n"
+    dset /org/gnome/shell/keybindings/focus-active-notification "@as []"
+    ok "Super+N: nota nova · Super+Shift+N: todas as notas"
+}
+
+# Atalho personalizado do GNOME (o mesmo das Configurações › Teclado).
+atalho() { # id nome comando tecla
+    local path="$MK/custom-keybindings/$1/" lista
+    lista="$(dconf read "$MK/custom-keybindings" 2>/dev/null || true)"
+    lista="$(python3 - "$lista" "$path" <<'PY'
+import ast, sys
+atual, novo = sys.argv[1].strip(), sys.argv[2]
+if atual.startswith("@as"):
+    atual = atual[3:].strip()
+itens = ast.literal_eval(atual) if atual else []
+if novo not in itens:
+    itens.append(novo)
+print("[" + ", ".join("'%s'" % i for i in itens) + "]")
+PY
+)"
+    dset "$MK/custom-keybindings" "$lista"
+    dset "${path}name" "$(q "$2")"
+    dset "${path}command" "$(q "$3")"
+    dset "${path}binding" "$(q "$4")"
 }
 
 # Áreas de trabalho no jeito do Omarchy: quantidade fixa, números na barra

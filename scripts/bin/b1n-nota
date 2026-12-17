@@ -1,0 +1,16 @@
+#!/bin/sh
+# b1n dark — notas adesivas (Sticky Notes) por atalho.
+#   b1n-nota          nota nova (Super+N)
+#   b1n-nota todas    todas as notas (Super+Shift+N)
+# Com o app aberto, a opção --new-note só mostra as notas que já existem;
+# por isso a ação vai direto ao app pelo D-Bus (gapplication action).
+APP=com.vixalien.sticky
+case "${1:-nova}" in
+    todas) acao=all-notes; opcao=--all-notes ;;
+    *)     acao=new-note;  opcao=--new-note ;;
+esac
+if gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+        --method org.freedesktop.DBus.NameHasOwner "$APP" 2>/dev/null | grep -q true; then
+    exec gapplication action "$APP" "$acao"
+fi
+exec flatpak run "$APP" "$opcao"

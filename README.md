@@ -827,7 +827,7 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) *(opcional)* | Flathub | cliente não oficial do Microsoft Teams, de código aberto |
 | Spotify *(opcional)* | Flathub (`com.spotify.Client`) | evita a rotação frequente da chave do repositório APT do Spotify |
 | Telegram | Flathub (`org.telegram.desktop`) | atualiza sozinho |
-| Sticky Notes (notas adesivas) | Flathub (`com.vixalien.sticky`, etapa `notas`) | feito para o GNOME (GTK4/libadwaita): notas coloridas em janelas pequenas, salvas sozinhas |
+| Sticky Notes (notas adesivas) | Flathub (`com.vixalien.sticky`, etapa `notas`) | feito para o GNOME (GTK4/libadwaita): notas coloridas em janelas pequenas, salvas sozinhas. **Super+N** cria uma nota nova (quantas quiser) e **Super+Shift+N** mostra todas |
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos |
 | ChatGPT *(opcional)* | `.deb` oficial da OpenAI | registra o repositório da OpenAI e passa a atualizar pelo `apt`. amd64/arm64 |
 | Claude *(opcional)* | repositório APT oficial da Anthropic | chave verificada pela impressão digital antes de ser gravada. amd64/arm64 |
