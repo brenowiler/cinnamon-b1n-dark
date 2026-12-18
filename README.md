@@ -826,7 +826,7 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | Google Chrome | `.deb` oficial do Google | o pacote registra o repositório do Google e passa a atualizar pelo `apt` |
 | Visual Studio Code | repositório oficial Microsoft | `vscode.sources` + `/usr/share/keyrings/microsoft.gpg`, os mesmos caminhos da documentação da Microsoft |
 | DBeaver CE | repositório oficial `dbeaver.io` | atualiza pelo `apt`. O JRE vem embutido no pacote |
-| HopToDesk | `.deb` oficial, com fallback para o Flathub | o arquivo é validado com `dpkg-deb` antes da instalação |
+| HopToDesk | `.deb` oficial, com fallback para o Flathub | o arquivo é validado com `dpkg-deb` antes da instalação; liga o **tema escuro** do próprio HopToDesk (veja abaixo) |
 | Apps web: ChatGPT, Claude, Discord, WhatsApp Pessoal e Teknisa, Outlook e Teams de cada empresa | Chrome (`--app`), sem root (`scripts/webapps.sh`) | moldura do sistema, uma pasta de dados por app, ícone com a inicial da empresa |
 | Discord *(opcional)* | Flathub (`com.discordapp.Discord`) | o `.deb` oficial não tem repositório e não se atualiza sozinho |
 | [Teams for Linux](https://flathub.org/en/apps/com.github.IsmaelMartinez.teams_for_linux) *(opcional)* | Flathub | cliente não oficial do Microsoft Teams, de código aberto |
@@ -840,6 +840,12 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | Fontes da Microsoft: Arial, Times New Roman, Courier New, Verdana, Georgia, Trebuchet MS, Comic Sans, Impact, Andale Mono | APT (`ttf-mscorefonts-installer`, etapa `documentos`) | no Debian liga a seção `contrib` e aceita a licença da Microsoft. O pacote baixa as fontes do SourceForge |
 | Carlito, Caladea e Liberation | APT (etapa `documentos`) | métricas idênticas às da Calibri, Cambria, Arial, Times e Courier: o texto ocupa o mesmo espaço no PDF |
 | Fontes do Google: Noto (com emoji), Roboto, Open Sans, Lato, Montserrat | APT (etapa `documentos`) | as mais comuns em PDFs gerados pela web e pelo Google Docs |
+
+**HopToDesk e o tema:** a interface do HopToDesk é desenhada por ele mesmo (motor Sciter, com o estilo
+embutido no programa), então não segue o tema GTK; a moldura da janela já é a do sistema. A etapa
+`hoptodesk` liga o **tema escuro** dele (a opção *Tema escuro* das configurações, `allow-darktheme`) na
+configuração do serviço e na sua, parando o serviço durante a troca. Para aplicar numa instalação que já
+existe: `sudo ./scripts/setup-apps.sh --only hoptodesk` (feche o HopToDesk antes).
 
 ## Requisitos
 

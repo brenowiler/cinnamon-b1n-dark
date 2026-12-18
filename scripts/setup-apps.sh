@@ -463,10 +463,44 @@ step_dbeaver() {
     apt-get install -y dbeaver-ce
 }
 
+# O HopToDesk desenha a própria interface (Sciter) e não segue o tema GTK;
+# a moldura da janela já é a do sistema. O que dá para acertar é o tema
+# escuro dele (allow-darktheme), ligado aqui na configuração do serviço (root,
+# no .deb) e na do usuário. O serviço guarda a configuração na memória, então
+# fica parado durante a troca.
+hoptodesk_tema() {
+    local tema="$B1N_PROJECT_ROOT/scripts/lib/hoptodesk_tema.py" home="" arqs=() a servico=0
+    [[ -n "$TARGET_USER" && "$TARGET_USER" != root ]] && home="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+    if pkg_installed hoptodesk; then
+        arqs+=(/root/.config/hoptodesk/HopToDesk2.toml)
+        [[ -n "$home" ]] && arqs+=("$home/.config/hoptodesk/HopToDesk2.toml")
+    fi
+    if [[ -n "$home" ]] && have flatpak && flatpak info --system com.hoptodesk.HopToDesk >/dev/null 2>&1; then
+        arqs+=("$home/.var/app/com.hoptodesk.HopToDesk/config/hoptodesk/HopToDesk2.toml")
+    fi
+    (( ${#arqs[@]} )) || return 0
+    if have systemctl && systemctl is-active --quiet hoptodesk 2>/dev/null; then
+        systemctl stop hoptodesk && servico=1
+    fi
+    for a in "${arqs[@]}"; do
+        # na pasta pessoal grava como o próprio usuário (nada fica do root)
+        if [[ -n "$home" && "$a" == "$home"/* ]]; then
+            runuser -u "$TARGET_USER" -- python3 "$tema" "$a" Y
+        else
+            python3 "$tema" "$a" Y
+        fi || warn "não gravou o tema escuro em $a"
+    done
+    (( servico )) && systemctl start hoptodesk
+    ok "HopToDesk com o tema escuro dele (a interface não segue o tema GTK)"
+    if pgrep -x hoptodesk -u "${TARGET_USER:-root}" >/dev/null 2>&1; then
+        log "  feche e abra o HopToDesk para ver o tema escuro"
+    fi
+}
+
 step_hoptodesk() {
-    if pkg_installed hoptodesk; then ok "hoptodesk já instalado (.deb)"; return 0; fi
+    if pkg_installed hoptodesk; then ok "hoptodesk já instalado (.deb)"; hoptodesk_tema; return 0; fi
     if have flatpak && flatpak info --system com.hoptodesk.HopToDesk >/dev/null 2>&1; then
-        ok "HopToDesk já instalado (Flathub)"; return 0
+        ok "HopToDesk já instalado (Flathub)"; hoptodesk_tema; return 0
     fi
     local deb="$WORKDIR/hoptodesk.deb"
     if [[ "$ARCH" == amd64 ]] \
@@ -480,6 +514,7 @@ step_hoptodesk() {
         flatpak_app com.hoptodesk.HopToDesk
         set_result "ok (Flathub)"
     fi
+    hoptodesk_tema
 }
 
 step_discord() { flatpak_app com.discordapp.Discord; }
