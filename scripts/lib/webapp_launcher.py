@@ -14,34 +14,51 @@ nenhum outro programa alcança). Por esse canal:
 
 Se o canal falhar, o app abre e funciona como antes, só sem esses ajustes.
 
-Uso: webapp_launcher.py [--manter HOSTS] [--origem URL --permitir PERMS]...
-                        -- COMANDO-DO-CHROME...
-  --manter HOSTS     hosts que ficam no app (vírgula; vale para subdomínios)
-  --origem URL       origem que recebe as permissões seguintes
-  --permitir PERMS   permissões do CDP (vírgula), ex.: notifications,audioCapture
+  * links de certos sites podem abrir em outro app web (--rota): no Outlook
+    de uma empresa, o link do Teams abre no Teams da mesma empresa;
+  * links protegidos do Outlook (safelinks) são desembrulhados antes.
+
+Uso: webapp_launcher.py [--manter HOSTS] [--sem-login] [--rota HOSTS DESKTOP]...
+                        [--origem URL --permitir PERMS]... -- COMANDO-DO-CHROME...
+  --manter HOSTS       hosts que ficam no app (vírgula; vale para subdomínios)
+  --sem-login          nem as janelas de login ficam no app: todo link sai
+  --rota HOSTS DESKTOP links desses hosts abrem no app web do .desktop
+  --origem URL         origem que recebe as permissões seguintes
+  --permitir PERMS     permissões do CDP (vírgula), ex.: notifications,audioCapture
 """
 import json
 import os
+import shlex
 import subprocess
 import sys
 import threading
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 # logins que abrem em janela própria e precisam ficar no app
 LOGIN = ["login.microsoftonline.com", "login.live.com", "login.microsoft.com",
          "accounts.google.com", "appleid.apple.com"]
 
 
+def hosts(texto):
+    return [h.strip().lower() for h in texto.split(",") if h.strip()]
+
+
 def argumentos(argv):
-    manter, permissoes, origem = list(LOGIN), [], None
+    manter, permissoes, origem, rotas, login = [], [], None, [], True
     i = 0
     while i < len(argv):
         a = argv[i]
         if a == "--":
-            return manter, permissoes, argv[i + 1:]
+            return (manter + (LOGIN if login else [])), rotas, permissoes, argv[i + 1:]
         if a == "--manter":
-            manter += [h.strip().lower() for h in argv[i + 1].split(",") if h.strip()]
+            manter += hosts(argv[i + 1])
             i += 2
+        elif a == "--sem-login":
+            login = False
+            i += 1
+        elif a == "--rota":
+            rotas.append((hosts(argv[i + 1]), argv[i + 2]))
+            i += 3
         elif a == "--origem":
             origem = argv[i + 1]
             i += 2
@@ -54,12 +71,52 @@ def argumentos(argv):
     sys.exit("uso: webapp_launcher.py [opções] -- comando do Chrome")
 
 
+def do_host(url, lista):
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in lista)
+
+
 def fica_no_app(url, manter):
-    parte = urlsplit(url)
-    if parte.scheme not in ("http", "https"):
+    if urlsplit(url).scheme not in ("http", "https"):
         return True   # about:, blob:, data:, chrome: ficam onde estão
-    host = (parte.hostname or "").lower()
-    return any(host == h or host.endswith("." + h) for h in manter)
+    return do_host(url, manter)
+
+
+def desembrulhar(url):
+    """Link protegido do Outlook (safelinks) → o endereço de verdade."""
+    parte = urlsplit(url)
+    if (parte.hostname or "").lower().endswith("safelinks.protection.outlook.com"):
+        dentro = parse_qs(parte.query).get("url")
+        if dentro and urlsplit(dentro[0]).scheme in ("http", "https"):
+            return dentro[0]
+    return url
+
+
+def comando_do_app(desktop, url):
+    """O Exec= do .desktop de outro app web, abrindo direto no endereço."""
+    try:
+        with open(desktop, encoding="utf-8") as f:
+            linha = next(l for l in f if l.startswith("Exec="))
+        partes = shlex.split(linha[5:].strip())
+    except (OSError, StopIteration, ValueError):
+        return None
+    trocou = False
+    for i, parte in enumerate(partes):
+        if parte.startswith("--app="):
+            partes[i], trocou = "--app=" + url, True
+    return partes if trocou else None
+
+
+def abrir_no_app(desktop, url):
+    """Abre no app web de destino; se não der, no navegador padrão."""
+    comando = comando_do_app(desktop, url)
+    if not comando:
+        return abrir_fora(url)
+    try:
+        subprocess.Popen(comando, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        abrir_fora(url)
 
 
 class Canal:
@@ -103,7 +160,7 @@ def abrir_fora(url):
         pass
 
 
-def vigiar(canal, manter, permissoes):
+def vigiar(canal, manter, rotas, permissoes):
     canal.enviar("Target.setDiscoverTargets", discover=True)
     for origem, perms in permissoes:
         canal.enviar("Browser.grantPermissions", origin=origem, permissions=perms)
@@ -124,13 +181,18 @@ def vigiar(canal, manter, permissoes):
         if not url or url.startswith("about:"):
             continue          # window.open ainda sem endereço: espera a mudança
         decididas.add(alvo)
-        if not fica_no_app(url, manter):
+        real = desembrulhar(url)
+        destino = next((d for lista, d in rotas if do_host(real, lista)), None)
+        if destino:
             canal.enviar("Target.closeTarget", targetId=alvo)
-            abrir_fora(url)
+            abrir_no_app(destino, real)
+        elif not fica_no_app(real, manter):
+            canal.enviar("Target.closeTarget", targetId=alvo)
+            abrir_fora(real)
 
 
 def main():
-    manter, permissoes, comando = argumentos(sys.argv[1:])
+    manter, rotas, permissoes, comando = argumentos(sys.argv[1:])
     if not comando:
         sys.exit("uso: webapp_launcher.py [opções] -- comando do Chrome")
     # o Chrome lê comandos no descritor 3 e responde no 4
@@ -152,7 +214,7 @@ def main():
     os.close(ler_chrome)
     os.close(escrever_chrome)
     canal = Canal(escrever_nosso, ler_nosso)
-    threading.Thread(target=vigiar, args=(canal, manter, permissoes), daemon=True).start()
+    threading.Thread(target=vigiar, args=(canal, manter, rotas, permissoes), daemon=True).start()
     sys.exit(proc.wait())
 
 

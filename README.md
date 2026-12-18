@@ -290,9 +290,14 @@ code) e a inicial no ícone. Outros números:
 Cada app web abre por um lançador próprio (`scripts/lib/webapp_launcher.py`), que conversa com o Chrome
 daquele app por um canal privado (`--remote-debugging-pipe`, sem porta de rede):
 
-- **links para fora do site** (um link recebido no WhatsApp, um anexo do SharePoint no Outlook) abrem no
-  seu **navegador padrão**, já logado, e não numa janela solta do perfil do app. Janelas do próprio site
+- **links para fora do site** (um anexo do SharePoint no Outlook, um link no Discord) abrem no seu
+  **navegador padrão**, já logado, e não numa janela solta do perfil do app. Janelas do próprio site
   e as de login (Microsoft, Google, Apple) continuam no app;
+- **WhatsApp**: **todo** link que você abre nele vai para o navegador padrão, sem exceção;
+- **Teams da mesma empresa**: um link do Teams (reunião, chat, canal) no e-mail do **Outlook Teknisa** abre
+  no **Teams Teknisa**; no **Outlook Sodexo**, no **Teams Sodexo**. Assim a reunião já entra com a conta
+  certa. Links protegidos do Outlook (`safelinks.protection.outlook.com`) são desembrulhados antes, então
+  isso vale também para eles;
 - **permissões liberadas**: notificações e área de transferência em todos; microfone e câmera também no
   WhatsApp, Discord, Teams, ChatGPT e Claude. O Chrome não pergunta na primeira vez;
 - **não lidas na dock**: a contagem aparece num círculo vermelho em cima do ícone (GNOME), além da barra

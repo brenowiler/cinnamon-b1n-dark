@@ -195,8 +195,9 @@ seed_profile() { # pasta nome
 # permissões liberadas sem perguntar.
 P_BASE="notifications,clipboardReadWrite,clipboardSanitizedWrite"
 P_VOZ="$P_BASE,audioCapture,videoCapture"
+# EXTRA: opções a mais para o próximo webapp (--sem-login, --rota …)
 regras() { # "hosts,..." "permissões" origem...
-    MANTER="$1" PERMS="$2"; shift 2; ORIGENS=("$@")
+    MANTER="$1" PERMS="$2"; shift 2; ORIGENS=("$@"); EXTRA=()
 }
 
 # webapp slug "Nome" url "Categorias;" monograma selo ícone-do-tema...
@@ -217,7 +218,9 @@ webapp() {
     # StartupWMClass; --ozone-platform=x11 garante isso também no GNOME
     # (Wayland), onde o Mutter desenha a mesma moldura do tema.
     # o lançador passa as regras ao Chrome pelo canal privado (pipe)
-    lanca="\"python3\" \"$LAUNCHER\" --manter $MANTER"
+    lanca="\"python3\" \"$LAUNCHER\""
+    [[ -n "$MANTER" ]] && lanca+=" --manter $MANTER"
+    for o in "${EXTRA[@]}"; do lanca+=" \"$o\""; done
     for o in "${ORIGENS[@]}"; do lanca+=" --origem $o --permitir $PERMS"; done
     cat > "$desk" <<DESK
 [Desktop Entry]
@@ -269,7 +272,9 @@ print(re.sub(r"[^a-z0-9]+", "-", t).strip("-"))' "$1"; }
 IFS=',' read -r -a LISTA_W <<<"$WHATS"
 for nome in "${LISTA_W[@]}"; do
     nome="$(echo "$nome" | xargs)"; [[ -n "$nome" ]] || continue
-    regras web.whatsapp.com "$P_VOZ" https://web.whatsapp.com
+    # todo link aberto no WhatsApp vai para o navegador normal
+    regras "" "$P_VOZ" https://web.whatsapp.com
+    EXTRA=(--sem-login)
     webapp "whatsapp-$(slugify "$nome")" "WhatsApp $nome" "https://web.whatsapp.com/" \
         "Network;Chat;InstantMessaging;" Wa "${nome:0:1}" whatsapp whatsapp-desktop com.ktechpit.whatsie
     n=$((n + 1))
@@ -281,6 +286,8 @@ if [[ $M365 -eq 1 ]]; then
         s="$(slugify "$conta")"
         regras outlook.office.com,outlook.office365.com,outlook.cloud.microsoft,outlook.live.com \
             "$P_BASE" https://outlook.office.com https://outlook.cloud.microsoft
+        # link do Teams no e-mail desta empresa abre no Teams desta empresa
+        EXTRA=(--rota teams.cloud.microsoft,teams.microsoft.com,teams.live.com "$APPS_DIR/${PREFIX}teams-$s.desktop")
         webapp "outlook-$s" "Outlook $conta" "https://outlook.office.com/mail/" \
             "Network;Office;Email;" Ol "${conta:0:1}" ms-outlook outlook solstice-microsoft-outlook
         regras teams.cloud.microsoft,teams.microsoft.com,teams.live.com \
