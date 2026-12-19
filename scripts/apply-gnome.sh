@@ -481,7 +481,7 @@ apply_power() {
     dset /org/gnome/desktop/screensaver/lock-enabled false
     dset /org/gnome/desktop/screensaver/idle-activation-enabled false
     if [[ -f /etc/systemd/logind.conf.d/90-b1n-lid.conf ]]; then
-        ok "sem suspensão por inatividade · tela sempre acesa · tampa fechada não faz nada"
+        ok "sem suspensão por inatividade · tela sempre acesa · tampa fechada bloqueia"
     else
         ok "sem suspensão por inatividade · tela sempre acesa"
         warn "falta a parte do sistema para a tampa: sudo scripts/setup-apps.sh --only power --no-upgrade"

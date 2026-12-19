@@ -196,10 +196,10 @@
       "id": "power",
       "kind": "root",
       "category": "sistema",
-      "name": "Tampa e suspensão",
+      "name": "Energia e tampa",
       "monogram": "Pw",
-      "summary": "Fechar a tampa do notebook não suspende nem apaga a tela",
-      "description": "Configura o systemd-logind para ignorar a tampa (na tomada, na bateria e com monitor externo) e não suspender por inatividade. A parte da sessão (tela que não apaga nem bloqueia sozinha) vem com o tema. Suspender pelo menu continua funcionando. Sai ao remover.",
+      "summary": "Alto desempenho; fechar a tampa bloqueia a tela sem suspender",
+      "description": "Liga o perfil de alto desempenho (power-profiles-daemon) e configura o systemd-logind para bloquear a tela ao fechar a tampa, sem suspender (na tomada e na bateria; com monitor externo, nada acontece). Não suspende por inatividade. A parte da sessão (tela que não apaga sozinha) vem com o tema. Suspender pelo menu continua funcionando. Ao remover, a tampa e o perfil equilibrado voltam ao padrão.",
       "method": "systemd-logind",
       "check": {
         "file": "/etc/systemd/logind.conf.d/90-b1n-lid.conf"

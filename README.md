@@ -604,10 +604,19 @@ A etapa `login` ajusta a **tela de login** (GDM): modo escuro, destaque *slate*,
 dados `gdm` do dconf (`/etc/dconf/db/gdm.d/90-b1n-dark`). O fundo da tela de login faz parte do tema do
 Shell do GDM e continua o padrão. `--remove login` desfaz.
 
-A etapa `power` é para notebook: **fechar a tampa não faz nada** (não suspende, não hiberna, não
-desliga), na tomada, na bateria e com monitor externo, e o sistema não suspende por inatividade. Fica em
-`/etc/systemd/logind.conf.d/90-b1n-lid.conf`, que vale também na tela de login. Suspender pelo menu de
-sair continua funcionando. `--remove power` desfaz.
+A etapa `power` é para notebook:
+
+- **alto desempenho**: o perfil `performance` do power-profiles-daemon, que fica guardado entre
+  reinícios (dá para trocar no menu do canto superior direito). Notebooks sem esse perfil ficam no
+  equilibrado, com um aviso;
+- **fechar a tampa bloqueia a tela**, sem suspender, sem hibernar e sem desligar, na tomada e na
+  bateria: ao abrir, pede a senha e tudo continua rodando. Com monitor externo ligado, fechar a tampa
+  não faz nada, para você trabalhar só no monitor;
+- o sistema não suspende por inatividade.
+
+A tampa fica em `/etc/systemd/logind.conf.d/90-b1n-lid.conf`, que vale também na tela de login.
+Suspender pelo menu de sair continua funcionando. `--remove power` desfaz (tampa padrão e perfil
+equilibrado).
 
 ### `scripts/apply-app-profiles.sh`
 

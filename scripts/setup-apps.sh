@@ -24,7 +24,7 @@
 #      Claude, Discord, WhatsApp, Outlook e Teams viram apps web (scripts/webapps.sh, sem root).
 #   4. Navegadores: Firefox e Chrome seguem o tema do sistema (políticas)
 #   5. Tela de login: GDM (GNOME) ou LightDM (Cinnamon) escura, com as fontes b1n
-#   6. Energia: fechar a tampa do notebook não suspende nem desliga a tela
+#   6. Energia: alto desempenho; fechar a tampa do notebook bloqueia a tela, sem suspender
 #
 # Cada etapa roda isolada: o primeiro comando que falha encerra só aquela
 # etapa (com o comando e a linha no log) e as demais continuam. Toda a saída
@@ -44,7 +44,7 @@
 #         opcionais (Electron): discord teams spotify chatgpt claude
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
-#         power (tampa fechada não suspende: systemd-logind) ·
+#         power (alto desempenho; tampa fechada bloqueia sem suspender) ·
 #         opencode (agente de código no terminal: /usr/local/bin/opencode;
 #         rodar de novo atualiza para a última versão) ·
 #         notas (Sticky Notes: notas adesivas do GNOME, Flathub) ·
@@ -723,30 +723,53 @@ browsers_restore() {
 }
 
 # Energia: quem age na tampa do notebook é o systemd-logind (também na tela
-# de login e sem sessão aberta). Aqui ele passa a ignorar a tampa, na tomada,
-# na bateria e com monitor externo; e não suspende por inatividade. Suspender
-# pelo menu continua funcionando. A parte da sessão (tela que não apaga,
-# sem suspensão por inatividade) é do apply-gnome.sh. Remover: --remove power
+# de login e sem sessão aberta). Fechar a tampa BLOQUEIA a sessão, sem
+# suspender, na tomada e na bateria; com monitor externo não faz nada (dá
+# para trabalhar só no monitor). Não suspende por inatividade. Suspender pelo
+# menu continua funcionando. Perfil de energia: alto desempenho
+# (power-profiles-daemon, guardado entre reinícios). A parte da sessão (tela
+# que não apaga, sem suspensão por inatividade) é do apply-gnome.sh.
+# Remover: --remove power (volta a tampa e o perfil equilibrado)
 LOGIND_CONF=/etc/systemd/logind.conf.d/90-b1n-lid.conf
 step_power() {
     install -d -m 0755 "$(dirname "$LOGIND_CONF")"
     cat > "$LOGIND_CONF" <<'CONF'
 # b1n-dark (gerado por setup-apps.sh; remova com --remove power)
-# Fechar a tampa do notebook não suspende, não hiberna e não desliga.
+# Fechar a tampa do notebook bloqueia a tela (não suspende, não hiberna e
+# não desliga). Com monitor externo ligado, fechar a tampa não faz nada.
 [Login]
-HandleLidSwitch=ignore
-HandleLidSwitchExternalPower=ignore
+HandleLidSwitch=lock
+HandleLidSwitchExternalPower=lock
 HandleLidSwitchDocked=ignore
 IdleAction=ignore
 CONF
     chmod 0644 "$LOGIND_CONF"
     # o logind relê a configuração com SIGHUP, sem derrubar as sessões
     systemctl kill -s HUP systemd-logind 2>/dev/null || true
-    ok "tampa fechada: nada acontece (na tomada, na bateria e com monitor externo) · vale por completo após reiniciar"
+    ok "tampa fechada: bloqueia a tela, sem suspender (na tomada e na bateria) · com monitor externo: nada"
+
+    # alto desempenho: o power-profiles-daemon guarda o perfil e o repõe ao ligar
+    if ! have powerprofilesctl; then
+        apt_update
+        apt_install_available power-profiles-daemon || true
+        systemctl enable --now power-profiles-daemon 2>/dev/null || true
+    fi
+    if ! have powerprofilesctl; then
+        warn "power-profiles-daemon indisponível: perfil de energia não mudou"
+    elif powerprofilesctl list 2>/dev/null | grep -q 'performance:'; then
+        if powerprofilesctl set performance 2>/dev/null; then
+            ok "perfil de energia: alto desempenho (fica assim após reiniciar; troque no menu do canto)"
+        else
+            warn "não consegui ligar o alto desempenho (powerprofilesctl set performance)"
+        fi
+    else
+        warn "este notebook não oferece o perfil de alto desempenho; fica o equilibrado"
+    fi
 }
 power_restore() {
     rm -f "$LOGIND_CONF"
     systemctl kill -s HUP systemd-logind 2>/dev/null || true
+    have powerprofilesctl && powerprofilesctl set balanced 2>/dev/null || true
 }
 
 # Instalações antigas (Xfce) gravavam o toque no Xorg; no GNOME ele vem do

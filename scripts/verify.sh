@@ -236,8 +236,10 @@ else
     r_na "tema do GNOME" "dconf indisponível nesta sessão"
 fi
 fi
-if grep -qs '^HandleLidSwitch=ignore' /etc/systemd/logind.conf.d/90-b1n-lid.conf; then
-    r_ok "tampa do notebook" "fechar não suspende nem desliga (logind)"
+if grep -qs '^HandleLidSwitch=lock' /etc/systemd/logind.conf.d/90-b1n-lid.conf; then
+    r_ok "tampa do notebook" "fechar bloqueia a tela, sem suspender (logind)"
+elif grep -qs '^HandleLidSwitch=ignore' /etc/systemd/logind.conf.d/90-b1n-lid.conf; then
+    r_warn "tampa do notebook" "versão antiga (não bloqueia) · sudo scripts/setup-apps.sh --only power --no-upgrade"
 else
     r_warn "tampa do notebook" "padrão do sistema (suspende) · sudo scripts/setup-apps.sh --only power --no-upgrade"
 fi
