@@ -14,6 +14,11 @@ nenhum outro programa alcança). Por esse canal:
 
 Se o canal falhar, o app abre e funciona como antes, só sem esses ajustes.
 
+Atenção: com o canal ligado o Chrome se declara automatizado
+(navigator.webdriver = true), e sites atrás do Cloudflare (Claude, ChatGPT)
+não passam da verificação "Confirme que é humano". Esses apps não usam este
+lançador (webapps.sh: EXTRA=(--direto)).
+
   * links de certos sites podem abrir em outro app web (--rota): no Outlook
     de uma empresa, o link do Teams abre no Teams da mesma empresa;
   * links protegidos do Outlook (safelinks) são desembrulhados antes.

@@ -136,8 +136,31 @@ def cmd_eq_set(target, key, value):
     _set_line(target, rf"^{re.escape(key)}\s*=", f"{key}={value}")
 
 
+# Permissões do CDP (as do webapp_launcher) -> configurações de conteúdo do Chrome
+CHROME_PERMS = {"notifications": "notifications", "audioCapture": "media_stream_mic",
+                "videoCapture": "media_stream_camera", "clipboardReadWrite": "clipboard",
+                "clipboardSanitizedWrite": "clipboard"}
+
+
+def cmd_chrome_perms(target, origin, perms):
+    """Libera permissões de um site direto nas preferências do perfil do Chrome
+    (sem o canal de automação, que sites com Cloudflare recusam)."""
+    data = load_json(target)
+    u = origin.rstrip("/")
+    if u.count(":") < 2:
+        u += ":443" if u.startswith("https://") else ":80"
+    pattern = u + ",*"
+    exc = data.setdefault("profile", {}).setdefault("content_settings", {}).setdefault("exceptions", {})
+    for p in perms.split(","):
+        tipo = CHROME_PERMS.get(p.strip())
+        if tipo:
+            exc.setdefault(tipo, {})[pattern] = {"setting": 1}
+    _atomic_write(target, json.dumps(data, separators=(",", ":"), ensure_ascii=False))
+
+
 def main(argv):
     cmds = {"json-merge": (cmd_json_merge, 2), "json-set": (cmd_json_set, 3),
+            "chrome-perms": (cmd_chrome_perms, 3),
             "ini-set": (cmd_ini_set, 4), "kv-set": (cmd_kv_set, 3), "eq-set": (cmd_eq_set, 3)}
     if len(argv) < 2 or argv[1] not in cmds or len(argv) - 2 != cmds[argv[1]][1]:
         sys.exit(__doc__)

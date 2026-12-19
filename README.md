@@ -310,6 +310,12 @@ daquele app por um canal privado (`--remote-debugging-pipe`, sem porta de rede):
 - **português do Brasil**: corretor ortográfico pt-BR (o dicionário é baixado na primeira vez) e páginas
   pedidas em pt-BR.
 
+**ChatGPT e Claude abrem sem o lançador.** Com o canal ligado, o Chrome se declara automatizado
+(`navigator.webdriver`), e o Cloudflare desses sites trava na tela "Confirme que é humano", que não sai.
+Por isso eles abrem o Chrome direto. As permissões (notificações, microfone, câmera e área de
+transferência) ficam gravadas no perfil de cada um, e os links para fora abrem numa janela do Chrome
+do próprio app.
+
 ### Em segundo plano na barra (GNOME)
 
 Depois que você abre o **Discord**, um **WhatsApp** ou um **Outlook**, ele fica rodando como app de

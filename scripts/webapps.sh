@@ -217,18 +217,30 @@ webapp() {
     # --class dá à janela (X11) uma classe só deste app, que o painel liga ao
     # StartupWMClass; --ozone-platform=x11 garante isso também no GNOME
     # (Wayland), onde o Mutter desenha a mesma moldura do tema.
-    # o lançador passa as regras ao Chrome pelo canal privado (pipe)
-    lanca="\"python3\" \"$LAUNCHER\""
-    [[ -n "$MANTER" ]] && lanca+=" --manter $MANTER"
-    for o in "${EXTRA[@]}"; do lanca+=" \"$o\""; done
-    for o in "${ORIGENS[@]}"; do lanca+=" --origem $o --permitir $PERMS"; done
+    if [[ " ${EXTRA[*]} " == *" --direto "* ]]; then
+        # Sites atrás do Cloudflare (Claude, ChatGPT) recusam um Chrome com o
+        # canal de automação ligado (navigator.webdriver fica true e a
+        # verificação "Confirme que é humano" não sai nunca). Esses abrem o
+        # Chrome direto; as permissões vão gravadas no perfil.
+        lanca=""
+        if [[ ! -L "$dir/SingletonLock" ]]; then
+            for o in "${ORIGENS[@]}"; do "${PT[@]}" chrome-perms "$dir/Default/Preferences" "$o" "$PERMS"; done
+        fi
+    else
+        # o lançador passa as regras ao Chrome pelo canal privado (pipe)
+        lanca="\"python3\" \"$LAUNCHER\""
+        [[ -n "$MANTER" ]] && lanca+=" --manter $MANTER"
+        for o in "${EXTRA[@]}"; do lanca+=" \"$o\""; done
+        for o in "${ORIGENS[@]}"; do lanca+=" --origem $o --permitir $PERMS"; done
+        lanca+=" --"
+    fi
     cat > "$desk" <<DESK
 [Desktop Entry]
 Type=Application
 Version=1.0
 Name=$name
 Comment=$url (app web do b1n dark)
-Exec=$lanca -- "$BROWSER" "--user-data-dir=$dir" --class=$cls --ozone-platform=x11 --no-first-run --no-default-browser-check "--app=$url"
+Exec=${lanca:+$lanca }"$BROWSER" "--user-data-dir=$dir" --class=$cls --ozone-platform=x11 --no-first-run --no-default-browser-check "--app=$url"
 Icon=$icon
 StartupWMClass=$cls
 StartupNotify=true
@@ -249,9 +261,12 @@ declare -A BRAND=(
 )
 n=0
 if [[ $IA -eq 1 ]]; then
+    # direto: o Cloudflare do ChatGPT e do Claude barra o canal de automação
     regras chatgpt.com,openai.com "$P_VOZ" https://chatgpt.com
+    EXTRA=(--direto)
     webapp chatgpt "ChatGPT" "https://chatgpt.com/" "Network;Utility;" Gp "" chatgpt openai
     regras claude.ai "$P_VOZ" https://claude.ai
+    EXTRA=(--direto)
     webapp claude  "Claude"  "https://claude.ai/"   "Network;Utility;" Cl "" claude claude-desktop anthropic
     n=$((n + 2))
 fi
