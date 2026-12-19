@@ -81,8 +81,10 @@ continuam livres, com — □ × e **minimizar para a dock**.
 - **Barra reta colada no topo, como a Waybar** (26 px, sem sombra, só a linha de 1 px embaixo): áreas de
   trabalho numeradas à esquerda (a atual clara e sublinhada, as vazias apagadas), dia e hora no centro,
   bandeja e sistema à direita.
-- **Dock embaixo**, sólida e reta, com os apps fixados e as janelas abertas e minimizadas; some quando uma
-  janela encosta nela. Clicar no ícone de um app aberto minimiza ou traz de volta.
+- **Dock embaixo como a do Omarchy**: reta, colada na borda, no mesmo cinza da barra, contorno de 1 px, sem
+  sombra, ícones de 36 px e um traço embaixo de cada janela aberta. Mostra os apps fixados e as janelas
+  abertas e minimizadas; some quando uma janela encosta nela. Clicar no ícone de um app aberto minimiza
+  ou traz de volta. (A dock no estilo do Mac fica para o estilo b1n.)
 - `Super+1…5` troca de área de trabalho, `Super+Shift+1…5` leva a janela; moldura reta de 1 px.
 
 ![GNOME no estilo Omarchy](docs/img/preview-gnome-omarchy.png)
@@ -498,7 +500,7 @@ telas sensíveis ao toque funcionam nativamente no GNOME. O `install.sh` já o c
   rápidas do Shell, para os apps GTK 4/libadwaita (linhas de 40 px em vez de 50, barra lateral, menus,
   páginas de preferências), para a lista do Arquivos (linhas de 40 px em vez de 52) e para o painel do
   Monitor SEFAZ. Controles, ícones e texto mantêm o tamanho; só a folga entre eles diminui.
-- **Dock no estilo do Mac** (Dash to Dock) embaixo, centralizada e flutuando um pouco acima da borda:
+- **Dock no estilo do Mac** (Dash to Dock; no estilo Omarchy ela fica reta, veja acima) embaixo, centralizada e flutuando um pouco acima da borda:
   vidro fosco com cantos arredondados, contorno de luz fino, sombra larga, ícones de 44 px e um ponto
   embaixo de cada app aberto. Ela se esconde quando uma janela encosta.
 

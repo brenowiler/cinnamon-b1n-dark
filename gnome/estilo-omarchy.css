@@ -6,7 +6,8 @@
  * A barra deixa de flutuar e fica colada no topo, reta e fina como a Waybar:
  * fundo sólido, só a linha de 1 px embaixo, sem sombra. As áreas de trabalho
  * ficam só nos números (a atual clara e sublinhada, as vazias apagadas), como
- * os workspaces da Waybar. A dock fica no estilo do Mac (folha da extensão).
+ * os workspaces da Waybar. A dock segue a do Omarchy: reta, colada embaixo,
+ * contorno de 1 px, sem sombra e ícones de 36 px (o resto fica no apply-gnome).
  * As cores são as da paleta base; a paleta Europa as converte na instalação.
  * ========================================================================== */
 #panelBox { padding: 0; }
@@ -62,3 +63,56 @@
 }
 #panel .b1n-area.b1n-area-ativa .b1n-area-marca { background-color: #e1ebf7; }
 
+
+/* --------------------------------------------------------------------------
+ * Dock no jeito da dock do Omarchy: prateleira reta, colada na borda de
+ * baixo (só uma folga fina), fundo do painel meio transparente, contorno de
+ * 1 px e nada de sombra. Ícones sem moldura arredondada; o hover é um
+ * quadrado discreto, como os botões da barra. As marcas de janela aberta
+ * são traços (running-indicator-style DASHES, no apply-gnome).
+ * -------------------------------------------------------------------------- */
+#uiGroup #dashtodockContainer #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom.shrink #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom.fixed #dash .dash-background,
+#uiGroup #dashtodockContainer.bottom.shrink.fixed #dash .dash-background,
+#uiGroup #dashtodockContainer.left #dash .dash-background,
+#uiGroup #dashtodockContainer.right #dash .dash-background,
+#uiGroup #dashtodockContainer.left.shrink #dash .dash-background,
+#uiGroup #dashtodockContainer.right.shrink #dash .dash-background {
+  border-radius: 0;
+  background-color: rgba(42, 42, 45, 0.82);
+  border: 1px solid #3b3b3f;
+  box-shadow: none;
+}
+#uiGroup #dashtodockContainer.bottom #dash,
+#uiGroup #dashtodockContainer.bottom.shrink #dash { margin-bottom: 2px; }
+#uiGroup #dashtodockContainer.bottom #dash #dashtodockDashContainer,
+#uiGroup #dashtodockContainer.bottom.shrink #dash #dashtodockDashContainer { padding: 3px 6px 0 6px; }
+#uiGroup #dashtodockContainer.bottom #dash .dash-item-container { margin: 0 1px; }
+#uiGroup #dashtodockContainer.bottom #dash .dash-item-container .app-well-app,
+#uiGroup #dashtodockContainer.bottom #dash .dash-item-container .show-apps,
+#uiGroup #dashtodockContainer.bottom #dash .dash-item-container .overview-tile {
+  padding: 2px 2px 7px 2px;
+}
+#uiGroup #dashtodockContainer #dash .dash-item-container .overview-tile .overview-icon,
+#uiGroup #dashtodockContainer #dash .dash-item-container .show-apps .overview-icon {
+  border-radius: 0;
+  padding: 3px;
+}
+#uiGroup #dashtodockContainer .dash-item-container .overview-tile:hover .overview-icon,
+#uiGroup #dashtodockContainer .dash-item-container .show-apps:hover .overview-icon { background-color: #38383c; }
+#uiGroup #dashtodockContainer .dash-item-container .overview-tile.focused .overview-icon { background-color: transparent; }
+#uiGroup #dashtodockContainer.bottom #dash .dash-separator {
+  background-color: #3b3b3f;
+  margin: 4px 5px 8px 5px;
+}
+/* nome do app: caixa reta com contorno, na fonte da barra */
+#uiGroup .dash-label {
+  border-radius: 0;
+  background-color: #2a2a2d;
+  border: 1px solid #3b3b3f;
+  padding: 3px 8px;
+  font-family: "JetBrainsMono Nerd Font", JetBrains Mono, ui-monospace;
+  font-size: 9.5pt;
+}

@@ -28,7 +28,9 @@
 #
 # Layout: dock (Dash to Dock) embaixo no estilo do Mac (flutuante, vidro
 # fosco com cantos arredondados, ícones de 44 px, ponto embaixo dos apps
-# abertos), que se esconde quando uma janela encosta; Firefox fixo nela;
+# abertos) ou, no estilo Omarchy, reta como a do Omarchy (contorno de 1 px,
+# ícones de 36 px, traço nos abertos); se esconde quando uma janela encosta;
+# Firefox fixo nela;
 # ícones de bandeja (AppIndicator).
 #
 # Notas adesivas (se o Sticky Notes estiver instalado): Super+N cria uma nota
@@ -525,8 +527,16 @@ apply_layout() {
         dset $d/hot-keys false
         dset $d/multi-monitor false
         dset $d/height-fraction 0.9
-        enable_extensions "$dock"
-        ok "dock no estilo do Mac: flutuante, vidro com cantos arredondados, ícones de 44 px, ponto nos abertos; some quando uma janela encosta"
+        if [[ "$(b1n_estilo)" == omarchy ]]; then
+            # dock do Omarchy: ícones de 36 px e traços (não pontos) nos apps abertos
+            dset $d/dash-max-icon-size 36
+            dset $d/running-indicator-style "'DASHES'"
+            enable_extensions "$dock"
+            ok "dock no estilo do Omarchy: reta, colada embaixo, contorno fino, ícones de 36 px, traço nos abertos; some quando uma janela encosta"
+        else
+            enable_extensions "$dock"
+            ok "dock no estilo do Mac: flutuante, vidro com cantos arredondados, ícones de 44 px, ponto nos abertos; some quando uma janela encosta"
+        fi
         zorin_layout_off
     else
         warn "Dash to Dock ausente (pacote gnome-shell-extension-dashtodock): sem dock fixa"
