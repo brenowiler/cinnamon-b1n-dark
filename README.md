@@ -839,6 +839,7 @@ O papel de parede é o **Europa** do tema de mesmo nome (a lua gelada de Júpite
 | OBS Studio | Flathub (`com.obsproject.Studio`) | distribuição Linux oficial do projeto, com codecs e plugins incluídos |
 | ChatGPT *(opcional)* | `.deb` oficial da OpenAI | registra o repositório da OpenAI e passa a atualizar pelo `apt`. amd64/arm64 |
 | Claude *(opcional)* | repositório APT oficial da Anthropic | chave verificada pela impressão digital antes de ser gravada. amd64/arm64 |
+| [OpenCode](https://github.com/anomalyco/opencode) | binário oficial da release do GitHub (etapa `opencode`) | agente de programação com IA no terminal (`opencode`). O download é conferido com o `SHA256SUMS` da mesma release antes de ir para `/usr/local/bin`; rodar a etapa de novo atualiza para a última versão. amd64 (com a build *baseline* em CPUs sem AVX2) e arm64 |
 | git, curl, wget, gh, whois | APT (etapa `cli`) | ferramentas de linha de comando |
 | Fontes da Microsoft: Arial, Times New Roman, Courier New, Verdana, Georgia, Trebuchet MS, Comic Sans, Impact, Andale Mono | APT (`ttf-mscorefonts-installer`, etapa `documentos`) | no Debian liga a seção `contrib` e aceita a licença da Microsoft. O pacote baixa as fontes do SourceForge |
 | Carlito, Caladea e Liberation | APT (etapa `documentos`) | métricas idênticas às da Calibri, Cambria, Arial, Times e Courier: o texto ocupa o mesmo espaço no PDF |
@@ -849,6 +850,10 @@ embutido no programa), então não segue o tema GTK; a moldura da janela já é 
 `hoptodesk` liga o **tema escuro** dele (a opção *Tema escuro* das configurações, `allow-darktheme`) na
 configuração do serviço e na sua, parando o serviço durante a troca. Para aplicar numa instalação que já
 existe: `sudo ./scripts/setup-apps.sh --only hoptodesk` (feche o HopToDesk antes).
+
+**OpenCode:** depois de instalado, rode `opencode` num terminal, dentro da pasta do projeto, e escolha o
+provedor de IA com `/connect` (ou `opencode auth login`). Atualizar: `sudo ./scripts/setup-apps.sh --only opencode`.
+Remover: `sudo ./scripts/setup-apps.sh --remove opencode` (as configurações ficam em `~/.config/opencode`).
 
 ## Requisitos
 

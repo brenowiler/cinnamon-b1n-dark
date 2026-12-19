@@ -482,6 +482,23 @@
       "optional": true
     },
     {
+      "id": "opencode",
+      "kind": "root",
+      "category": "ia",
+      "name": "OpenCode",
+      "monogram": "oc",
+      "summary": "Agente de programação com IA no terminal",
+      "description": "Binário oficial da release do GitHub (anomalyco/opencode, o antigo sst/opencode), conferido com o SHA256SUMS da mesma release e instalado em /usr/local/bin/opencode. Funciona com vários provedores de IA (Anthropic, OpenAI e outros). Rodar a instalação de novo atualiza para a última versão. amd64 e arm64.",
+      "method": "release GitHub",
+      "check": {
+        "file": "/usr/local/bin/opencode"
+      },
+      "requires": [
+        "base"
+      ],
+      "removable": true
+    },
+    {
       "id": "claude",
       "kind": "root",
       "category": "ia",
