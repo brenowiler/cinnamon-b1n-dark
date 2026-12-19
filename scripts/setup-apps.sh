@@ -975,6 +975,9 @@ if [[ ${#FAILED[@]} -gt 0 ]]; then
     warn "o motivo está no log (procure por '✗ falhou'): ${B1N_LOG_FILE:-saída acima}"
     echo "  Para tentar só essas de novo: sudo scripts/setup-apps.sh --only $(IFS=,; echo "${FAILED[*]}") --no-upgrade"
 fi
-echo "  Faça logout/login para aplicar o grupo wireshark e as permissões do Flatpak."
+# o aviso de sair e entrar só vale quando o Wireshark ou o Flatpak rodaram
+if [[ ${RESULT[wireshark]:-} == ok || ${RESULT[flatpak]:-} == ok ]]; then
+    echo "  Faça logout/login para aplicar o grupo wireshark e as permissões do Flatpak."
+fi
 
 exit $(( ${#FAILED[@]} > 0 ))
