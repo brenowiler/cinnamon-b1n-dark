@@ -1,0 +1,55 @@
+{
+  "_sobre": "Perfis extras do GNOME Terminal, da mesma família da paleta Europa: fundo quase preto, texto claro e cores suaves. O perfil padrão (b1n dark, Europa) continua o mesmo; estes aparecem no menu Perfis do terminal. Paleta: preto, vermelho, verde, amarelo, azul, magenta, ciano, branco e as 8 versões claras. Os ids são fixos para que rodar de novo atualize os mesmos perfis.",
+  "temas": [
+    {
+      "id": "6c0b8e1a-3f4d-4b8e-9a51-b1d0e1a00001",
+      "nome": "b1n Grafite",
+      "descricao": "Europa mais calmo: fundo grafite e cores menos saturadas",
+      "fundo": "#222225",
+      "texto": "#d4dbe4",
+      "selecao": "#3d4757",
+      "paleta": ["#222225", "#d88a8a", "#a9c47f", "#d9c07c", "#8fa8c8", "#b49ac4", "#8cbfb8", "#b8c0ca",
+                 "#5a5c63", "#e6a0a0", "#bcd496", "#e6cf94", "#a8bfdc", "#c8b0d6", "#a3d0ca", "#eef2f6"]
+    },
+    {
+      "id": "6c0b8e1a-3f4d-4b8e-9a51-b1d0e1a00002",
+      "nome": "b1n Gelo",
+      "descricao": "Preto azulado e destaques frios, puxando para o azul e o ciano",
+      "fundo": "#181b21",
+      "texto": "#dbe7f5",
+      "selecao": "#2f4466",
+      "paleta": ["#181b21", "#e8788a", "#9ed6a5", "#e9d48a", "#7fb2f0", "#a89cf0", "#7fd4e6", "#b9c6d6",
+                 "#4f5868", "#f294a3", "#b6e3bb", "#f1e0a6", "#9cc6f6", "#bdb3f5", "#9fe0ee", "#eef5fd"]
+    },
+    {
+      "id": "6c0b8e1a-3f4d-4b8e-9a51-b1d0e1a00003",
+      "nome": "b1n Noite",
+      "descricao": "Europa com mais contraste: fundo mais escuro e cores mais vivas",
+      "fundo": "#111113",
+      "texto": "#eef3fa",
+      "selecao": "#34405a",
+      "paleta": ["#111113", "#ff6b7f", "#c3ee4f", "#ffcf26", "#89b0f5", "#c49cf8", "#7fe0d6", "#c8d2de",
+                 "#55575e", "#ff8b9b", "#d5f57a", "#ffdf66", "#a9c6f8", "#d6b8fa", "#a2ebe3", "#ffffff"]
+    },
+    {
+      "id": "6c0b8e1a-3f4d-4b8e-9a51-b1d0e1a00004",
+      "nome": "b1n Areia",
+      "descricao": "Preto quente e cores terrosas, mais confortável à noite",
+      "fundo": "#1d1b19",
+      "texto": "#ebe3d6",
+      "selecao": "#4a4038",
+      "paleta": ["#1d1b19", "#e57d6e", "#b4c77a", "#e3bb6a", "#8fa9c4", "#c39ab6", "#8fbfa6", "#c9bfae",
+                 "#5d5851", "#ef9787", "#c6d690", "#edcb86", "#a8bfd6", "#d3b0c8", "#a6d0b9", "#f6efe4"]
+    },
+    {
+      "id": "6c0b8e1a-3f4d-4b8e-9a51-b1d0e1a00005",
+      "nome": "b1n Mono",
+      "descricao": "Quase monocromático: cinzas com só um toque de cor, no espírito do Omarchy",
+      "fundo": "#1a1a1a",
+      "texto": "#d0d0d0",
+      "selecao": "#3a3a3a",
+      "paleta": ["#1a1a1a", "#c98f8f", "#a5b59a", "#c6bc9a", "#9aa5b5", "#b3a2b5", "#9fb5b3", "#bdbdbd",
+                 "#555555", "#d9a3a3", "#b7c6ad", "#d6ccae", "#aeb8c6", "#c4b5c6", "#b2c6c4", "#ececec"]
+    }
+  ]
+}

@@ -402,6 +402,50 @@ apply_terminal() {
     dset /org/gnome/terminal/legacy/theme-variant "'dark'"
     dset /org/gnome/terminal/legacy/default-show-menubar false
     ok "$B1N_MONO_FONT $B1N_MONO_SIZE com as cores do terminal Europa · paleta $B1N_CORES"
+    apply_terminal_temas "$base" "$p"
+}
+
+# Temas extras (configs/terminal-themes.json): perfis a mais, da mesma família
+# do Europa, que aparecem no menu Perfis do terminal. O padrão não muda; os ids
+# são fixos, então rodar de novo só atualiza os mesmos perfis.
+apply_terminal_temas() { # base-dos-perfis perfil-padrão
+    local base="$1" padrao="$2" arq="$ROOT/configs/terminal-themes.json" linhas lista nomes=()
+    [[ -r "$arq" ]] || return 0
+    linhas="$(python3 - "$arq" <<'PY'
+import json, sys
+for t in json.load(open(sys.argv[1]))["temas"]:
+    pal = "[" + ",".join("'%s'" % c for c in t["paleta"]) + "]"
+    print("\t".join([t["id"], t["nome"], t["fundo"], t["texto"], t["selecao"], pal]))
+PY
+)" || { warn "temas do terminal não lidos"; return 0; }
+    lista="$(dconf read "$base/list" 2>/dev/null || true)"
+    local id nome fundo texto sel pal p chave
+    while IFS=$'\t' read -r id nome fundo texto sel pal; do
+        [[ -n "$id" ]] || continue
+        p="$base/:$id"
+        # mesma fonte, cursor e tamanho do perfil padrão
+        for chave in use-system-font font bold-is-bright cursor-colors-set cursor-shape \
+                     highlight-colors-set scrollbar-policy default-size-columns default-size-rows; do
+            local v; v="$(dconf read "$padrao/$chave" 2>/dev/null || true)"
+            [[ -z "$v" ]] || dset "$p/$chave" "$v"
+        done
+        dset "$p/visible-name" "$(q "$nome")"
+        dset "$p/use-theme-colors" false
+        dset "$p/foreground-color" "$(q "$texto")"
+        dset "$p/background-color" "$(q "$fundo")"
+        dset "$p/palette" "$pal"
+        dset "$p/cursor-background-color" "$(q "$texto")"
+        dset "$p/cursor-foreground-color" "$(q "$fundo")"
+        dset "$p/highlight-background-color" "$(q "$sel")"
+        dset "$p/highlight-foreground-color" "$(q "$texto")"
+        [[ "$lista" == *"$id"* ]] || lista="$(python3 -c 'import ast,sys
+l=sys.argv[1].strip(); l=l[3:].strip() if l.startswith("@as") else l
+v=list(ast.literal_eval(l)) if l else []
+v.append(sys.argv[2]); print("[" + ", ".join(repr(x) for x in v) + "]")' "$lista" "$id")"
+        nomes+=("${nome#b1n }")
+    done <<<"$linhas"
+    [[ -z "$lista" ]] || dset "$base/list" "$lista"
+    ok "temas extras no menu Perfis do terminal: ${nomes[*]}"
 }
 
 wallpaper_file() {

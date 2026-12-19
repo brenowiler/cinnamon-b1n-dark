@@ -243,6 +243,28 @@ Só a parte do Cinnamon, ou desfazê-la (as árvores `/org/cinnamon/`, terminal 
 > Testado num Cinnamon 6.0 real em Xvfb (capturas acima; o fundo cinza é do teste). O Debian 13 traz
 > o Cinnamon 6.4, da mesma geração: a moldura continua vindo do CSS do tema GTK.
 
+## Temas do terminal
+
+O GNOME Terminal abre com o perfil **b1n dark** (paleta Europa). A instalação cria também cinco perfis
+da mesma família (fundo quase preto, texto claro, cores suaves e a mesma fonte), para você
+experimentar:
+
+| Perfil | Como é |
+|---|---|
+| **b1n Grafite** | o Europa mais calmo: fundo grafite e cores menos saturadas |
+| **b1n Gelo** | preto azulado e destaques frios, puxando para o azul e o ciano |
+| **b1n Noite** | o Europa com mais contraste: fundo mais escuro e cores mais vivas |
+| **b1n Areia** | preto quente e cores terrosas, mais confortável à noite |
+| **b1n Mono** | quase monocromático: cinzas com só um toque de cor, no espírito do Omarchy |
+
+![Temas do terminal](docs/img/preview-terminal-temas.png)
+
+**Para experimentar:** clique com o botão direito dentro do terminal › **Perfis** e escolha um. Só
+aquela aba muda. **Para deixar um como padrão:** menu ☰ › **Preferências** › clique no perfil › seta ao
+lado do nome › **Definir como padrão**. As cores ficam em `configs/terminal-themes.json`; rodar a
+instalação de novo atualiza os mesmos perfis, sem duplicar, e não troca o perfil padrão que você
+escolheu.
+
 ## Versões nativas: todas as janelas com a mesma moldura
 
 Apps Electron que desenham a própria barra de título (Discord, Spotify, ChatGPT, Claude) ficam com
