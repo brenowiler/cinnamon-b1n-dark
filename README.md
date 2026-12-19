@@ -74,7 +74,10 @@ continuam livres, com — □ × e **minimizar para a dock**.
 
 - **Cores Europa** (do tema Europa do Omarchy): fundo quase preto `#1c1c1e`, texto `#e1ebf7`, bordas e
   seleção em cinza, destaque claro.
-- **JetBrainsMono Nerd Font em tudo**: barra, menus, calendário, apps, títulos e terminal.
+- **As fontes do Omarchy**, conferidas num Omarchy instalado: **JetBrainsMono Nerd Font** na barra,
+  menus, calendário, títulos e terminal (9 pt, o tamanho do terminal do Omarchy); **Adwaita Sans 11**
+  dentro dos apps; **Liberation Sans/Serif** para o que pede sans-serif e serif (sites, documentos).
+  Para a mono também nos apps: `--ui-font mono`.
 - **Barra reta colada no topo, como a Waybar** (26 px, sem sombra, só a linha de 1 px embaixo): áreas de
   trabalho numeradas à esquerda (a atual clara e sublinhada, as vazias apagadas), dia e hora no centro,
   bandeja e sistema à direita.

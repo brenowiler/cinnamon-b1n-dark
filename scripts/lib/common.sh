@@ -151,6 +151,8 @@ b1n_mono_setup() { # [iosevka|jetbrains] — sem argumento, a escolha guardada
         B1N_NERD_PKG="JetBrainsMono.tar.xz"
         B1N_NERD_DIR="$B1N_FONTS_DIR/JetBrainsMonoNerdFont"
         B1N_NERD_FILES=(--wildcards 'JetBrainsMonoNerdFont-*.ttf' 'OFL.txt')
+        # o tamanho do terminal do Omarchy (Ghostty: font-size = 9, os 12 px dele)
+        [[ "$(b1n_estilo)" != omarchy ]] || B1N_MONO_SIZE=9
     else
         B1N_MONO_FONT="Iosevka Nerd Font"
         B1N_NERD_PKG="Iosevka.tar.xz"
@@ -254,7 +256,9 @@ b1n_ui_choice() {
     local c="${B1N_UI:-}"
     [[ -n "$c" || ! -r "$B1N_STATE_DIR/ui-font" ]] || c="$(head -n1 "$B1N_STATE_DIR/ui-font")"
     case "$c" in aile|plex|mono|sans|sistema) ;; *)
-        if [[ "$(b1n_estilo)" == omarchy ]]; then c=mono
+        # o Omarchy deixa os apps GTK na fonte padrão do GNOME (Adwaita Sans 11);
+        # a JetBrains Mono fica no terminal, na barra e nos títulos
+        if [[ "$(b1n_estilo)" == omarchy ]]; then c=sans
         elif b1n_is_zorin; then c=sistema; else c=aile; fi ;;
     esac
     printf '%s' "$c"

@@ -221,6 +221,24 @@ ok "$HOME/.themes/$B1N_THEME_NAME"
 step "Tipografia (fontconfig)"
 install -D -m 0644 "$ROOT/configs/fontconfig/99-b1n-typography.conf" "$CFG/fontconfig/conf.d/99-b1n-typography.conf"
 b1n_mono_sed "$CFG/fontconfig/conf.d/99-b1n-typography.conf"
+# Estilo Omarchy: sans-serif e serif como no Omarchy (Liberation Sans/Serif,
+# as métricas de Arial e Times), para sites e documentos saírem iguais
+if [[ "$(b1n_estilo)" == omarchy ]]; then
+    python3 - "$CFG/fontconfig/conf.d/99-b1n-typography.conf" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+sans = "<family>sans-serif</family>\n    <prefer>\n"
+if sans + "      <family>Liberation Sans</family>" not in s:
+    s = s.replace(sans, sans + "      <family>Liberation Sans</family>\n", 1)
+serif = ('  <alias binding="strong">\n    <family>serif</family>\n    <prefer>\n'
+         '      <family>Liberation Serif</family>\n      <family>DejaVu Serif</family>\n'
+         '    </prefer>\n  </alias>\n')
+if "<family>serif</family>" not in s:
+    s = s.replace("  <alias binding=\"strong\">\n    <family>system-ui</family>", serif + "  <alias binding=\"strong\">\n    <family>system-ui</family>", 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+fi
 ok "$CFG/fontconfig/conf.d/99-b1n-typography.conf"
 if have fc-cache; then fc-cache -f >/dev/null 2>&1 || true; fi
 
