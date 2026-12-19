@@ -99,7 +99,7 @@ icon_theme() {
            || -f "/usr/share/icons/$t/index.theme" ) ]] || t=""
     fi
     if [[ -z "$t" ]]; then
-        for t in b1n-elementary-Grey b1n-Papirus-Dark b1n-Colloid-Grey b1n-Kora b1n-Nordzy Papirus-Dark Adwaita; do
+        for t in b1n-Papirus-Dark b1n-elementary-Grey b1n-Colloid-Grey b1n-Kora b1n-Nordzy Papirus-Dark Adwaita; do
             [[ -f "$DATA/icons/$t/index.theme" || -f "$HOME/.icons/$t/index.theme" \
                || -f "/usr/share/icons/$t/index.theme" ]] && break
         done

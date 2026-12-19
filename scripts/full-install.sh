@@ -31,8 +31,8 @@
 #                      Europa, JetBrainsMono Nerd Font em tudo, barra reta no
 #                      topo como a Waybar e dock embaixo (GNOME e Cinnamon)
 #   --layout MODO      mac (padrão), omarchy (Cinnamon: topo + dock) ou keep
-#   --icons TEMA       elementary-grey (padrão: formato livre, pastas cinza),
-#                      papirus-grey, colloid-grey, papirus, kora, kora-grey,
+#   --icons TEMA       papirus-grey (padrão: plano, pastas cinza),
+#                      elementary-grey, colloid-grey, papirus, kora, kora-grey,
 #                      nordzy-teal ou nordzy
 #   --yes              não pede confirmação
 #   --force            continua mesmo com bloqueios na pré-verificação
@@ -44,7 +44,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 ROOT="$B1N_PROJECT_ROOT"
 B1N_ARGS=("$@")
-DO_APPS=1 DO_WEB=1 WITH="" CONTAS="" SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=elementary-grey YES=0 FORCE=0 ESTILO=""
+DO_APPS=1 DO_WEB=1 WITH="" CONTAS="" SKIP="" NO_UPGRADE=0 LAYOUT=mac ICONS=papirus-grey YES=0 FORCE=0 ESTILO=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
