@@ -16,8 +16,9 @@
 #                              claude-desktop (Anthropic)
 #        .deb oficial          chatgpt (OpenAI; o pacote registra o repositório)
 #        Flathub               Telegram, OBS Studio
-#        Release oficial       opencode (anomalyco/opencode no GitHub, SHA-256
-#                              conferido com o SHA256SUMS da release)
+#        Release oficial       opencode e opencode-desktop (.deb) (anomalyco/
+#                              opencode no GitHub, SHA-256 conferido com o
+#                              SHA256SUMS da release)
 #      Versões nativas são o padrão: seguem o tema e a moldura do sistema. As
 #      versões Electron (discord, spotify, teams, chatgpt, claude), que
 #      desenham a própria barra, só entram com --with ou --only. ChatGPT,
@@ -41,12 +42,14 @@
 #
 # Etapas: system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode
 #         dbeaver hoptodesk opencode telegram notas obs obsoletos browsers login power
-#         opcionais (Electron): discord teams spotify chatgpt claude
+#         opcionais (Electron/Chromium): discord teams spotify chatgpt claude
+#         opencode-desktop
 #         cli (git, curl, wget, gh, whois) · browsers (Firefox e Chrome com o
 #         tema do sistema) · login (GDM escuro, Adwaita Sans e toque para clicar) ·
 #         power (alto desempenho; tampa fechada bloqueia sem suspender) ·
 #         opencode (agente de código no terminal: /usr/local/bin/opencode;
 #         rodar de novo atualiza para a última versão) ·
+#         opencode-desktop (o OpenCode numa janela própria; .deb oficial) ·
 #         notas (Sticky Notes: notas adesivas do GNOME, Flathub) ·
 #         documentos (fontes da Microsoft e do Google para PDFs e
 #         documentos do Office; no Debian liga a seção contrib) ·
@@ -60,10 +63,10 @@ set -euo pipefail
 # shellcheck source=lib/common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
-ALL_STEPS=(system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk opencode discord teams spotify telegram notas obs chatgpt claude obsoletos browsers login power)
+ALL_STEPS=(system base cli documentos flatpak qbittorrent wireshark flameshot chrome vscode dbeaver hoptodesk opencode opencode-desktop discord teams spotify telegram notas obs chatgpt claude obsoletos browsers login power)
 # Versões Electron: desenham a própria barra de título (cantos e botões
 # próprios). Ficam fora da instalação padrão; entram com --with ou --only.
-OPTIONAL_STEPS=" discord teams spotify chatgpt claude "
+OPTIONAL_STEPS=" discord teams spotify chatgpt claude opencode-desktop "
 WITH=""
 TARGET_USER="${SUDO_USER:-}"
 DO_UPGRADE=1
@@ -526,6 +529,14 @@ step_hoptodesk() {
 # o SHA256SUMS da mesma release, em /usr/local/bin. Rodar de novo atualiza.
 OPENCODE_REPO="https://github.com/anomalyco/opencode"
 OPENCODE_BIN=/usr/local/bin/opencode
+# a última versão: o redirecionamento de latest/download aponta para download/vX.Y.Z/
+opencode_tag() {
+    local tag
+    tag="$(curl -fsSI -o /dev/null -w '%{redirect_url}' "$OPENCODE_REPO/releases/latest/download/SHA256SUMS")"
+    tag="${tag%/SHA256SUMS}"; tag="${tag##*/}"
+    [[ "$tag" =~ ^v[0-9] ]] || return 1
+    printf '%s' "$tag"
+}
 step_opencode() {
     local asset tag atual esperado obtido
     case "$ARCH" in
@@ -536,10 +547,7 @@ step_opencode() {
         arm64) asset=opencode-linux-arm64.tar.gz ;;
         *) warn "OpenCode só tem build amd64/arm64 (arch: $ARCH)"; set_result "n/a"; return 0 ;;
     esac
-    # a última versão: o redirecionamento de latest/download aponta para download/vX.Y.Z/
-    tag="$(curl -fsSI -o /dev/null -w '%{redirect_url}' "$OPENCODE_REPO/releases/latest/download/SHA256SUMS")"
-    tag="${tag%/SHA256SUMS}"; tag="${tag##*/}"
-    if [[ ! "$tag" =~ ^v[0-9] ]]; then warn "OpenCode: não achei a última versão no GitHub"; return 1; fi
+    tag="$(opencode_tag)" || { warn "OpenCode: não achei a última versão no GitHub"; return 1; }
     if [[ -x "$OPENCODE_BIN" ]]; then
         # "opencode v2.6.4" (ou só "2.6.4", conforme a versão)
         atual="$("$OPENCODE_BIN" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)"
@@ -559,6 +567,35 @@ step_opencode() {
     tar -xzf "$WORKDIR/opencode.tar.gz" -C "$WORKDIR/opencode" opencode
     install -m 0755 "$WORKDIR/opencode/opencode" "$OPENCODE_BIN"
     ok "OpenCode $tag em $OPENCODE_BIN (SHA-256 conferido) · use: opencode"
+}
+
+# OpenCode Desktop: o mesmo agente numa janela própria (motor Chromium, com
+# barra de título própria, por isso é opcional como os apps Electron). .deb
+# oficial da mesma release, conferido com o SHA256SUMS. O pacote (nome
+# "opencode") põe a janela em /usr/bin/opencode; no terminal, `opencode`
+# continua sendo o agente de /usr/local/bin, que vem antes no PATH.
+step_opencode-desktop() {
+    local asset tag atual esperado obtido deb="$WORKDIR/opencode-desktop.deb"
+    case "$ARCH" in
+        amd64) asset=opencode-desktop-linux-amd64.deb ;;
+        arm64) asset=opencode-desktop-linux-arm64.deb ;;
+        *) warn "OpenCode Desktop só tem build amd64/arm64 (arch: $ARCH)"; set_result "n/a"; return 0 ;;
+    esac
+    tag="$(opencode_tag)" || { warn "OpenCode Desktop: não achei a última versão no GitHub"; return 1; }
+    atual="$(dpkg-query -W -f='${Version}' opencode 2>/dev/null || true)"
+    if [[ -n "$atual" && "v$atual" == "$tag" ]]; then
+        ok "OpenCode Desktop $atual já instalado e em dia"; return 0
+    fi
+    curl -fsSL -o "$deb" "$OPENCODE_REPO/releases/download/$tag/$asset"
+    curl -fsSL -o "$WORKDIR/opencode-desktop.sums" "$OPENCODE_REPO/releases/download/$tag/SHA256SUMS"
+    esperado="$(awk -v a="$asset" '$2 == a || $2 == "*" a { print $1; exit }' "$WORKDIR/opencode-desktop.sums")"
+    obtido="$(sha256sum "$deb" | cut -d' ' -f1)"
+    if [[ -z "$esperado" || "$esperado" != "$obtido" ]]; then
+        warn "OpenCode Desktop: o SHA-256 do download não confere com o SHA256SUMS da release; nada instalado"
+        return 1
+    fi
+    apt-get install -y "$deb"
+    ok "OpenCode Desktop $tag instalado (SHA-256 conferido) · abra pelo menu: OpenCode"
 }
 
 step_discord() { flatpak_app com.discordapp.Discord; }
@@ -921,6 +958,7 @@ remove_app() {
         chatgpt)   apt-get remove -y chatgpt ;;
         claude)    apt-get remove -y claude-desktop ;;   # o pacote remove o próprio repositório
         opencode)  rm -f /usr/local/bin/opencode ;;   # as configurações ficam em ~/.config/opencode
+        opencode-desktop) apt-get remove -y opencode ;;
         login|sddm) login_restore ;;
         browsers)  browsers_restore ;;
         power)     power_restore ;;

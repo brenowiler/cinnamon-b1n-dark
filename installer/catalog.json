@@ -499,6 +499,24 @@
       "removable": true
     },
     {
+      "id": "opencode-desktop",
+      "kind": "root",
+      "category": "ia",
+      "name": "OpenCode Desktop",
+      "monogram": "oc",
+      "summary": "O OpenCode numa janela própria",
+      "description": "Pacote .deb oficial da release do GitHub (anomalyco/opencode), conferido com o SHA256SUMS da mesma release. Traz o mesmo agente de programação com IA, com projetos, sessões e diffs numa janela. Rodar a instalação de novo atualiza para a última versão. amd64 e arm64. Usa motor Chromium e desenha a própria barra de título. Opcional: o OpenCode de terminal continua sendo o comando opencode.",
+      "method": ".deb oficial",
+      "check": {
+        "deb": "opencode"
+      },
+      "requires": [
+        "base"
+      ],
+      "removable": true,
+      "optional": true
+    },
+    {
       "id": "claude",
       "kind": "root",
       "category": "ia",
